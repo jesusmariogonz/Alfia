@@ -122,6 +122,28 @@ export type MarketBriefing = {
   created_at: string;
 };
 
+export type RegimeDimension = { simbolo: "↑" | "↓" | "→"; nota: string };
+
+export type MarketRegimeScorecard = {
+  trend: RegimeDimension;
+  breadth: RegimeDimension;
+  momentum: RegimeDimension;
+  volatility: RegimeDimension;
+  rates: RegimeDimension;
+  usd: RegimeDimension;
+};
+
+export type MarketRegimeReport = {
+  id: string;
+  report_date: string;
+  que_importo_hoy: string;
+  scorecard: MarketRegimeScorecard;
+  swing: string;
+  position: string;
+  long_term: string;
+  created_at: string;
+};
+
 export type NewsItem = {
   id: string;
   external_id: string;
