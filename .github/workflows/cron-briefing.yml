@@ -1,17 +1,15 @@
 name: Cron - briefings de mercado (apertura / intradia / cierre)
 
 on:
-  # PAUSADO — sin disparo automático. Para reactivar, descomenta el bloque
-  # `schedule` de abajo.
-  # schedule:
-  #   NYSE/NASDAQ: 9:30am-4:00pm hora del Este (ET). Los horarios de abajo
-  #   están en horario de verano de EE.UU. (EDT, UTC-4), vigente
-  #   mar-nov aprox. — en horario estándar (EST, UTC-5, nov-mar) todo esto
-  #   dispara 1 hora más tarde en hora local de EE.UU. Si eso te molesta,
-  #   súmale 1 hora a estos horarios entre noviembre y marzo.
-  #   - cron: "10 13 * * 1-5"  # 9:10am ET (EDT) — 20 min antes de abrir
-  #   - cron: "30 16 * * 1-5"  # 12:30pm ET (EDT) — a media sesión, solo si hay algo relevante
-  #   - cron: "40 19 * * 1-5"  # 3:40pm ET (EDT) — 20 min antes de cerrar
+  # Reactivado — ver NYSE/NASDAQ: 9:30am-4:00pm hora del Este (ET). Los
+  # horarios de abajo están en horario de verano de EE.UU. (EDT, UTC-4),
+  # vigente mar-nov aprox. — en horario estándar (EST, UTC-5, nov-mar)
+  # todo esto dispara 1 hora más tarde en hora local de EE.UU. Si eso te
+  # molesta, súmale 1 hora a estos horarios entre noviembre y marzo.
+  schedule:
+    - cron: "10 13 * * 1-5"  # 9:10am ET (EDT) — 20 min antes de abrir
+    - cron: "30 16 * * 1-5"  # 12:30pm ET (EDT) — a media sesión, solo si hay algo relevante
+    - cron: "40 19 * * 1-5"  # 3:40pm ET (EDT) — 20 min antes de cerrar
   workflow_dispatch:
     inputs:
       type:

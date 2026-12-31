@@ -1,13 +1,11 @@
 name: Cron - reporte diario detallado
 
 on:
-  # PAUSADO — sin disparo automático. Para reactivar, descomenta el bloque
-  # `schedule` de abajo.
-  # schedule:
-  #   4:15pm ET (EDT, UTC-4) — poco después del cierre, para tener los
-  #   datos del día completos. En horario estándar (EST, nov-mar) esto cae
-  #   una hora más tarde en hora real de Nueva York.
-  #   - cron: "15 20 * * 1-5"
+  # Reactivado — 4:15pm ET (EDT, UTC-4) — poco después del cierre, para
+  # tener los datos del día completos. En horario estándar (EST, nov-mar)
+  # esto cae una hora más tarde en hora real de Nueva York.
+  schedule:
+    - cron: "15 20 * * 1-5"
   workflow_dispatch: {}
 
 jobs:

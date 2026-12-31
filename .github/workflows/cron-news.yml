@@ -1,18 +1,16 @@
 name: Cron - noticias de mercado
 
 on:
-  # PAUSADO — sin disparo automático. Para reactivar, descomenta el bloque
-  # `schedule` de abajo.
-  # schedule:
-  #   Vercel Cron en el plan Hobby solo permite 1 disparo al día, así que
-  #   este workflow (gratis en GitHub Actions) llama al endpoint 3 veces al
-  #   día en el horario real. Requiere los secrets ALFIA_SITE_URL y
-  #   CRON_SECRET configurados en Settings → Secrets and variables →
-  #   Actions de este repo (deben coincidir con las variables de entorno
-  #   de Vercel).
-  #   - cron: "0 13 * * *"
-  #   - cron: "0 18 * * *"
-  #   - cron: "0 23 * * *"
+  # Reactivado — Vercel Cron en el plan Hobby solo permite 1 disparo al
+  # día, así que este workflow (gratis en GitHub Actions) llama al
+  # endpoint 3 veces al día en el horario real. Requiere los secrets
+  # ALFIA_SITE_URL y CRON_SECRET configurados en Settings → Secrets and
+  # variables → Actions de este repo (deben coincidir con las variables
+  # de entorno de Vercel).
+  schedule:
+    - cron: "0 13 * * *"
+    - cron: "0 18 * * *"
+    - cron: "0 23 * * *"
   workflow_dispatch: {}
 
 jobs:
