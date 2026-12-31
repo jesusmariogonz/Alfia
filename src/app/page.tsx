@@ -1,25 +1,31 @@
-import { Navbar } from "@/components/marketing/navbar";
-import { TickerStrip } from "@/components/marketing/ticker-strip";
-import { Hero } from "@/components/marketing/hero";
-import { ShowcaseBanner } from "@/components/marketing/showcase-banner";
-import { FeatureGrid } from "@/components/marketing/feature-grid";
-import { PricingTeaser } from "@/components/marketing/pricing-teaser";
-import { Faq } from "@/components/marketing/faq";
-import { Footer } from "@/components/marketing/footer";
+import { createClient } from "@/lib/supabase/server";
+import { AppShell } from "@/components/dashboard/app-shell";
+import { PublicPreviewShell } from "@/components/marketing/public-preview-shell";
+import { DashboardContent } from "@/components/dashboard/dashboard-content";
 
-export default function Home() {
+/**
+ * El home de Alfia ES el pulso de mercado -- sin cuenta se ve dentro del
+ * shell público (banner de registro en vez de sidebar); con cuenta, el
+ * shell normal de la app. Mismo contenido real en ambos casos (ver
+ * PublicPreviewLayout para el mismo patrón en screener/activos).
+ */
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <PublicPreviewShell>
+        <DashboardContent />
+      </PublicPreviewShell>
+    );
+  }
+
   return (
-    <>
-      <Navbar />
-      <main className="flex-1">
-        <TickerStrip />
-        <Hero />
-        <ShowcaseBanner />
-        <FeatureGrid />
-        <PricingTeaser />
-        <Faq />
-      </main>
-      <Footer />
-    </>
+    <AppShell email={user.email ?? ""}>
+      <DashboardContent />
+    </AppShell>
   );
 }

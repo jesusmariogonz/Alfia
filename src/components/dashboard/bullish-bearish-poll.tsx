@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export function BullishBearishPoll({
   initialVote,
@@ -15,6 +16,7 @@ export function BullishBearishPoll({
   const [bullish, setBullish] = useState(initialBullish);
   const [bearish, setBearish] = useState(initialBearish);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const total = bullish + bearish;
   const bullishPct = total > 0 ? Math.round((bullish / total) * 100) : 50;
@@ -28,6 +30,10 @@ export function BullishBearishPoll({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vote: choice }),
       });
+      if (res.status === 401) {
+        router.push("/registro");
+        return;
+      }
       if (!res.ok) return;
       const data = await res.json();
       setVote(data.vote);

@@ -13,12 +13,9 @@ export function Navbar() {
           <Link href="/screener" className="text-sm text-text-muted hover:text-text">
             Screener
           </Link>
-          <a href="#precios" className="text-sm text-text-muted hover:text-text">
+          <Link href="/creditos" className="text-sm text-text-muted hover:text-text">
             Precios
-          </a>
-          <a href="#faq" className="text-sm text-text-muted hover:text-text">
-            Preguntas frecuentes
-          </a>
+          </Link>
           <Link href="/aprende" className="text-sm text-text-muted hover:text-text">
             Aprende
           </Link>

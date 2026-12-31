@@ -18,7 +18,7 @@ export function MobileNav() {
   return (
     <div className="border-b border-border bg-surface md:hidden">
       <div className="flex items-center justify-between px-4 py-3">
-        <Link href="/dashboard" onClick={() => setOpen(false)}>
+        <Link href="/" onClick={() => setOpen(false)}>
           <LogoLockup size={22} />
         </Link>
         <button

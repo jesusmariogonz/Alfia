@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { NewsFeed } from "@/components/dashboard/news-feed";
 import { MarketSentimentBanner } from "@/components/dashboard/market-sentiment-banner";
 import { Disclaimer } from "@/components/ui/disclaimer";
-import { Badge } from "@/components/ui/badge";
 import { isFreePlan, canUseChat } from "@/lib/plan";
 import { computeDailyReport } from "@/lib/analytics/daily-report";
 import { BullishBearishPoll } from "@/components/dashboard/bullish-bearish-poll";
@@ -14,27 +13,39 @@ type QuickLink = {
   href: string;
   label: string;
   description: string;
+  requiresAuth?: boolean;
   plusOnly?: boolean;
   proOnly?: boolean;
 };
 
 const QUICK_LINKS: QuickLink[] = [
-  { href: "/portafolio", label: "Mi Portafolio", description: "Tus posiciones, riesgo y correlación reunidos", plusOnly: true },
+  { href: "/portafolio", label: "Mi Portafolio", description: "Tus posiciones, riesgo y correlación reunidos", requiresAuth: true, plusOnly: true },
   { href: "/screener", label: "Screener", description: "Filtra activos por retorno y riesgo" },
-  { href: "/watchlist", label: "Watchlist", description: "Sigue tus activos favoritos" },
-  { href: "/chat", label: "Chat de inversión", description: "Pregunta y corre análisis a demanda", proOnly: true },
+  { href: "/watchlist", label: "Watchlist", description: "Sigue tus activos favoritos", requiresAuth: true },
+  { href: "/chat", label: "Chat de inversión", description: "Pregunta y corre análisis a demanda", requiresAuth: true, proOnly: true },
 ];
 
-export default async function DashboardPage() {
+/**
+ * Pulso de mercado -- el contenido real de Alfia (sentimiento, riesgo,
+ * noticias, screener/chat). Se usa tanto en "/" (visible sin cuenta,
+ * dentro de PublicPreviewShell) como antes en /dashboard (con cuenta,
+ * dentro de AppShell) -- misma vista, solo cambia qué tanto se desbloquea.
+ */
+export async function DashboardContent() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user!.id)
-    .single<Profile>();
+
+  let profile: Profile | null = null;
+  if (user) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single<Profile>();
+    profile = data ?? null;
+  }
 
   const plan = profile?.plan ?? "free";
   const isFree = isFreePlan(plan);
@@ -54,15 +65,20 @@ export default async function DashboardPage() {
   const report = await computeDailyReport();
   const sentiment = report.sentiment;
 
-  const today8601 = new Date().toISOString().slice(0, 10);
-  const { data: todaysVotes } = await supabase
-    .from("sentiment_votes")
-    .select("*")
-    .eq("vote_date", today8601)
-    .returns<SentimentVote[]>();
-  const myVote = todaysVotes?.find((v) => v.user_id === user!.id)?.vote ?? null;
-  const bullishCount = todaysVotes?.filter((v) => v.vote === "bullish").length ?? 0;
-  const bearishCount = todaysVotes?.filter((v) => v.vote === "bearish").length ?? 0;
+  let myVote: "bullish" | "bearish" | null = null;
+  let bullishCount = 0;
+  let bearishCount = 0;
+  if (user) {
+    const today8601 = new Date().toISOString().slice(0, 10);
+    const { data: todaysVotes } = await supabase
+      .from("sentiment_votes")
+      .select("*")
+      .eq("vote_date", today8601)
+      .returns<SentimentVote[]>();
+    myVote = todaysVotes?.find((v) => v.user_id === user.id)?.vote ?? null;
+    bullishCount = todaysVotes?.filter((v) => v.vote === "bullish").length ?? 0;
+    bearishCount = todaysVotes?.filter((v) => v.vote === "bearish").length ?? 0;
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-10">
@@ -117,28 +133,13 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      {isFree && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gold/30 bg-gold/5 px-1 py-4">
-          <p className="text-sm text-text">
-            <Badge tone="gold">Free</Badge>{" "}
-            <span className="ml-2">
-              Estás viendo la versión básica del dashboard — Básico y Pro incluyen Mi
-              Portafolio y más noticias diarias.
-            </span>
-          </p>
-          <Link href="/creditos" className="text-sm font-medium text-gold hover:underline">
-            Ver planes →
-          </Link>
-        </div>
-      )}
-
       <section>
         <h2 className="font-display text-lg font-medium text-text">Analíticos</h2>
         <div className="mt-4 divide-y divide-border border-y border-border">
           {quickLinks.map((link) => (
             <Link
               key={link.href}
-              href={link.href}
+              href={!user && link.requiresAuth ? "/registro" : link.href}
               className="flex items-baseline justify-between gap-4 py-4 transition-colors hover:bg-surface-2"
             >
               <p className="font-display font-medium text-text">{link.label}</p>

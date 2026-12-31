@@ -1,5 +1,5 @@
 export const NAV_LINKS = [
-  { href: "/dashboard", label: "Resumen" },
+  { href: "/", label: "Resumen" },
   { href: "/reporte", label: "Reporte diario" },
   { href: "/research", label: "Research" },
   { href: "/portafolio", label: "Mi Portafolio" },
@@ -17,7 +17,7 @@ export const NAV_SECTIONS = [
   {
     label: "Mercado",
     links: [
-      { href: "/dashboard", label: "Resumen" },
+      { href: "/", label: "Resumen" },
       { href: "/reporte", label: "Reporte diario" },
       { href: "/research", label: "Research" },
       { href: "/screener", label: "Screener" },

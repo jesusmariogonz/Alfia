@@ -52,7 +52,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       return;
     }
     router.refresh();
-    router.push("/dashboard");
+    router.push("/");
   }
 
   return (

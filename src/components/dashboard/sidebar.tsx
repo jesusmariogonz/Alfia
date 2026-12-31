@@ -10,7 +10,7 @@ export function Sidebar() {
 
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 md:flex">
-      <Link href="/dashboard" className="mb-8 px-2">
+      <Link href="/" className="mb-8 px-2">
         <LogoLockup size={24} />
       </Link>
       <nav className="flex flex-col gap-1">
