@@ -18,6 +18,14 @@ const JSONB_COLS = {
   aqr_intentos: ["variables_previas"],
 };
 
+// Columnas jsonb que son NOT NULL en el esquema: si el dato de origen
+// trae null, hay que sustituirlo por el default correspondiente.
+const JSONB_DEFAULT_ARRAY = new Set([
+  "criterios_cumplidos",
+  "criterios_incumplidos",
+]);
+const JSONB_NULLABLE = new Set(["columnas_modelo"]);
+
 const ORDEN_TABLAS = [
   ["research_sessions", "aqr_research_sessions"],
   ["research_sources", "aqr_research_sources"],
@@ -58,7 +66,11 @@ async function insertarFila(sql, tabla, fila) {
     .join(", ");
   const values = cols.map((c) => {
     const v = fila[c];
-    if (jsonbCols.includes(c) && v !== null && v !== undefined) {
+    if (jsonbCols.includes(c)) {
+      if (v === null || v === undefined) {
+        if (JSONB_NULLABLE.has(c)) return null;
+        return JSONB_DEFAULT_ARRAY.has(c) ? "[]" : "{}";
+      }
       return JSON.stringify(v);
     }
     return v;
