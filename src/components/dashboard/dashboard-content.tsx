@@ -10,6 +10,7 @@ import { RiskMeter } from "@/components/dashboard/risk-meter";
 import { MarketSnapshotTable } from "@/components/dashboard/market-snapshot-table";
 import { PulsoHero } from "@/components/dashboard/pulso-hero";
 import { PulsoBanners } from "@/components/dashboard/pulso-banners";
+import { MarketRegimeSection } from "@/components/dashboard/market-regime-section";
 import type { Profile, SentimentVote } from "@/types/database";
 
 type QuickLink = {
@@ -140,6 +141,8 @@ export async function DashboardContent() {
           </div>
         </div>
       </section>
+
+      <MarketRegimeSection />
 
       <section>
         <h2 className="font-display text-lg font-medium text-text">Analíticos</h2>

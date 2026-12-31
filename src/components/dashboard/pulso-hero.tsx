@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const HORIZONTES = [
-  { label: "Swing", desc: "Días → semanas" },
-  { label: "Position", desc: "Semanas → meses" },
-  { label: "Long Term", desc: "Meses → años" },
+  { label: "Swing", desc: "Días → semanas", href: "/swing" },
+  { label: "Position", desc: "Semanas → meses", href: "/position" },
+  { label: "Long Term", desc: "Meses → años", href: "/long-term" },
 ];
 
 export function PulsoHero() {
@@ -29,13 +29,14 @@ export function PulsoHero() {
 
       <div className="flex flex-wrap items-center justify-center gap-3">
         {HORIZONTES.map((h) => (
-          <span
+          <Link
             key={h.label}
-            className="rounded-full border border-border px-4 py-2 text-xs text-text-muted"
+            href={h.href}
+            className="rounded-full border border-border px-4 py-2 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
           >
             <span className="font-medium text-text">{h.label}</span>
             <span className="ml-1.5">{h.desc}</span>
-          </span>
+          </Link>
         ))}
         <Link
           href="/screener"
