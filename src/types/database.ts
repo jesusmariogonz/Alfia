@@ -144,6 +144,78 @@ export type MarketRegimeReport = {
   created_at: string;
 };
 
+export type PulsoReportTipo =
+  | "weekly_outlook"
+  | "weekly_review"
+  | "monthly_review"
+  | "economia_semanal"
+  | "lo_que_se_espera";
+
+export type PulsoPostura = {
+  pregunta: string;
+  aFavor: string;
+  enContra: string;
+};
+
+/** Forma de `contenido` para weekly_outlook y weekly_review. */
+export type PulsoWeeklyContenido = {
+  resumen: string;
+  marketRegime: string;
+  swing: string;
+  position: string;
+  longTerm: string;
+  queCambio: string;
+  fuentesDatos: string;
+};
+
+/** Forma de `contenido` para monthly_review. */
+export type PulsoMonthlyContenido = {
+  resumen: string;
+  marketRegime: string;
+  rotacionSectorial: string;
+  temasEstructurales: string;
+  queCambio: string;
+  mesSiguiente: string;
+  fuentesDatos: string;
+};
+
+/** Forma de `contenido` para economia_semanal. */
+export type PulsoEconomiaContenido = {
+  bajada: string;
+  bullets: string[];
+  panorama: string;
+  lectura: string;
+  implicaciones: string;
+  conceptoTitulo: string;
+  conceptoTexto: string;
+  ideasClave: string[];
+  fuentesDatos: string;
+};
+
+/** Forma de `contenido` para lo_que_se_espera. */
+export type PulsoEsperaContenido = {
+  bajada: string;
+  proyecciones: string[];
+  conceptoTitulo: string;
+  conceptoTexto: string;
+  cierre: string;
+  fuentesDatos: string;
+};
+
+export type PulsoReport = {
+  id: string;
+  tipo: PulsoReportTipo;
+  periodo_inicio: string;
+  periodo_fin: string;
+  contenido:
+    | PulsoWeeklyContenido
+    | PulsoMonthlyContenido
+    | PulsoEconomiaContenido
+    | PulsoEsperaContenido;
+  postura: PulsoPostura | null;
+  created_at: string;
+};
+
 export type NewsItem = {
   id: string;
   external_id: string;

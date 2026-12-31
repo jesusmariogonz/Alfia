@@ -6,6 +6,14 @@ const HORIZONTES = [
   { label: "Long Term", desc: "Meses → años", href: "/long-term" },
 ];
 
+const PERIODICAS = [
+  { label: "Weekly Outlook", href: "/weekly-outlook" },
+  { label: "Weekly Review", href: "/weekly-review" },
+  { label: "Monthly Review", href: "/monthly-review" },
+  { label: "Lo más importante de la semana", href: "/economia-semanal" },
+  { label: "Lo que se espera", href: "/lo-que-se-espera" },
+];
+
 export function PulsoHero() {
   const fecha = new Intl.DateTimeFormat("es-MX", {
     day: "numeric",
@@ -44,6 +52,18 @@ export function PulsoHero() {
         >
           Screener →
         </Link>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {PERIODICAS.map((p) => (
+          <Link
+            key={p.label}
+            href={p.href}
+            className="rounded-full border border-border px-3 py-1.5 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
+          >
+            {p.label}
+          </Link>
+        ))}
       </div>
     </div>
   );
