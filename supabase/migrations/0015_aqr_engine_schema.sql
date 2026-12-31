@@ -313,9 +313,9 @@ begin
     ])
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('drop policy if exists %L on public.%I', 'Cualquiera puede leer ' || t, t);
+    execute format('drop policy if exists %I on public.%I', 'Cualquiera puede leer ' || t, t);
     execute format(
-      'create policy %L on public.%I for select using (true)',
+      'create policy %I on public.%I for select using (true)',
       'Cualquiera puede leer ' || t, t
     );
   end loop;
