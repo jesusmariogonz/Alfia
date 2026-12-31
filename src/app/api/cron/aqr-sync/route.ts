@@ -1,11 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAqrResumenExperimentos } from "@/lib/aqr/remote";
+import { listExperimentsConResultados } from "@/lib/aqr/db";
+
+type ExperimentoConResultados = {
+  id: number;
+  hypothesis_id: number;
+  hipotesis_codigo: string;
+  hipotesis_nombre: string;
+  config: { universo?: string[]; series_macro?: string[] } | null;
+  created_at: string;
+  resultados: { clasificacion: string | null; clasificacion_razon: string | null; metricas: unknown }[];
+};
 
 /**
  * Sincroniza (solo lectura) el resumen de experimentos del motor AQR
- * (jgonzalez.app) hacia la Research Library de Alfia. No dispara ni
- * modifica nada del lado de AQR — es un espejo, no una conexión en vivo.
+ * — ya corre dentro de Alfia — hacia la tabla de la Research Library.
+ * Mismo cálculo que antes exponía /api/aqr/control?resumenExperimentos=1
+ * en jesus-site, ahora en proceso en vez de por HTTP.
  */
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
@@ -14,9 +25,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 
-  let experimentos;
+  let experimentos: ExperimentoConResultados[];
   try {
-    experimentos = await getAqrResumenExperimentos();
+    experimentos = (await listExperimentsConResultados(200)) as ExperimentoConResultados[];
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : String(err) },
@@ -25,20 +36,23 @@ export async function GET(request: NextRequest) {
   }
 
   const admin = createAdminClient();
-  const rows = experimentos.map((e) => ({
-    source: "aqr" as const,
-    external_id: String(e.experimentoId),
-    codigo: e.codigo,
-    nombre: e.nombre,
-    clasificacion: e.clasificacion,
-    clasificacion_razon: e.clasificacionRazon,
-    universo: e.universo,
-    n_universo: e.nUniverso,
-    series_macro: e.seriesMacro,
-    metricas: e.metricas,
-    creado_el: e.creadoEl,
-    synced_at: new Date().toISOString(),
-  }));
+  const rows = experimentos.map((e) => {
+    const ultimo = e.resultados?.[0] ?? null;
+    return {
+      source: "aqr" as const,
+      external_id: String(e.id),
+      codigo: e.hipotesis_codigo,
+      nombre: e.hipotesis_nombre,
+      clasificacion: ultimo?.clasificacion ?? null,
+      clasificacion_razon: ultimo?.clasificacion_razon ?? null,
+      universo: e.config?.universo ?? null,
+      n_universo: Array.isArray(e.config?.universo) ? e.config!.universo!.length : null,
+      series_macro: e.config?.series_macro ?? null,
+      metricas: ultimo?.metricas ?? null,
+      creado_el: e.created_at,
+      synced_at: new Date().toISOString(),
+    };
+  });
 
   const { error, count } = await admin
     .from("research_experiments")
@@ -50,3 +64,4 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ synced: count ?? rows.length });
 }
+

@@ -319,3 +319,28 @@ begin
     );
   end loop;
 end $$;
+
+-- Registro de llamadas a Claude (costo/latencia/éxito), usado por
+-- lib/llm/cliente.js — portado de jesus-site (lib/db.js), tabla
+-- separada de todo lo demás en public (no tiene relación con las
+-- tablas aqr_* ni con el resto de Alfia).
+create table if not exists public.llm_llamadas (
+  id serial primary key,
+  task_id text not null,
+  tipo_tarea text not null,
+  modelo text not null,
+  tier text not null,
+  tokens_entrada integer not null default 0,
+  tokens_salida integer not null default 0,
+  costo_usd numeric(12, 6) not null default 0,
+  latencia_ms integer not null default 0,
+  exito boolean not null,
+  http_status integer,
+  escalada_desde text,
+  razon_escalacion text,
+  razon_routing text,
+  created_at timestamptz not null default now()
+);
+create index if not exists llm_llamadas_created_idx on public.llm_llamadas (created_at desc);
+alter table public.llm_llamadas enable row level security;
+create policy "Solo lectura publica de llm_llamadas" on public.llm_llamadas for select using (true);

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isOwner } from "@/lib/aqr/owner";
-import { setAqrPausado, dispararCicloAqr } from "@/lib/aqr/remote";
+import { setControlSettings } from "@/lib/aqr/db";
+import { correrCiclo } from "@/lib/aqr/engine/ciclo";
+
+export const maxDuration = 290;
 
 async function requireOwner() {
   const supabase = await createClient();
@@ -21,15 +24,15 @@ export async function POST(request: NextRequest) {
 
   try {
     if (action === "pause") {
-      await setAqrPausado(true);
+      await setControlSettings({ pausado: true });
       return NextResponse.json({ ok: true });
     }
     if (action === "resume") {
-      await setAqrPausado(false);
+      await setControlSettings({ pausado: false });
       return NextResponse.json({ ok: true });
     }
     if (action === "trigger") {
-      const result = await dispararCicloAqr();
+      const result = await correrCiclo({ disparadoPor: "manual" });
       return NextResponse.json({ ok: true, result });
     }
     return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
