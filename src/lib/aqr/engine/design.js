@@ -330,6 +330,26 @@ export async function disenarExperimento({ hipotesis, hipotesisPasadas }) {
       `(frecuencia original de DESIGN, antes de normalizar a "${config.frecuencia}": "${frecuenciaCruda}")`;
   }
 
+  // A diferencia de "universo" y "periodo_fin", "periodo_inicio" no tenía
+  // ninguna validación aquí -- si el LLM lo omitía o lo devolvía con un
+  // formato no-fecha, config.periodo_inicio quedaba undefined/inválido y
+  // llegaba así hasta Modal (compute/modal/backtest.py), que recién ahí
+  // lo rechaza con "Config incompleta (falta universo/periodo)" -- visto
+  // en vivo en el experimento 95 (AQR-086), después de que DEVELOP ya
+  // había generado código de señal real. No hay un default seguro para
+  // una fecha de inicio (a diferencia de periodo_fin, que sí puede topar
+  // al límite máximo real): se rechaza el diseño igual que un universo
+  // inválido, para que DESIGN lo intente de nuevo en vez de dejar que
+  // EXPERIMENT falle más tarde sin haber corrido nada.
+  const PERIODO_RE = /^\d{4}-\d{2}-\d{2}$/;
+  if (typeof config.periodo_inicio !== "string" || !PERIODO_RE.test(config.periodo_inicio)) {
+    return {
+      ok: false,
+      error: `El modelo no devolvió un "periodo_inicio" válido (YYYY-MM-DD): ${JSON.stringify(config.periodo_inicio)}`,
+      costoUsd: r.costoUsd,
+    };
+  }
+
   // Defensa en profundidad del mismo tipo, pero aquí no es solo validación:
   // es la regla de Fase 2 que de verdad importa (ver MESES_RESERVADOS_OOS
   // arriba) -- si el LLM eligió un periodo_fin dentro de la ventana
