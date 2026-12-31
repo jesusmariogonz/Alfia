@@ -6,7 +6,11 @@ import { correrCiclo } from "@/lib/aqr/engine/ciclo";
 
 export const maxDuration = 290;
 
-async function requireOwner() {
+async function requireOwner(request: NextRequest) {
+  const secret = request.headers.get("x-admin-secret");
+  if (secret && process.env.AQR_CONTROL_SECRET && secret === process.env.AQR_CONTROL_SECRET) {
+    return true;
+  }
   const supabase = await createClient();
   const {
     data: { user },
@@ -15,7 +19,7 @@ async function requireOwner() {
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await requireOwner())) {
+  if (!(await requireOwner(request))) {
     return NextResponse.json({ error: "No autorizado." }, { status: 403 });
   }
 
