@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import type { ResearchExperiment } from "@/types/database";
 
 const CLASIFICACION_TONE: Record<string, string> = {
@@ -35,6 +36,13 @@ export default async function ResearchPage() {
         asesoría de inversión: es el registro honesto de qué se probó y
         qué pasó.
       </p>
+
+      <Link href="/research/bitacora" className="mt-3 inline-block text-sm font-medium text-green-bright hover:underline">
+        Ver bitácora de decisiones (ADR) del motor de trading →
+      </Link>
+      <Link href="/research/resumen-semanal" className="mt-2 block text-sm font-medium text-green-bright hover:underline">
+        Ver resumen semanal de trading →
+      </Link>
 
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-text-muted">
