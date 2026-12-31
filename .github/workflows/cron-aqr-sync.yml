@@ -1,0 +1,17 @@
+name: Cron - sincronizar Research Library (AQR)
+
+on:
+  # Sin disparo automático por ahora (igual que los demás crons, que
+  # están pausados) — descomenta `schedule` cuando quieras que corra solo.
+  # schedule:
+  #   - cron: "0 */6 * * *"  # cada 6 horas
+  workflow_dispatch: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar /api/cron/aqr-sync
+        run: |
+          curl -sSfL -X GET "${{ secrets.ALFIA_SITE_URL }}/api/cron/aqr-sync" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

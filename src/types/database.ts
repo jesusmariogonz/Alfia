@@ -16,6 +16,22 @@ export type QueryType =
   | "backtest"
   | "recomendacion";
 
+export type ResearchExperiment = {
+  id: string;
+  source: "aqr" | "pulso-research-lab";
+  external_id: string;
+  codigo: string;
+  nombre: string;
+  clasificacion: string | null;
+  clasificacion_razon: string | null;
+  universo: string[] | null;
+  n_universo: number | null;
+  series_macro: string[] | null;
+  metricas: Record<string, unknown> | null;
+  creado_el: string | null;
+  synced_at: string;
+};
+
 export type Currency = "usd" | "mxn";
 
 export type Profile = {

@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CurrencySetting } from "@/components/settings/currency-setting";
+import { isOwner } from "@/lib/aqr/owner";
 import type { Profile } from "@/types/database";
 
 export default async function AjustesPage() {
@@ -21,6 +23,14 @@ export default async function AjustesPage() {
       <div className="mt-6 divide-y divide-border border-y border-border">
         <CurrencySetting initial={profile?.currency_pref ?? "usd"} />
       </div>
+
+      {isOwner(user?.email) && (
+        <div className="mt-6">
+          <Link href="/ajustes/aqr" className="text-sm font-medium text-green-bright hover:underline">
+            Panel de control de AQR →
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
