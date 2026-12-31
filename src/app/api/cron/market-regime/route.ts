@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generarMarketRegimeReport } from "@/lib/analytics/market-regime";
+import { generarMarketRegimeReport, guardarMarketRegimeReport } from "@/lib/analytics/market-regime";
 
 /**
  * Genera el análisis diario interpretativo (Qué importó hoy, Market
@@ -19,5 +19,39 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ published: false, reason: "No se pudo generar el reporte." });
   }
 
+  return NextResponse.json({ published: true, date: report.report_date });
+}
+
+/**
+ * Publica un reporte ya escrito (por ejemplo, por una sesión de Claude
+ * Code Remote que investigó y redactó el contenido ella misma, sin pasar
+ * por la API de Anthropic con cargo por token). Mismas reglas de
+ * veracidad que el generador automático: no inventar cifras ni fuentes.
+ */
+export async function POST(request: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET;
+  const authHeader = request.headers.get("authorization");
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  if (!body?.queImportoHoy || !body?.scorecard) {
+    return NextResponse.json(
+      { error: "Faltan campos: queImportoHoy, scorecard (y opcionalmente swing, position, longTerm)." },
+      { status: 400 },
+    );
+  }
+
+  const report = await guardarMarketRegimeReport({
+    queImportoHoy: body.queImportoHoy,
+    scorecard: body.scorecard,
+    swing: body.swing ?? "",
+    position: body.position ?? "",
+    longTerm: body.longTerm ?? "",
+  });
+  if (!report) {
+    return NextResponse.json({ published: false, reason: "No se pudo guardar el reporte." }, { status: 500 });
+  }
   return NextResponse.json({ published: true, date: report.report_date });
 }

@@ -151,7 +151,7 @@ async function llamarClaudeJson(system: string, userPrompt: string): Promise<Rec
   }
 }
 
-async function guardarReporte(
+export async function guardarReporte(
   tipo: PulsoReportTipo,
   periodoInicio: string,
   periodoFin: string,

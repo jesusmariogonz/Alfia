@@ -133,6 +133,16 @@ export async function generarMarketRegimeReport(): Promise<MarketRegimeReport | 
   }
   if (!parsed?.queImportoHoy || !parsed?.scorecard) return null;
 
+  return guardarMarketRegimeReport(parsed);
+}
+
+export async function guardarMarketRegimeReport(parsed: {
+  queImportoHoy: string;
+  scorecard: MarketRegimeScorecard;
+  swing?: string;
+  position?: string;
+  longTerm?: string;
+}): Promise<MarketRegimeReport | null> {
   const admin = createAdminClient();
   const reportDate = new Date().toISOString().slice(0, 10);
   const { data, error } = await admin
