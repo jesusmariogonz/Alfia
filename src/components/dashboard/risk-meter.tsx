@@ -1,5 +1,5 @@
 import { calcularMedidor, NIVELES } from "@/lib/analytics/risk-meter";
-import { InfoModal } from "@/components/ui/info-modal";
+import { RiskGauge } from "@/components/dashboard/risk-gauge";
 
 const ETIQUETAS: Record<string, string> = {
   implicita: "Volatilidad implícita",
@@ -24,51 +24,31 @@ export async function RiskMeter() {
   }
 
   const nivel = NIVELES[resultado.nivelIndice];
+  const ultima = new Date(resultado.calculadoEn).toLocaleString("es-MX", {
+    timeZone: "America/Mexico_City",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const fechaDatos = new Date(`${resultado.historial[resultado.historial.length - 1]?.fecha ?? ""}T12:00:00Z`)
+    .toLocaleDateString("es-MX", { timeZone: "UTC", day: "numeric", month: "short" })
+    .replace(".", "");
 
   return (
-    <div className="p-6">
-      <div className="flex items-center gap-2">
-        <p className="text-sm font-medium text-text">Medidor de riesgo de mercado</p>
-        <InfoModal title="¿Cómo se calcula?">
-          <p>{resultado.metodo}</p>
-          <p className="mt-2">{resultado.aviso}</p>
-        </InfoModal>
-      </div>
-
-      <div className="mt-4 flex items-baseline gap-3">
-        <span className="font-data text-4xl font-semibold" style={{ color: nivel.color }}>
-          {resultado.score}
-        </span>
-        <span className="text-sm font-medium" style={{ color: nivel.color }}>
-          {resultado.nivel}
-        </span>
-        <span className={`text-xs ${resultado.delta1d >= 0 ? "text-data-up" : "text-data-down"}`}>
-          {resultado.delta1d >= 0 ? "+" : ""}
-          {resultado.delta1d} vs. ayer
-        </span>
-      </div>
-
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
-        <div
-          className="h-full transition-all"
-          style={{ width: `${resultado.score}%`, backgroundColor: nivel.color }}
-        />
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {Object.entries(resultado.componentes).map(([k, c]) => (
-          <div key={k} className="flex items-center justify-between gap-3 text-xs">
-            <span className="text-text-muted">{ETIQUETAS[k] ?? k}</span>
-            <span className="font-data text-text">{c ? `${c.score}` : "—"}</span>
-          </div>
-        ))}
-      </div>
-
-      {resultado.faltantes.length > 0 && (
-        <p className="mt-3 text-xs text-text-muted">
-          Sin datos hoy: {resultado.faltantes.join(", ")} — se excluyeron del cálculo.
-        </p>
-      )}
-    </div>
+    <RiskGauge
+      score={resultado.score}
+      nivel={nivel.nombre}
+      color={nivel.color}
+      delta1d={resultado.delta1d}
+      historial={resultado.historial}
+      componentes={resultado.componentes}
+      etiquetas={ETIQUETAS}
+      faltantes={resultado.faltantes}
+      metodo={resultado.metodo}
+      aviso={resultado.aviso}
+      ultima={`${ultima} (CDMX)`}
+      fechaDatos={fechaDatos}
+    />
   );
 }

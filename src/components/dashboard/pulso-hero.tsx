@@ -1,0 +1,49 @@
+import Link from "next/link";
+
+const HORIZONTES = [
+  { label: "Swing", desc: "Días → semanas" },
+  { label: "Position", desc: "Semanas → meses" },
+  { label: "Long Term", desc: "Meses → años" },
+];
+
+export function PulsoHero() {
+  const fecha = new Intl.DateTimeFormat("es-MX", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+
+  return (
+    <div className="flex flex-col items-center gap-6 border-b border-border pb-10 text-center">
+      <span className="font-data text-xs uppercase tracking-widest text-text-muted">
+        Market Pulse · {fecha}
+      </span>
+      <h1 className="max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-text md:text-5xl">
+        Qué pasó. Qué cambió. <span className="text-green-bright">Qué importa.</span>
+      </h1>
+      <p className="max-w-xl text-sm leading-relaxed text-text-muted">
+        El sistema de inteligencia de mercados de Alfia — sin predicciones ni
+        recomendaciones de compra/venta. Solo lo que necesitas para construir
+        tu propio criterio, en tres horizontes: Swing, Position y Long Term.
+      </p>
+
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {HORIZONTES.map((h) => (
+          <span
+            key={h.label}
+            className="rounded-full border border-border px-4 py-2 text-xs text-text-muted"
+          >
+            <span className="font-medium text-text">{h.label}</span>
+            <span className="ml-1.5">{h.desc}</span>
+          </span>
+        ))}
+        <Link
+          href="/screener"
+          className="rounded-full bg-green-bright px-4 py-2 text-xs font-medium text-bg hover:opacity-90"
+        >
+          Screener →
+        </Link>
+      </div>
+    </div>
+  );
+}

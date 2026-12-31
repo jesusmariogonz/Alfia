@@ -7,6 +7,9 @@ import { isFreePlan, canUseChat } from "@/lib/plan";
 import { computeDailyReport } from "@/lib/analytics/daily-report";
 import { BullishBearishPoll } from "@/components/dashboard/bullish-bearish-poll";
 import { RiskMeter } from "@/components/dashboard/risk-meter";
+import { MarketSnapshotTable } from "@/components/dashboard/market-snapshot-table";
+import { PulsoHero } from "@/components/dashboard/pulso-hero";
+import { PulsoBanners } from "@/components/dashboard/pulso-banners";
 import type { Profile, SentimentVote } from "@/types/database";
 
 type QuickLink = {
@@ -82,6 +85,8 @@ export async function DashboardContent() {
 
   return (
     <div className="flex min-w-0 flex-col gap-10">
+      <PulsoHero />
+
       <section>
         <h1 className="font-display text-2xl font-semibold capitalize text-text">
           {today}
@@ -90,7 +95,10 @@ export async function DashboardContent() {
         <div className="mt-5 divide-y divide-border">
           {sentiment && <MarketSentimentBanner sentiment={sentiment} />}
 
-          <RiskMeter />
+          <div className="grid grid-cols-1 divide-border lg:grid-cols-2 lg:divide-x">
+            <RiskMeter />
+            <MarketSnapshotTable />
+          </div>
 
           <div className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -147,6 +155,10 @@ export async function DashboardContent() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section>
+        <PulsoBanners />
       </section>
 
       <section>

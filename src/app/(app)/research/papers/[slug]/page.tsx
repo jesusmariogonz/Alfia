@@ -41,7 +41,7 @@ export default async function AqrPaperDetallePage({
 
         <p className="mt-4 flex flex-wrap gap-3 text-sm">
           {paper.pdf && (
-            <a href={paper.pdf} download className="rounded-md bg-accent px-3 py-1.5 font-medium text-bg">
+            <a href={paper.pdf} download className="rounded-md bg-green-bright px-3 py-1.5 font-medium text-bg">
               Descargar PDF
             </a>
           )}
@@ -85,7 +85,7 @@ export default async function AqrPaperDetallePage({
 
       {paper.pdf && (
         <p className="mt-8">
-          <a href={paper.pdf} download className="rounded-md bg-accent px-3 py-1.5 font-medium text-bg">
+          <a href={paper.pdf} download className="rounded-md bg-green-bright px-3 py-1.5 font-medium text-bg">
             Descargar PDF
           </a>
         </p>
