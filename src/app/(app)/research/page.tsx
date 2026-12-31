@@ -43,6 +43,9 @@ export default async function ResearchPage() {
       <Link href="/research/resumen-semanal" className="mt-2 block text-sm font-medium text-green-bright hover:underline">
         Ver resumen semanal de trading →
       </Link>
+      <Link href="/research/papers" className="mt-2 block text-sm font-medium text-green-bright hover:underline">
+        Ver papers de AQR →
+      </Link>
 
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-text-muted">
