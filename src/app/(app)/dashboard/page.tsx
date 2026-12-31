@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { isFreePlan, canUseChat } from "@/lib/plan";
 import { computeDailyReport } from "@/lib/analytics/daily-report";
 import { BullishBearishPoll } from "@/components/dashboard/bullish-bearish-poll";
+import { RiskMeter } from "@/components/dashboard/risk-meter";
 import type { Profile, SentimentVote } from "@/types/database";
 
 type QuickLink = {
@@ -72,6 +73,8 @@ export default async function DashboardPage() {
 
         <div className="mt-5 divide-y divide-border">
           {sentiment && <MarketSentimentBanner sentiment={sentiment} />}
+
+          <RiskMeter />
 
           <div className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
