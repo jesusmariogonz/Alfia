@@ -13,7 +13,8 @@ function sql() {
     if (!url) {
       throw new Error("Falta AQR_DATABASE_URL en las variables de entorno.");
     }
-    _sql = postgres(url, { ssl: "require" });
+    // prepare: false -- ver lib/aqr/db.js (mismo pooler, mismo gotcha).
+    _sql = postgres(url, { ssl: "require", prepare: false });
   }
   return _sql;
 }

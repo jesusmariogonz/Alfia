@@ -26,7 +26,18 @@ function sql() {
         "Falta AQR_DATABASE_URL en las variables de entorno (connection string de Postgres de Supabase)."
       );
     }
-    _sql = postgres(url, { ssl: "require" });
+    // prepare: false es obligatorio contra el Transaction pooler de Supabase
+    // (PgBouncer en modo transacción, puerto 6543): sin esto, postgres.js usa
+    // prepared statements por default, que PgBouncer en ese modo no soporta
+    // de forma confiable -- rompe SILENCIOSAMENTE el parseo de columnas
+    // jsonb (vuelven como string crudo en vez de objeto ya parseado), en vez
+    // de lanzar un error visible. Esto es la causa real detrás de "Config
+    // incompleta (falta universo/periodo)" en Modal (experimento 96,
+    // AQR-087): payloadExperimento = {...experimento.config, ...} esparcía
+    // un string carácter por carácter (índices "0","1","2"...) en vez de los
+    // campos reales, porque experimento.config nunca se parseaba de vuelta
+    // a objeto.
+    _sql = postgres(url, { ssl: "require", prepare: false });
   }
   return _sql;
 }
