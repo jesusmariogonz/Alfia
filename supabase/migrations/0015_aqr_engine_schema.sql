@@ -313,6 +313,7 @@ begin
     ])
   loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %L on public.%I', 'Cualquiera puede leer ' || t, t);
     execute format(
       'create policy %L on public.%I for select using (true)',
       'Cualquiera puede leer ' || t, t
@@ -343,4 +344,5 @@ create table if not exists public.llm_llamadas (
 );
 create index if not exists llm_llamadas_created_idx on public.llm_llamadas (created_at desc);
 alter table public.llm_llamadas enable row level security;
+drop policy if exists "Solo lectura publica de llm_llamadas" on public.llm_llamadas;
 create policy "Solo lectura publica de llm_llamadas" on public.llm_llamadas for select using (true);
