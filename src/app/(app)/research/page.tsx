@@ -37,15 +37,35 @@ export default async function ResearchPage() {
         qué pasó.
       </p>
 
-      <Link href="/research/bitacora" className="mt-3 inline-block text-sm font-medium text-green-bright hover:underline">
-        Ver bitácora de decisiones (ADR) del motor de trading →
-      </Link>
-      <Link href="/research/resumen-semanal" className="mt-2 block text-sm font-medium text-green-bright hover:underline">
-        Ver resumen semanal de trading →
-      </Link>
-      <Link href="/research/papers" className="mt-2 block text-sm font-medium text-green-bright hover:underline">
-        Ver papers de AQR →
-      </Link>
+      <div className="mt-3 flex flex-col gap-2">
+        <Link href="/research/bitacora" className="text-sm font-medium text-green-bright hover:underline">
+          Ver bitácora de decisiones (ADR) del motor de trading →
+        </Link>
+        <Link href="/research/resumen-semanal" className="text-sm font-medium text-green-bright hover:underline">
+          Ver resumen semanal de trading →
+        </Link>
+        <Link href="/research/papers" className="text-sm font-medium text-green-bright hover:underline">
+          Ver papers de AQR →
+        </Link>
+        <Link href="/research/hipotesis" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Hypothesis Lab →
+        </Link>
+        <Link href="/research/experimentos" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Experiment Lab →
+        </Link>
+        <Link href="/research/modelos" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Model Intelligence →
+        </Link>
+        <Link href="/research/explorador" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Research Explorer →
+        </Link>
+        <Link href="/research/conocimiento" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Knowledge Base →
+        </Link>
+        <Link href="/research/paper-trading" className="text-sm font-medium text-green-bright hover:underline">
+          Ver Paper Trading →
+        </Link>
+      </div>
 
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-text-muted">
