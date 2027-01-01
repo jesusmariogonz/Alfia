@@ -11,6 +11,7 @@ import { MarketSnapshotTable } from "@/components/dashboard/market-snapshot-tabl
 import { PulsoHero } from "@/components/dashboard/pulso-hero";
 import { PulsoBanners } from "@/components/dashboard/pulso-banners";
 import { MarketRegimeSection } from "@/components/dashboard/market-regime-section";
+import { HomeScreenerSection } from "@/components/dashboard/home-screener-section";
 import type { Profile, SentimentVote } from "@/types/database";
 
 type QuickLink = {
@@ -180,6 +181,8 @@ export async function DashboardContent() {
           initialBearish={bearishCount}
         />
       </section>
+
+      <HomeScreenerSection />
     </div>
   );
 }

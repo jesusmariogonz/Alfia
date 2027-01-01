@@ -97,6 +97,31 @@ export async function MarketRegimeSection() {
           </details>
         ))}
       </div>
+
+      {(report.swing || report.position || report.long_term) && (
+        <div className="mt-8">
+          <h3 className="font-display text-sm font-medium uppercase tracking-wide text-text-muted">
+            The Three Horizons
+          </h3>
+          <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              { nombre: "Swing", span: "Días → Semanas", cuerpo: report.swing },
+              { nombre: "Position", span: "Semanas → Meses", cuerpo: report.position },
+              { nombre: "Long Term", span: "Meses → Años", cuerpo: report.long_term },
+            ].map((h) => (
+              <div key={h.nombre} className="rounded-lg border border-border p-4">
+                <p className="font-display text-sm font-medium text-text">{h.nombre}</p>
+                <p className="text-[11px] uppercase tracking-wide text-text-muted">{h.span}</p>
+                {h.cuerpo ? (
+                  <p className="mt-2 text-xs leading-relaxed text-text-muted">{h.cuerpo}</p>
+                ) : (
+                  <p className="mt-2 text-xs text-text-muted">Próximamente.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

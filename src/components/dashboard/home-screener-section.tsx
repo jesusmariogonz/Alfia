@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { UNIVERSE, getCloses } from "@/lib/market-data";
+import { computeRiskMetrics } from "@/lib/analytics/metrics";
+import { computeAlfiaScore } from "@/lib/analytics/score";
+import { ScreenerClient } from "@/components/analytics/screener-client";
+import type { ScreenerRow } from "@/components/analytics/screener-table";
+
+const SIMBOLOS_DESTACADOS = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA", "SPY", "QQQ"];
+
+/** Versión compacta del screener para el fondo del home -- Magníficas 7 y
+ *  algunos más, con datos reales, igual que en jgonzalez.app/pulso-mercado. */
+export async function HomeScreenerSection() {
+  const universe = UNIVERSE.filter((a) => SIMBOLOS_DESTACADOS.includes(a.symbol));
+
+  const rows: ScreenerRow[] = await Promise.all(
+    universe.map(async (asset) => {
+      const closes = (await getCloses(asset.symbol))!;
+      const metrics = computeRiskMetrics(closes);
+      const last = closes[closes.length - 1].close;
+      const prev = closes[closes.length - 2].close;
+
+      return {
+        symbol: asset.symbol,
+        name: asset.name,
+        sector: asset.sector,
+        assetClass: asset.assetClass,
+        price: last,
+        changePct: last / prev - 1,
+        annualizedReturn: metrics.annualizedReturn,
+        annualizedVolatility: metrics.annualizedVolatility,
+        sharpeRatio: metrics.sharpeRatio,
+        alfiaScore: computeAlfiaScore(metrics),
+        sparkline: closes.slice(-60).map((c) => c.close),
+        history: closes,
+      };
+    }),
+  );
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg font-medium text-text">
+          Magníficas 7 y más, con datos reales
+        </h2>
+        <Link href="/screener" className="text-sm font-medium text-green-bright hover:underline">
+          Ver screener completo →
+        </Link>
+      </div>
+      <div className="mt-4">
+        <ScreenerClient rows={rows} plan="free" loggedIn={false} watchlistSymbols={[]} />
+      </div>
+    </section>
+  );
+}
