@@ -5,9 +5,7 @@ import { classifySentiment } from "@/lib/content/news-sentiment";
 
 /**
  * Trae noticias de mercado (Finnhub /news) y las guarda con sentimiento
- * clasificado. Pensado para correr ~3 veces al día vía Vercel Cron (ver
- * vercel.json) — nota: el plan Hobby de Vercel limita los cron jobs a 1
- * disparo diario; con Pro se pueden programar los 3 horarios reales.
+ * clasificado. Corre 3 veces al día vía Vercel Cron (ver vercel.json).
  * Idempotente: los artículos ya guardados (mismo external_id) se ignoran.
  */
 export async function GET(request: NextRequest) {
