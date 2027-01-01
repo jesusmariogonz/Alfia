@@ -117,8 +117,64 @@ export function wilson(exitos, n, z = 1.959964) {
   return { tasa: p, bajo: Math.max(0, centro - margen), alto: Math.min(1, centro + margen) };
 }
 
-// Cuántas hipótesis "imaginarias" a la tasa global pesan en cada familia.
-const PESO_PREVIO = 8;
+// Mínimo de hipótesis históricas en la misma combinación ex-ante para
+// que el triage se anime a recomendar saltar el backtest -- con menos
+// casos que esto no hay evidencia, solo falta de datos, y nunca se
+// bloquea por falta de datos.
+export const TRIAGE_MIN_MUESTRA = 10;
+// El triage solo recomienda saltar si, incluso en el escenario MÁS
+// optimista compatible con el histórico (el extremo alto del intervalo
+// de Wilson), la tasa de éxito seguiría pareciendo baja. Deliberadamente
+// conservador: es preferible gastar un backtest de más que descartar a
+// ciegas una idea que sí tenía una oportunidad real.
+export const TRIAGE_UMBRAL_ALTO = 0.10;
+
+/** Triage ex-ante: antes de gastar DEVELOP+EXPERIMENT (código LLM +
+ *  cómputo real) en una hipótesis recién diseñada, compara sus
+ *  variables ex-ante (variablesPrevias() -- nunca algo que dependa de
+ *  haber corrido ya el backtest) contra el histórico de hipótesis que
+ *  compartieron exactamente la misma combinación de es_trade_level y
+ *  usa_ml_complejo, las dos variables con la correlación más clara
+ *  encontrada hasta ahora con el resultado final (ver nota en
+ *  heuristicasFeatures.js sobre el hallazgo de 2026-12-29, y la familia
+ *  de stop-loss en cripto -- AQR-093 y sus 4 versiones -- como caso
+ *  real que nunca pasó de MIXED con exactamente esta combinación).
+ *
+ *  Nunca usa el propio intervalo (sesgo de muestra pequeña) como única
+ *  señal: exige TRIAGE_MIN_MUESTRA casos informativos en la misma
+ *  combinación antes de considerar "saltar", y aun así solo lo
+ *  recomienda si el extremo alto del intervalo de Wilson -- el
+ *  escenario más favorable posible dado el dato que hay -- ya es bajo.
+ *  Es deliberadamente asimétrico: falla hacia "continuar" siempre que
+ *  la evidencia sea ambigua o escasa.
+ *
+ * @param {{es_trade_level: number, usa_ml_complejo: number}} candidato
+ *   variablesPrevias() de la hipótesis recién diseñada.
+ * @param {object[]} hipotesisHistoricas el array `hipotesis` que
+ *   devuelve construirMemoria() (cada una con su propio
+ *   variablesPrevias y etiquetaParalela ya calculados). */
+export function evaluarTriageExAnte(candidato, hipotesisHistoricas) {
+  const mismaCombinacion = (hipotesisHistoricas || []).filter(
+    (h) =>
+      h.etiquetaParalela !== null &&
+      h.variablesPrevias &&
+      h.variablesPrevias.es_trade_level === candidato.es_trade_level &&
+      h.variablesPrevias.usa_ml_complejo === candidato.usa_ml_complejo
+  );
+  const n = mismaCombinacion.length;
+  const exitos = mismaCombinacion.reduce((a, h) => a + h.etiquetaParalela, 0);
+  const { tasa, alto } = wilson(exitos, n);
+  const evidenciaSuficiente = n >= TRIAGE_MIN_MUESTRA;
+  const recomendacion = evidenciaSuficiente && alto !== null && alto <= TRIAGE_UMBRAL_ALTO ? "saltar" : "continuar";
+  return {
+    recomendacion,
+    n,
+    exitos,
+    tasa,
+    altoIntervalo: alto,
+    combinacion: { es_trade_level: candidato.es_trade_level, usa_ml_complejo: candidato.usa_ml_complejo },
+  };
+}
 
 /** @param {object[]} corridas filas de listFilasMemoria(), de la más vieja
  *  a la más nueva. */

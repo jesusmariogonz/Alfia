@@ -58,6 +58,7 @@ import {
   obtenerExperimentoCompletoPorId,
   obtenerHipotesisPorId,
   registrarResultado,
+  listFilasMemoria,
 } from "@/lib/aqr/db";
 import { descubrirFuentes } from "./discover";
 import { formularHipotesis } from "./hypothesize";
@@ -66,6 +67,7 @@ import { desarrollarSenal } from "./develop";
 import { validarResultado } from "./validate";
 import { decidirSiguientePaso } from "./decide";
 import { aprenderDelCiclo } from "./learning";
+import { construirMemoria, variablesPrevias, evaluarTriageExAnte, TRIAGE_UMBRAL_ALTO } from "./memoria";
 import { registrarObservaciones } from "./observar";
 import { motivoDescarteSinIA, ordenarCola } from "./prefiltro";
 import { puntuarFuentes } from "./cola";
@@ -89,6 +91,31 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
   const provider = getComputeProvider();
   let payloadExperimento = experimento.config;
   if (provider.nombre !== "mock") {
+    // ---------- Triage ex-ante (antes de DEVELOP/EXPERIMENT) ----------
+    // El Learning Engine real (learning.js) no puede usarse para esto:
+    // varias de sus variables (walkforward_bloques_n/n_trades/vol_anualizada)
+    // solo existen después de correr el backtest (ver nota en
+    // heuristicasFeatures.js). Este triage usa SOLO variablesPrevias()
+    // -- lo que ya se sabe apenas DESIGN congela `experimento.config` --
+    // contra el histórico real, para evitar gastar DEVELOP (LLM) y
+    // EXPERIMENT (cómputo Modal) en combinaciones que la evidencia ya
+    // descarta con bastante margen. Es deliberadamente conservador (ver
+    // TRIAGE_MIN_MUESTRA/TRIAGE_UMBRAL_ALTO en memoria.js): solo salta
+    // con >= 10 casos históricos en la misma combinación y un intervalo
+    // de Wilson cuyo extremo MÁS optimista ya es bajo.
+    const textoHipotesis = [hipotesis.nombre, hipotesis.descripcion, hipotesis.fundamento].filter(Boolean).join(" ");
+    const variablesCandidato = variablesPrevias({ config: experimento.config, textoHipotesis });
+    const memoria = construirMemoria(await listFilasMemoria());
+    const triage = evaluarTriageExAnte(variablesCandidato, memoria.hipotesis);
+    if (triage.recomendacion === "saltar") {
+      const razon = `Triage ex-ante: se saltó DEVELOP/EXPERIMENT sin gastar cómputo. La combinación es_trade_level=${triage.combinacion.es_trade_level}/usa_ml_complejo=${triage.combinacion.usa_ml_complejo} tiene ${triage.exitos}/${triage.n} positivas en el histórico (tasa ${(triage.tasa * 100).toFixed(1)}%, extremo alto del intervalo de Wilson ${(triage.altoIntervalo * 100).toFixed(1)}% <= ${(TRIAGE_UMBRAL_ALTO * 100).toFixed(0)}%) -- incluso en el escenario más favorable compatible con el dato, la tasa de éxito parece demasiado baja para justificar el gasto. No es un veredicto sobre la hipótesis (nunca corrió un backtest real): clasificada INCONCLUSIVE, sale del backlog automático. Si se cree que es una excepción real, re-diseñarla a mano (redisenarHipotesisId) la vuelve a poner en juego.`;
+      await actualizarEstadoHipotesis(hipotesis.id, "INCONCLUSIVE");
+      await registrarAprendizaje({ sessionId, hypothesisId: hipotesis.id, tipo: "nota", contenido: `${hipotesis.codigo}: ${razon}` });
+      etapas.develop = { ok: true, real: false, razon };
+      etapas.experiment = { ok: true, real: false, razon: "No corrió: triage ex-ante recomendó saltar (ver etapas.develop)." };
+      return { costoLlmAcumulado, costoComputeAcumulado };
+    }
+
     // Si ya se gastó buena parte del presupuesto de tiempo del ciclo en
     // DISCOVER/HYPOTHESIZE/DESIGN, no conviene arrancar DEVELOP: entre su
     // propio timeout y el sondeo de EXPERIMENT, podría empujar el total
