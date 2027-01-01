@@ -52,8 +52,8 @@ export function proximaCorrida(tipo: PulsoTipoSchedule, ahora = new Date()): Dat
  *  hora de CDMX directamente (truco de conversión de zona horaria), así
  *  que aquí se formatea SIN especificar timeZone -- especificarlo
  *  volvería a desplazar la hora. */
-export function formatProximaCorrida(fecha: Date): string {
-  return new Intl.DateTimeFormat("es-MX", {
+export function formatProximaCorrida(fecha: Date, locale: "es" | "en" = "es"): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
     timeZone: "UTC",
     weekday: "short",
     day: "numeric",

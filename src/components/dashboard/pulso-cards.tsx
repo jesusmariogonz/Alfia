@@ -6,6 +6,15 @@ import type { PulsoReportTipo } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
 import type { Locale } from "@/i18n/dictionaries";
 
+const ACENTO: Record<PulsoTipoSchedule, string> = {
+  market_regime: "#35e48f",
+  weekly_review: "#38bdf8",
+  weekly_outlook: "#a78bfa",
+  monthly_review: "#f5bd4f",
+  economia_semanal: "#fb923c",
+  lo_que_se_espera: "#f472b6",
+};
+
 type TarjetaDef = {
   scheduleTipo: PulsoTipoSchedule;
   etiqueta: string;
@@ -16,12 +25,12 @@ type TarjetaDef = {
 
 function tarjetas(t: (key: string) => string): TarjetaDef[] {
   return [
-    { scheduleTipo: "market_regime", etiqueta: t("pulsoCards.daily"), cuando: "Lun-Vie · 7:24", href: "/" },
-    { scheduleTipo: "weekly_review", etiqueta: t("periodic.weeklyReview"), cuando: "Viernes · 16:00", href: "/weekly-review", reporteTipo: "weekly_review" },
-    { scheduleTipo: "weekly_outlook", etiqueta: t("periodic.weeklyOutlook"), cuando: "Domingo · 12:00", href: "/weekly-outlook", reporteTipo: "weekly_outlook" },
-    { scheduleTipo: "monthly_review", etiqueta: t("periodic.monthlyReview"), cuando: "Día 1 de mes · 7:00", href: "/monthly-review", reporteTipo: "monthly_review" },
-    { scheduleTipo: "economia_semanal", etiqueta: t("pulsoCards.economiaSemanal"), cuando: "Viernes · 13:45", href: "/economia-semanal", reporteTipo: "economia_semanal" },
-    { scheduleTipo: "lo_que_se_espera", etiqueta: t("pulsoCards.loQueSeEspera"), cuando: "Domingo · 18:00", href: "/lo-que-se-espera", reporteTipo: "lo_que_se_espera" },
+    { scheduleTipo: "market_regime", etiqueta: t("pulsoCards.daily"), cuando: t("pulsoCards.when.market_regime"), href: "/" },
+    { scheduleTipo: "weekly_review", etiqueta: t("periodic.weeklyReview"), cuando: t("pulsoCards.when.weekly_review"), href: "/weekly-review", reporteTipo: "weekly_review" },
+    { scheduleTipo: "weekly_outlook", etiqueta: t("periodic.weeklyOutlook"), cuando: t("pulsoCards.when.weekly_outlook"), href: "/weekly-outlook", reporteTipo: "weekly_outlook" },
+    { scheduleTipo: "monthly_review", etiqueta: t("periodic.monthlyReview"), cuando: t("pulsoCards.when.monthly_review"), href: "/monthly-review", reporteTipo: "monthly_review" },
+    { scheduleTipo: "economia_semanal", etiqueta: t("pulsoCards.economiaSemanal"), cuando: t("pulsoCards.when.economia_semanal"), href: "/economia-semanal", reporteTipo: "economia_semanal" },
+    { scheduleTipo: "lo_que_se_espera", etiqueta: t("pulsoCards.loQueSeEspera"), cuando: t("pulsoCards.when.lo_que_se_espera"), href: "/lo-que-se-espera", reporteTipo: "lo_que_se_espera" },
   ];
 }
 
@@ -33,7 +42,7 @@ function tituloDe(tipo: PulsoTipoSchedule, contenido: Record<string, unknown> | 
 }
 
 async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t: (key: string) => string }) {
-  const proxima = formatProximaCorrida(proximaCorrida(def.scheduleTipo));
+  const proxima = formatProximaCorrida(proximaCorrida(def.scheduleTipo), locale);
 
   let fecha: string | null = null;
   let titulo = "";
@@ -55,8 +64,8 @@ async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t:
 
   if (!fecha) {
     return (
-      <div className="card flex flex-col gap-1 p-4">
-        <span className="text-xs font-medium uppercase tracking-wide text-gold">{def.etiqueta}</span>
+      <div className="card flex flex-col gap-1 p-4" style={{ borderTop: `3px solid ${ACENTO[def.scheduleTipo]}` }}>
+        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: ACENTO[def.scheduleTipo] }}>{def.etiqueta}</span>
         <span className="text-xs text-text-muted">{def.cuando}</span>
         <span className="mt-1 text-sm text-text-muted">{t("pulsoCards.comingSoon")}</span>
         <span className="mt-auto pt-2 text-[11px] text-text-muted">{t("pulsoCards.next")}: {proxima}</span>
@@ -65,8 +74,8 @@ async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t:
   }
 
   return (
-    <Link href={def.href} className="card card-hover flex flex-col gap-1 p-4">
-      <span className="text-xs font-medium uppercase tracking-wide text-gold">{def.etiqueta}</span>
+    <Link href={def.href} className="card card-hover flex flex-col gap-1 p-4" style={{ borderTop: `3px solid ${ACENTO[def.scheduleTipo]}` }}>
+      <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: ACENTO[def.scheduleTipo] }}>{def.etiqueta}</span>
       <span className="text-xs text-text-muted">{def.cuando}</span>
       {titulo && <p className="mt-1 text-sm leading-snug text-text">{titulo}</p>}
       <span className="text-[11px] text-text-muted">

@@ -1,7 +1,12 @@
+"use client";
+
+import { useT } from "@/i18n/provider";
+
 export function Disclaimer({ className }: { className?: string }) {
+  const t = useT();
   return (
     <p className={`text-xs text-text-muted leading-relaxed ${className ?? ""}`}>
-      Esto es información educativa, no asesoría financiera regulada.
+      {t("disclaimer.educativo")}
     </p>
   );
 }

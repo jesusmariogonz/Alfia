@@ -112,7 +112,7 @@ async function buildFeaturedStory(
   const detail: string[] = en
     ? [
         `${featured.asset.symbol} (${featured.asset.name}) was the sharpest move in the universe today: it ${direction} ${(Math.abs(featured.dayChangePct) * 100).toFixed(2)}%, ${magnitude}.`,
-        `Its Alfia Score is ${score} (${scoreLabel(score)}), with annualized volatility of ${(metrics.annualizedVolatility * 100).toFixed(0)}% and a Sharpe of ${metrics.sharpeRatio.toFixed(2)} over the last 2 years — useful context to judge whether this move is normal noise or a signal worth watching.`,
+        `Its Alfia Score is ${score} (${translate(locale, `scoreLabel.${scoreLabel(score)}`)}), with annualized volatility of ${(metrics.annualizedVolatility * 100).toFixed(0)}% and a Sharpe of ${metrics.sharpeRatio.toFixed(2)} over the last 2 years — useful context to judge whether this move is normal noise or a signal worth watching.`,
       ]
     : [
         `${featured.asset.symbol} (${featured.asset.name}) fue el movimiento más marcado del universo hoy: ${direction} ${(Math.abs(featured.dayChangePct) * 100).toFixed(2)}%, ${magnitude}.`,
