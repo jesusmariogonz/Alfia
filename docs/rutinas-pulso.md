@@ -63,7 +63,8 @@ No key needed (the network proxy adds it). POST `{"tipo","periodoInicio","imagen
 `/v1/models`. A failed cover does not undo the note: report it.
 
 ## 3. Facebook and LinkedIn
-Only if `NEWSLETTER_NOTIFY_SECRET` is set in the environment; otherwise report "social: no key" and stop.
+The network proxy adds the secret header for jgonzalez.app. HTTP 401 means the key is missing or wrong:
+report "social: no key" and do not retry.
 Write a caption file (English, 1-3 sentence hook, then the note URL, no invented figures, no private data) and run:
 `scripts/publicar-redes.sh <note-url> <image-url> alfia-<YYYY-MM-DD>-<type> <caption-file>`
 - Notes: URL `https://www.alfia.app/notas/<tipo with underscores>/<periodoInicio>`, image = the cover URL from step 2.

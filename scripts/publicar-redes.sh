@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Publica una nota de Alfia en Facebook y LinkedIn vía jgonzalez.app.
 # Uso: publicar-redes.sh [--dry-run] <url-nota> <url-imagen> <edicion> <archivo-caption>
-# La clave sale de NEWSLETTER_NOTIFY_SECRET y nunca se imprime ni va en argumentos.
+# La clave viaja en el encabezado X-Newsletter-Secret, que agrega el proxy de red
+# (secreto del entorno para jgonzalez.app). El script nunca la ve.
 set -euo pipefail
 
 dry=0
@@ -16,11 +17,10 @@ done
 grep -qF "$nota" "$caption" || { echo "No se publica: el caption no incluye el enlace a la nota" >&2; exit 1; }
 
 if [ "$dry" = 1 ]; then echo "OK (sin enviar): $edicion"; exit 0; fi
-[ -n "${NEWSLETTER_NOTIFY_SECRET:-}" ] || { echo "Falta NEWSLETTER_NOTIFY_SECRET" >&2; exit 1; }
 
 # Un solo intento: si falla se reporta, no se repite.
 respuesta=$(jq -n --arg i "$imagen" --rawfile c "$caption" --arg e "$edicion" \
-  '{secret: env.NEWSLETTER_NOTIFY_SECRET, imagen: $i, caption: $c, edicion: $e}' |
+  '{imagen: $i, caption: $c, edicion: $e}' |
   curl -sS -m 90 -w '\n%{http_code}' -H 'Content-Type: application/json' -d @- \
     https://jgonzalez.app/api/newsletter/weekly-digest)
 code=${respuesta##*$'\n'} cuerpo=${respuesta%$'\n'*}
