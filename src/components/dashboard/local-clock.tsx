@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/i18n/provider";
 
 export function LocalClock() {
+  const locale = useLocale();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -12,7 +14,7 @@ export function LocalClock() {
 
   return (
     <span className="text-xs text-text-muted" suppressHydrationWarning>
-      {new Intl.DateTimeFormat(undefined, {
+      {new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
         weekday: "short",
         day: "numeric",
         month: "short",

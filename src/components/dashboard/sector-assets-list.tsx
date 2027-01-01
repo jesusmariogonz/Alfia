@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/i18n/provider";
 import type { SectorSnapshot } from "@/lib/analytics/daily-report";
 
 function pct(n: number, digits = 2) {
@@ -10,6 +13,7 @@ function tone(n: number) {
 }
 
 export function SectorAssetsList({ sectors }: { sectors: SectorSnapshot[] }) {
+  const en = useLocale() === "en";
   return (
     <div className="mt-4 flex flex-col divide-y divide-border border-t border-border">
       {sectors.map((s) => (
@@ -23,7 +27,7 @@ export function SectorAssetsList({ sectors }: { sectors: SectorSnapshot[] }) {
               <span className={`font-data text-sm ${tone(s.avgDayChangePct)}`}>
                 {pct(s.avgDayChangePct)}
               </span>
-              <span className="w-14 text-right text-xs text-text-muted">{s.assetCount} activo{s.assetCount !== 1 ? "s" : ""}</span>
+              <span className="w-14 text-right text-xs text-text-muted">{s.assetCount} {en ? "asset" : "activo"}{s.assetCount !== 1 ? "s" : ""}</span>
             </span>
           </summary>
           <div className="flex flex-col gap-1.5 px-2 pb-2 pl-8 pt-1">

@@ -1,24 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/i18n/provider";
 
 export function InfoModal({
   title,
   children,
-  label = "¿Qué es esto?",
+  label,
 }: {
   title: string;
   children: React.ReactNode;
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const en = useLocale() === "en";
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={label}
+        aria-label={label ?? (en ? "What is this?" : "¿Qué es esto?")}
         className="flex h-4 w-4 items-center justify-center rounded-full border border-border text-[10px] leading-none text-text-muted transition-colors hover:border-gold hover:text-gold"
       >
         i
@@ -39,7 +41,7 @@ export function InfoModal({
                 onClick={() => setOpen(false)}
                 className="shrink-0 text-xs font-medium text-text-muted hover:text-text"
               >
-                Cerrar
+                {en ? "Close" : "Cerrar"}
               </button>
             </div>
             <div className="mt-3 text-sm leading-relaxed text-text-muted">{children}</div>
