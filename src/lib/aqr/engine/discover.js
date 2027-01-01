@@ -124,6 +124,24 @@ export const DOMINIOS = [
     query: "(cat:q-fin.ST OR cat:q-fin.TR OR cat:q-fin.PR) AND (abs:commodity OR abs:commodities)",
     openAlexQuery: "commodity futures price forecasting trading strategy",
   },
+  // Agregado 2027-01-01 a pedido del usuario: prediction markets
+  // (Polymarket y similares) como dominio propio -- motivado por una
+  // publicación real sobre patrones de wallets/insiders en Polymarket
+  // (1.3B trades, 2.7M wallets indexados por un tercero). Sin categoría
+  // arXiv dedicada: "prediction market" aparece disperso en
+  // cs.GT/cs.CE/cs.AI/q-fin.TR/econ.GN, así que se deja sin cat: y se
+  // acota con los términos que sí importan para esto (eficiencia,
+  // arbitraje, informed trading) en vez de con una categoría, para no
+  // traer ruido de teoría de juegos pura. Probado en vivo el mismo día
+  // contra arXiv y OpenAlex: 10/10 y 8/8 resultados directamente
+  // relevantes (arbitraje, informed trading, AMM vs CLOB, agentes LLM de
+  // trading en prediction markets), nada del ruido de "insurance" que sí
+  // salió con stop-loss-risk-management antes de acotarlo.
+  {
+    id: "prediction-markets",
+    query: 'abs:"prediction market" AND (abs:efficiency OR abs:arbitrage OR abs:insider OR abs:informed)',
+    openAlexQuery: "prediction market efficiency arbitrage informed trading",
+  },
 ];
 
 /* Palabras clave en español que identifican cada dominio dentro del
@@ -151,6 +169,7 @@ const DOMINIO_KEYWORDS = {
   "stop-loss-risk-management": ["stop-loss", "stop loss", "gestión de riesgo", "risk management"],
   "algorithmic-trading": ["trading algorítmico", "algorithmic trading"],
   "commodities": ["commodities", "materias primas"],
+  "prediction-markets": ["prediction market", "mercado de predicción", "mercados de predicción", "polymarket"],
 };
 const NEGACIONES_DECIDE = ["avoid", "pause", "saturat", "deprioriti", "stop pursuing", "away from", "evitar", "pausar", "saturad", "sin priorizar", "no priorizar", "dejar de", "alejar"];
 
