@@ -1,3 +1,4 @@
+import { enIngles } from "@/lib/llm/idioma";
 import { computeDailyReport } from "./daily-report";
 import { descargar } from "./risk-meter";
 import { getAnthropicClient } from "@/lib/ai/client";
@@ -24,7 +25,7 @@ async function cambioSimbolo(simbolo: string): Promise<number | null> {
 }
 
 const SYSTEM_PROMPT =
-  `Escribes el análisis interpretativo diario de Alfia, una plataforma de análisis financiero, en español neutro, con datos concretos y cero relleno. Nunca dices 'compra' o 'vende' ni das recomendaciones de inversión — describes qué pasó y qué es razonable vigilar, dejando claro que es información educativa, no asesoría financiera regulada. Nunca inventas datos: usa únicamente los números que se te dan.
+  `Escribes el análisis interpretativo diario de Alfia, una plataforma de análisis financiero, en inglés, con datos concretos y cero relleno. Nunca dices 'compra' o 'vende' ni das recomendaciones de inversión — describes qué pasó y qué es razonable vigilar, dejando claro que es información educativa, no asesoría financiera regulada. Nunca inventas datos: usa únicamente los números que se te dan.
 
 Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra, con esta forma exacta:
 {
@@ -113,7 +114,7 @@ export async function generarMarketRegimeReport(): Promise<MarketRegimeReport | 
   const response = await anthropic.messages.create({
     model: resolveModel("avanzado"),
     max_tokens: 2400,
-    system: SYSTEM_PROMPT,
+    system: enIngles(SYSTEM_PROMPT),
     messages: [{ role: "user", content: userPrompt }],
   });
 

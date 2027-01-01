@@ -69,7 +69,7 @@ export function etiquetaParalela(m, frecuencia) {
 
 // El orden importa: gana la primera familia que aparezca.
 const FAMILIAS = [
-  ["estacionalidad", /estacional|calendario|fin de mes|turn[- ]of[- ]the|overnight|nocturn|día de la semana/i],
+  ["estacionalidad", /estacional|seasonal|calendar|month[- ]end|calendario|fin de mes|turn[- ]of[- ]the|overnight|nocturn|día de la semana/i],
   ["reversión", /revers|reversal|sobrerreacc|contrarian|pairs?\b|cointegra|ornstein/i],
   ["momentum y tendencia", /momentum|impulso|tendencia|trend|breakout|media móvil|cruce de medias/i],
   ["volatilidad", /volatil|\bvix\b|garch|varianza|risk parity|paridad de riesgo/i],

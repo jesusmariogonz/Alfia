@@ -3,6 +3,7 @@
    latencia, éxito, razón de routing/escalación). El registro es "best
    effort": si la base falla, la llamada NO se rompe. */
 
+import { enIngles } from "@/lib/llm/idioma";
 import { MODELOS, costoEstimado } from "./modelos";
 import { ensureLlmSchema, registrarLlmLlamada } from "@/lib/db";
 
@@ -62,7 +63,7 @@ export async function llamarClaude(o) {
       body: JSON.stringify({
         model: modelo.id,
         max_tokens: o.maxTokens,
-        system: o.system,
+        system: enIngles(o.system),
         messages: o.messages,
         ...(o.tools ? { tools: o.tools } : {}),
         ...(o.effort ? { output_config: { effort: o.effort } } : {}),

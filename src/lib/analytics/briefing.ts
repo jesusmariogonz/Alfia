@@ -1,3 +1,4 @@
+import { enIngles } from "@/lib/llm/idioma";
 import { getQuote } from "@/lib/market-data";
 import { computeDailyReport } from "./daily-report";
 import { getAnthropicClient } from "@/lib/ai/client";
@@ -54,7 +55,7 @@ const SYSTEM_PROMPT =
 1. Primer elemento: una frase de apertura con el estado general (cómo van los índices/futuros, en 1 línea, no un párrafo).
 2. Elementos siguientes: una lista NUMERADA ("1. ...", "2. ...", "3. ...") de 3-4 puntos, cada uno arrancando con el dato o activo específico más relevante que te demos (símbolo, % exacto, comparación contra lo normal para ese activo) — nunca generalidades tipo "el mercado tuvo movimientos mixtos". Uno de esos puntos debe ser el zoom detallado en el dato específico que te pasamos.
 3. Último elemento: una línea de cierre con qué vigilar hacia adelante (próxima sesión, catalizador pendiente) — solo menciona catalizadores concretos si te los dimos, nunca inventes datos económicos o calendario que no se te compartieron.
-Tono profesional, directo, sin jerga innecesaria, en español neutro. Nunca dices 'compra' o 'vende' — describes lo que pasó y lo que es razonable esperar, dejando claro que es información educativa, no asesoría financiera regulada. Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra: {"title": string, "content": string[]}.`;
+Tono profesional, directo, sin jerga innecesaria, en inglés. Nunca dices 'compra' o 'vende' — describes lo que pasó y lo que es razonable esperar, dejando claro que es información educativa, no asesoría financiera regulada. Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra: {"title": string, "content": string[]}.`;
 
 async function askClaude(userPrompt: string): Promise<{ title: string; content: string[] } | null> {
   const anthropic = getAnthropicClient();
@@ -63,7 +64,7 @@ async function askClaude(userPrompt: string): Promise<{ title: string; content: 
   const response = await anthropic.messages.create({
     model: resolveModel("economico"),
     max_tokens: 1200,
-    system: SYSTEM_PROMPT,
+    system: enIngles(SYSTEM_PROMPT),
     messages: [{ role: "user", content: userPrompt }],
   });
 

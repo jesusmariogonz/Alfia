@@ -1,3 +1,4 @@
+import { enIngles } from "@/lib/llm/idioma";
 import { computeDailyReport } from "./daily-report";
 import { getAnthropicClient } from "@/lib/ai/client";
 import { resolveModel } from "@/lib/ai/router";
@@ -58,7 +59,7 @@ Escribe el reporte diario completo con este contexto.`;
   const response = await anthropic.messages.create({
     model: resolveModel("avanzado"),
     max_tokens: 8000,
-    system: SYSTEM_PROMPT,
+    system: enIngles(SYSTEM_PROMPT),
     messages: [{ role: "user", content: userPrompt }],
   });
 

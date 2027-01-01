@@ -13,6 +13,7 @@
    de la herramienta web_search_20250305 exclusiva de Claude.
    ============================================================ */
 
+import { enIngles } from "@/lib/llm/idioma";
 import { ensureLlmSchema, registrarLlmLlamada } from "@/lib/db";
 
 const DEEPSEEK_API = "https://api.deepseek.com/chat/completions";
@@ -141,7 +142,7 @@ export async function llamarDeepSeek(o) {
       body: JSON.stringify({
         model: modelo,
         max_tokens: o.maxTokens,
-        messages: [{ role: "system", content: o.system }, ...o.messages],
+        messages: [{ role: "system", content: enIngles(o.system) }, ...o.messages],
         // "thinking" (razonamiento extendido) por defecto -- ayuda en
         // HYPOTHESIZE/DESIGN/DECIDE, que sí requieren juicio. DEVELOP lo
         // apaga explícitamente (o.pensar: false, ver develop.js): ahí la

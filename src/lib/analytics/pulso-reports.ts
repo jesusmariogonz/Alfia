@@ -25,6 +25,7 @@
    visual que swing/position/long-term.
    ============================================================ */
 
+import { enIngles } from "@/lib/llm/idioma";
 import { computeDailyReport } from "./daily-report";
 import { descargar } from "./risk-meter";
 import { getAnthropicClient } from "@/lib/ai/client";
@@ -140,7 +141,7 @@ async function llamarClaudeJson(system: string, userPrompt: string): Promise<Rec
   const response = await anthropic.messages.create({
     model: resolveModel("avanzado"),
     max_tokens: 3000,
-    system,
+    system: enIngles(system),
     messages: [{ role: "user", content: userPrompt }],
   });
   const textBlock = response.content.find((b) => b.type === "text");
@@ -244,7 +245,7 @@ export async function generarEconomiaSemanal(): Promise<PulsoReport | null> {
   const datos = await datosMercado(5);
   const anteriores = await piezasAnteriores("economia_semanal");
 
-  const system = `Escribes "Lo más importante de esta semana" de Alfia: la nota semanal de economía/mercados, en español, tono analítico, directo, sin relleno. ${REGLA_VERACIDAD} ${REGLA_ANTI_RELLENO}
+  const system = `Escribes "Lo más importante de esta semana" de Alfia: la nota semanal de economía/mercados, en inglés, tono analítico, directo, sin relleno. ${REGLA_VERACIDAD} ${REGLA_ANTI_RELLENO}
 Incluye siempre una sección educativa "Concepto de la semana" (un concepto de economía/mercados distinto al de las piezas anteriores de esta serie) y cierra con un bloque "postura": una pregunta que nazca de la tensión real de los datos de esta semana, con un argumento a favor y uno en contra, ambos defendibles, sin repetir la conclusión del cuerpo.
 Responde ÚNICAMENTE con JSON: {"bajada": string, "bullets": string[] (5-6), "panorama": string, "lectura": string (3 preguntas retóricas con análisis), "implicaciones": string, "conceptoTitulo": string, "conceptoTexto": string (150-250 palabras), "ideasClave": string[] (4-5), "fuentesDatos": string, "postura": {"pregunta": string, "aFavor": string, "enContra": string}}`;
   const userPrompt = `Semana que cierra: ${inicio} a ${fin}.\n${datos}\n\nPiezas anteriores de esta misma serie (no repitas el concepto educativo ya usado):\n${anteriores}\n\nEscribe la nota con esta información.`;

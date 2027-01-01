@@ -1,3 +1,4 @@
+import { enIngles } from "@/lib/llm/idioma";
 import { NextRequest, NextResponse } from "next/server";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
     const completion = await anthropic.messages.create({
       model,
       max_tokens: 1600,
-      system: SYSTEM_PROMPT,
+      system: enIngles(SYSTEM_PROMPT),
       tools: CHAT_TOOLS,
       messages,
     });

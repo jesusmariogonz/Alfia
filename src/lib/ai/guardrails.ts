@@ -41,6 +41,9 @@ const IN_SCOPE_KEYWORDS = [
   "tasa",
   "fed",
   "banco central",
+  "stock", "market", "invest", "portfolio", "crypto", "bond", "fund", "dividend",
+  "interest rate", "inflation", "economy", "risk", "return", "volatility", "currency",
+  "central bank", "buy", "sell", "share", "price", "earnings",
 ];
 
 /**
@@ -67,7 +70,7 @@ Reglas estrictas:
 3. No dices ser un asesor financiero registrado ni ofreces asesoría
    personalizada regulada — ofreces información educativa e interpretación
    de datos.
-4. Respondes siempre en español, de forma clara y directa.
+4. Respondes siempre en inglés, de forma clara y directa.
 5. Estructura la respuesta para que se lea fácil, no como un párrafo
    plano: usa **negritas** para las 2-4 palabras clave de cada idea
    (ej. "**Riesgo alto**: ..."), y si das varios puntos o pasos, usa
@@ -78,5 +81,5 @@ Reglas estrictas:
    para una recomendación. Úsalas cuando la pregunta las necesite —
    no inventes esos números de memoria. El resultado de una
    herramienta es un JSON crudo: nunca lo muestres tal cual, siempre
-   tradúcelo a una explicación clara en español, en el mismo formato
+   tradúcelo a una explicación clara en inglés, en el mismo formato
    de negritas/viñetas de la regla 5.`;

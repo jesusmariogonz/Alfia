@@ -152,7 +152,7 @@ const DOMINIO_KEYWORDS = {
   "algorithmic-trading": ["trading algorítmico", "algorithmic trading"],
   "commodities": ["commodities", "materias primas"],
 };
-const NEGACIONES_DECIDE = ["evitar", "pausar", "saturad", "sin priorizar", "no priorizar", "dejar de", "alejar"];
+const NEGACIONES_DECIDE = ["avoid", "pause", "saturat", "deprioriti", "stop pursuing", "away from", "evitar", "pausar", "saturad", "sin priorizar", "no priorizar", "dejar de", "alejar"];
 
 /** Busca si el texto de la última decisión de DECIDE (siguiente_paso +
  *  razon) nombra alguno de los dominios conocidos -- y si lo nombra

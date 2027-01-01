@@ -1,3 +1,4 @@
+import { enIngles } from "@/lib/llm/idioma";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAnthropicClient } from "@/lib/ai/client";
@@ -55,8 +56,8 @@ export async function GET(request: NextRequest) {
   const response = await anthropic.messages.create({
     model: resolveModel("economico"),
     max_tokens: 1200,
-    system:
-      "Escribes notas educativas cortas de finanzas personales/inversión para Alfia, una plataforma de análisis de mercado. Tono: claro, directo, sin jerga innecesaria, en español neutro. Nunca das recomendaciones de compra/venta específicas — solo explicas el concepto. Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra, con este formato exacto: {\"title\": string, \"summary\": string (una oración), \"minutes\": number (tiempo de lectura, 3-6), \"content\": string[] (3-5 párrafos)}.",
+    system: enIngles(
+      "Escribes notas educativas cortas de finanzas personales/inversión para Alfia, una plataforma de análisis de mercado. Tono: claro, directo, sin jerga innecesaria, en inglés. Nunca das recomendaciones de compra/venta específicas — solo explicas el concepto. Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra, con este formato exacto: {\"title\": string, \"summary\": string (una oración), \"minutes\": number (tiempo de lectura, 3-6), \"content\": string[] (3-5 párrafos)}."),
     messages: [
       {
         role: "user",
