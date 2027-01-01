@@ -39,6 +39,8 @@ Rules the UI follows:
 
 ## Limitations
 
+- Older rows store their JSON encoded twice. `ui/json.ts` decodes it for display; the engine still
+  reads those rows as text.
 - Names, descriptions, reasons and decisions are stored in Spanish by the engine and shown as stored.
 - Daily return series exist only for newer backtests; older ones have figures but no curves.
 - "Ask the lab" answers a fixed set of questions from the records. The site chat is not connected

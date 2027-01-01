@@ -19,6 +19,7 @@ import {
   type Research,
   type ResultRow,
 } from "./model";
+import { asJson } from "./json";
 
 export type Decision = {
   id: number;
@@ -67,9 +68,9 @@ export const getLab = cache(async (): Promise<Lab | null> => {
       getControlSettings(),
     ]);
     const hypotheses = iso(hyp as unknown as HypothesisRow[]);
-    const experiments = iso(exp as unknown as ExperimentRow[]);
-    const results = iso(res as unknown as ResultRow[]);
-    const evaluations = iso(evals as unknown as PolicyRow[]);
+    const experiments = iso(exp as unknown as ExperimentRow[]).map((e) => ({ ...e, config: asJson(e.config) }));
+    const results = iso(res as unknown as ResultRow[]).map((r) => ({ ...r, metricas: asJson(r.metricas) }));
+    const evaluations = iso(evals as unknown as PolicyRow[]).map((e) => ({ ...e, parametros: asJson(e.parametros) }));
 
     const byHypothesis = new Map<number, ExperimentRow[]>();
     for (const e of experiments) {

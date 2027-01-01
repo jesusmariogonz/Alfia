@@ -2,6 +2,7 @@ import "server-only";
 import { gunzipSync } from "node:zlib";
 import { listSeriesBacktest } from "@/lib/aqr/db";
 import type { ReturnSeries } from "./stats";
+import { asJson } from "./json";
 
 type Packed = { formato?: string; retornos?: string | null };
 
@@ -18,7 +19,7 @@ export async function getSeries(resultIds: number[]): Promise<Map<number, Return
   const out = new Map<number, ReturnSeries>();
   try {
     for (const row of await listSeriesBacktest(resultIds)) {
-      const series = unpack(row.series as Packed);
+      const series = unpack(asJson(row.series) as Packed);
       if (series) out.set(row.backtest_result_id as number, series);
     }
   } catch (err) {
