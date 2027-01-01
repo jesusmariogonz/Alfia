@@ -4,6 +4,7 @@ import { Disclaimer } from "@/components/ui/disclaimer";
 import { UpdatedAt } from "@/components/dashboard/updated-at";
 import { SectorAssetsList } from "@/components/dashboard/sector-assets-list";
 import { createClient } from "@/lib/supabase/server";
+import { getServerLocale } from "@/i18n/server";
 import type { MarketBriefing, DailyDeepReport } from "@/types/database";
 
 const BRIEFING_LABEL: Record<MarketBriefing["type"], string> = {
@@ -21,7 +22,7 @@ function tone(n: number) {
 }
 
 export default async function ReportePage() {
-  const report = await computeDailyReport();
+  const report = await computeDailyReport(await getServerLocale());
 
   const supabase = await createClient();
   const startOfDay = new Date();

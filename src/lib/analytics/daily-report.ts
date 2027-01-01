@@ -141,7 +141,7 @@ async function buildFeaturedStory(
 
 export async function computeDailyReport(locale: Locale = "es"): Promise<DailyReport> {
   const [sentiment, indexCloses, goldCloses, oilCloses, bondCloses, allCloses] = await Promise.all([
-    computeMarketSentiment(),
+    computeMarketSentiment(locale),
     Promise.all(INDEX_SYMBOLS.map((s) => getCloses(s))),
     getCloses(GOLD_SYMBOL),
     getCloses(OIL_SYMBOL),

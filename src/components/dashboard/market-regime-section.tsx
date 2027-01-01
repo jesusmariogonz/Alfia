@@ -75,7 +75,7 @@ export async function MarketRegimeSection() {
             </summary>
             <div className="mt-2 max-w-xs text-xs leading-relaxed text-text-muted">
               <p>{CONCEPTOS[clave].explicacion}</p>
-              {dim.nota && <p className="mt-1 text-text">{t("regime.today")}: {dim.nota}</p>}
+              {dim.nota && <p className="mt-1 text-text">{t("regime.today")}: {localizado.scorecard_notas?.[clave] ?? dim.nota}</p>}
             </div>
           </details>
         ))}

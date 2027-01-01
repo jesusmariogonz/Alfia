@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body?.queImportoHoy || !body?.scorecard) {
     return NextResponse.json(
-      { error: "Faltan campos: queImportoHoy, scorecard (y opcionalmente swing, position, longTerm)." },
+      { error: "Faltan campos: queImportoHoy, scorecard (y opcionalmente swing, position, longTerm, contenidoEn)." },
       { status: 400 },
     );
   }
@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
     swing: body.swing ?? "",
     position: body.position ?? "",
     longTerm: body.longTerm ?? "",
+    contenidoEn: body.contenidoEn ?? null,
   });
   if (!report) {
     return NextResponse.json({ published: false, reason: "No se pudo guardar el reporte." }, { status: 500 });

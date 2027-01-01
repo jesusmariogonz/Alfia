@@ -326,7 +326,7 @@ export type RiskMeterResult =
     }
   | { ok: false; error: string; faltantes?: string[] };
 
-export async function calcularMedidor({ dias = 90 }: { dias?: number } = {}): Promise<RiskMeterResult> {
+export async function calcularMedidor({ dias = 90, locale = "es" }: { dias?: number; locale?: "es" | "en" } = {}): Promise<RiskMeterResult> {
   const resultados = await Promise.all(
     Object.entries(SIMBOLOS).map(async ([k, s]) => {
       try {
@@ -366,12 +366,13 @@ export async function calcularMedidor({ dias = 90 }: { dias?: number } = {}): Pr
 
   const { A, ddSpy, ddQqq, realizada, correlacion, cola } = detalle;
   const f2 = (x: number | null | undefined, d = 1) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
+  const en = locale === "en";
   const detalles: Record<string, string> = {
     implicita: `VIX ${f2(A.vix?.[fin])}`,
-    realizada: `Vol. realizada 20d / 252d de SPY: ${f2(realizada?.[fin], 2)}×`,
-    drawdown: `Desde su máximo de 1 año: SPY ${f2((ddSpy[fin] ?? 0) * 100)}%, QQQ ${f2((ddQqq[fin] ?? 0) * 100)}%`,
-    correlacion: `Correlación promedio (60d): ${f2(correlacion?.[fin], 2)}`,
-    cola: `CVaR 95% (120d): −${f2((cola?.[fin] ?? 0) * 100, 2)}% diario`,
+    realizada: `${en ? "SPY realized vol. 20d / 252d" : "Vol. realizada 20d / 252d de SPY"}: ${f2(realizada?.[fin], 2)}×`,
+    drawdown: `${en ? "From 1-year high" : "Desde su máximo de 1 año"}: SPY ${f2((ddSpy[fin] ?? 0) * 100)}%, QQQ ${f2((ddQqq[fin] ?? 0) * 100)}%`,
+    correlacion: `${en ? "Average correlation" : "Correlación promedio"} (60d): ${f2(correlacion?.[fin], 2)}`,
+    cola: `CVaR 95% (120d): −${f2((cola?.[fin] ?? 0) * 100, 2)}% ${en ? "daily" : "diario"}`,
     estres: `VIX/VIX3M ${f2(A.vix3m ? (A.vix?.[fin] as number) / (A.vix3m[fin] as number) : null, 2)}${A.vvix ? ` · VVIX ${f2(A.vvix[fin])}` : ""}`,
   };
 
@@ -394,9 +395,13 @@ export async function calcularMedidor({ dias = 90 }: { dias?: number } = {}): Pr
     faltantes,
     historial,
     metodo:
-      "Cada componente se mide como percentil contra los últimos 5 años (el drawdown usa una tabla fija). Pesos: volatilidad implícita 25%, realizada 20%, drawdown 15%, correlación 15%, cola 15%, estrés 10%.",
+      en
+        ? "Each component is measured as a percentile against the last 5 years (drawdown uses a fixed table). Weights: implied volatility 25%, realized 20%, drawdown 15%, correlation 15%, tail 15%, stress 10%."
+        : "Cada componente se mide como percentil contra los últimos 5 años (el drawdown usa una tabla fija). Pesos: volatilidad implícita 25%, realizada 20%, drawdown 15%, correlación 15%, cola 15%, estrés 10%.",
     aviso:
-      "Indicador informativo y EXPERIMENTAL. No es una predicción ni una recomendación, y todavía no se ha validado que tenga poder predictivo.",
+      en
+        ? "Informational, EXPERIMENTAL indicator. It is not a prediction or a recommendation, and its predictive power has not been validated yet."
+        : "Indicador informativo y EXPERIMENTAL. No es una predicción ni una recomendación, y todavía no se ha validado que tenga poder predictivo.",
     calculadoEn: new Date().toISOString(),
   };
 }

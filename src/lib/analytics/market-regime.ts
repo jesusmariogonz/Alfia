@@ -144,6 +144,7 @@ export async function guardarMarketRegimeReport(parsed: {
   swing?: string;
   position?: string;
   longTerm?: string;
+  contenidoEn?: MarketRegimeReport["contenido_en"];
 }): Promise<MarketRegimeReport | null> {
   const admin = createAdminClient();
   const reportDate = new Date().toISOString().slice(0, 10);
@@ -157,6 +158,7 @@ export async function guardarMarketRegimeReport(parsed: {
         swing: parsed.swing ?? "",
         position: parsed.position ?? "",
         long_term: parsed.longTerm ?? "",
+        contenido_en: parsed.contenidoEn ?? null,
       },
       { onConflict: "report_date" },
     )
@@ -177,7 +179,7 @@ export async function guardarMarketRegimeReport(parsed: {
 export async function getMarketRegimeLocalizado(
   report: MarketRegimeReport,
   locale: Locale,
-): Promise<Pick<MarketRegimeReport, "que_importo_hoy" | "swing" | "position" | "long_term">> {
+): Promise<NonNullable<MarketRegimeReport["contenido_en"]>> {
   const original = {
     que_importo_hoy: report.que_importo_hoy,
     swing: report.swing,

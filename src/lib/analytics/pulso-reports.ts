@@ -159,12 +159,13 @@ export async function guardarReporte(
   periodoFin: string,
   contenido: Record<string, unknown>,
   postura: Record<string, unknown> | null = null,
+  contenidoEn: Record<string, unknown> | null = null,
 ): Promise<PulsoReport | null> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("pulso_reports")
     .upsert(
-      { tipo, periodo_inicio: periodoInicio, periodo_fin: periodoFin, contenido, postura },
+      { tipo, periodo_inicio: periodoInicio, periodo_fin: periodoFin, contenido, postura, contenido_en: contenidoEn },
       { onConflict: "tipo,periodo_inicio" },
     )
     .select()

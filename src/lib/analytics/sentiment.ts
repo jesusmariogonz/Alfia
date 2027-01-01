@@ -73,7 +73,7 @@ function labelFor(score: number): MarketSentiment["label"] {
  * texto explicativo, no para el número, porque fueron el ejemplo concreto
  * que pediste (guerra → sube petróleo → cae mercado → sube oro).
  */
-export async function computeMarketSentiment(): Promise<MarketSentiment | null> {
+export async function computeMarketSentiment(locale: "es" | "en" = "es"): Promise<MarketSentiment | null> {
   const [indexClosesRaw, bondCloses, goldCloses, oilCloses] = await Promise.all([
     Promise.all(INDEX_SYMBOLS.map((s) => getCloses(s))),
     getCloses(BOND_SYMBOL),
@@ -138,38 +138,47 @@ export async function computeMarketSentiment(): Promise<MarketSentiment | null> 
     (momentumScore + priceStrengthScore + volatilityScore + safeHavenScore + breadthScore) / 5,
   );
   const label = labelFor(score);
+  const en = locale === "en";
 
   const notes: string[] = [];
   if (Math.abs(indexReturn20d) > 0.01) {
     notes.push(
-      `los índices ${indexReturn20d >= 0 ? "subieron" : "cayeron"} ${(Math.abs(indexReturn20d) * 100).toFixed(1)}% en 20 días`,
+      en
+        ? `indices ${indexReturn20d >= 0 ? "rose" : "fell"} ${(Math.abs(indexReturn20d) * 100).toFixed(1)}% over 20 days`
+        : `los índices ${indexReturn20d >= 0 ? "subieron" : "cayeron"} ${(Math.abs(indexReturn20d) * 100).toFixed(1)}% en 20 días`,
     );
   }
   if (bondReturn20d - indexReturn20d > 0.02) {
-    notes.push("los bonos le están ganando a las acciones — señal clásica de refugio ante el miedo");
+    notes.push(en ? "bonds are beating stocks — a classic flight-to-safety signal" : "los bonos le están ganando a las acciones — señal clásica de refugio ante el miedo");
   }
   if (goldCloses) {
     const goldReturn20d = cumulativeReturn(goldCloses, 20);
     if (goldReturn20d - indexReturn20d > 0.02) {
-      notes.push(`el oro subió ${(goldReturn20d * 100).toFixed(1)}% más que los índices en 20 días`);
+      notes.push(en ? `gold rose ${(goldReturn20d * 100).toFixed(1)}% over 20 days, ahead of the indices` : `el oro subió ${(goldReturn20d * 100).toFixed(1)}% en 20 días, por encima de los índices`);
     }
   }
   if (oilCloses) {
     const oilReturn20d = cumulativeReturn(oilCloses, 20);
     if (oilReturn20d > 0.05 && indexReturn20d < 0) {
       notes.push(
-        `el petróleo subió ${(oilReturn20d * 100).toFixed(1)}% mientras los índices caían — posible shock de oferta`,
+        en
+          ? `oil rose ${(oilReturn20d * 100).toFixed(1)}% while indices fell — a possible supply shock`
+          : `el petróleo subió ${(oilReturn20d * 100).toFixed(1)}% mientras los índices caían — posible shock de oferta`,
       );
     }
   }
   if (volatilityRatio > 1.15) {
-    notes.push("la volatilidad reciente está por encima de lo habitual");
+    notes.push(en ? "recent volatility is above normal" : "la volatilidad reciente está por encima de lo habitual");
   }
 
   const summary =
     notes.length > 0
-      ? `Esta lectura se basa en que ${notes.join(", y ")}.`
-      : "El mercado se mueve dentro de rangos normales, sin señales fuertes en ningún sentido.";
+      ? en
+        ? `This reading reflects that ${notes.join(", and ")}.`
+        : `Esta lectura se basa en que ${notes.join(", y ")}.`
+      : en
+        ? "The market is moving within normal ranges, with no strong signals either way."
+        : "El mercado se mueve dentro de rangos normales, sin señales fuertes en ningún sentido.";
 
   return {
     score,

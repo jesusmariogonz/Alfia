@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
   }
   if (!body?.periodoInicio || !body?.periodoFin || !body?.contenido) {
     return NextResponse.json(
-      { error: "Faltan campos: periodoInicio, periodoFin, contenido (y opcionalmente postura)." },
+      { error: "Faltan campos: periodoInicio, periodoFin, contenido (y opcionalmente postura, contenidoEn)." },
       { status: 400 },
     );
   }
@@ -88,6 +88,7 @@ export async function POST(request: NextRequest) {
     body.periodoFin,
     body.contenido,
     body.postura ?? null,
+    body.contenidoEn ?? null,
   );
   if (!reporte) {
     return NextResponse.json({ published: false, reason: "No se pudo guardar el reporte." }, { status: 500 });

@@ -144,7 +144,12 @@ export type MarketRegimeReport = {
   /** Caché de la traducción al inglés (que_importo_hoy/swing/position/long_term),
    *  generada bajo demanda -- ver src/lib/i18n/traducir-contenido.ts. `null` hasta
    *  que alguien pide esta pieza en locale "en" por primera vez. */
-  contenido_en: Pick<MarketRegimeReport, "que_importo_hoy" | "swing" | "position" | "long_term"> | null;
+  contenido_en:
+    | (Pick<MarketRegimeReport, "que_importo_hoy" | "swing" | "position" | "long_term"> & {
+        /** Notas del scorecard en inglés, por dimensión. */
+        scorecard_notas?: Partial<Record<keyof MarketRegimeScorecard, string>>;
+      })
+    | null;
   created_at: string;
 };
 

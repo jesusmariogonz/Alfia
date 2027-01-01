@@ -3,11 +3,8 @@ import { RiskGauge } from "@/components/dashboard/risk-gauge";
 import { getServerLocale, getServerT } from "@/i18n/server";
 
 export async function RiskMeter() {
-  const [resultado, locale, t] = await Promise.all([
-    calcularMedidor({ dias: 90 }),
-    getServerLocale(),
-    getServerT(),
-  ]);
+  const [locale, t] = await Promise.all([getServerLocale(), getServerT()]);
+  const resultado = await calcularMedidor({ dias: 90, locale });
 
   const ETIQUETAS: Record<string, string> = {
     implicita: t("riskLabel.implicita"),
@@ -44,7 +41,7 @@ export async function RiskMeter() {
   return (
     <RiskGauge
       score={resultado.score}
-      nivel={nivel.nombre}
+      nivel={t(`riskLevel.${resultado.nivelIndice}`)}
       color={nivel.color}
       delta1d={resultado.delta1d}
       historial={resultado.historial}
@@ -68,7 +65,7 @@ export async function RiskMeter() {
         historial: t("riskGauge.historial").replace("{n}", String(resultado.historial.length)),
         ariaScore: t("riskGauge.ariaScore")
           .replace("{score}", String(resultado.score))
-          .replace("{nivel}", nivel.nombre),
+          .replace("{nivel}", t(`riskLevel.${resultado.nivelIndice}`)),
       }}
     />
   );

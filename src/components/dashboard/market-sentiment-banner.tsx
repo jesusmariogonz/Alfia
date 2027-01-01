@@ -19,7 +19,7 @@ export function MarketSentimentBanner({ sentiment }: { sentiment: MarketSentimen
         <div className="min-w-0">
           <p className="text-xs text-text-muted">{t("sentiment.label")}</p>
           <p className={`mt-1 font-display text-2xl font-semibold ${tone.text}`}>
-            {sentiment.label}
+            {t(`sentimentLabel.${sentiment.label}`)}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">

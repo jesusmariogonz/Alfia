@@ -36,6 +36,8 @@ export async function PulsoReportPage({
   const campos = camposPorTipo(t)[tipo];
   const clavesTabla = new Set(CAMPOS_TABLA[tipo] ?? []);
 
+  const postura = (contenido as { postura?: NonNullable<typeof reporte>["postura"] } | null)?.postura ?? reporte?.postura;
+
   return (
     <div>
       <p className="text-xs text-text-muted">
@@ -64,12 +66,12 @@ export async function PulsoReportPage({
             );
           })}
 
-          {reporte.postura && (
+          {postura && (
             <div>
               <h2 className="font-display text-sm font-semibold text-text">{t("pulsoReport.postura.titulo")}</h2>
-              <p className="mt-2 text-sm text-text">{reporte.postura.pregunta}</p>
-              <p className="mt-2 text-sm text-data-up">{t("pulsoReport.aFavor")} {reporte.postura.aFavor}</p>
-              <p className="mt-1 text-sm text-data-down">{t("pulsoReport.enContra")} {reporte.postura.enContra}</p>
+              <p className="mt-2 text-sm text-text">{postura.pregunta}</p>
+              <p className="mt-2 text-sm text-data-up">{t("pulsoReport.aFavor")} {postura.aFavor}</p>
+              <p className="mt-1 text-sm text-data-down">{t("pulsoReport.enContra")} {postura.enContra}</p>
             </div>
           )}
 
