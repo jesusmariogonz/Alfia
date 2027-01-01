@@ -2,7 +2,7 @@ import "server-only";
 import { gunzipSync } from "node:zlib";
 import { listSeriesBacktest } from "@/lib/aqr/db";
 import type { ReturnSeries } from "./stats";
-import { asJson } from "./json";
+import { asJson } from "@/lib/aqr/json";
 
 type Packed = { formato?: string; retornos?: string | null };
 

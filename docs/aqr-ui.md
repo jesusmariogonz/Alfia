@@ -54,3 +54,9 @@ Rules the UI follows:
 The UI reads through `ui/data.ts`, and owner checks go through `isOwner`. Saved views,
 preferences, per-user activity and roles would need new tables keyed by user id with RLS, plus a
 role check replacing `isOwner`. None of that is built; no auth or billing was changed.
+
+## Re-checking validated strategies
+
+Control Center → "Re-check validated strategies". The preview writes nothing. Applying adds a policy
+evaluation and updates `aqr_hypotheses.estado`; the original backtest classification and earlier
+evaluations are kept. Logic: `engine/reevaluarValidadas.js`.

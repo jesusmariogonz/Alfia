@@ -7,6 +7,7 @@
    admin secret (AQR_CONTROL_SECRET) is only ever kept in
    sessionStorage, never hardcoded. */
 
+import { RecheckValidated } from "@/components/aqr/recheck-validated";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -395,6 +396,8 @@ export default function AqrControlPage() {
               </div>
             )}
           </section>
+
+          <RecheckValidated secret={secret} />
 
           <section className="rounded-xl border border-border bg-surface-2 p-5">
             <h2 className="font-display text-lg font-semibold text-text">Submit a hypothesis</h2>

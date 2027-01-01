@@ -20,7 +20,7 @@ import {
   type Research,
   type ResultRow,
 } from "./model";
-import { asJson } from "./json";
+import { asJson } from "@/lib/aqr/json";
 
 export type Decision = {
   id: number;

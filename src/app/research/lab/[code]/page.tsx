@@ -222,7 +222,7 @@ function Why({ r, metrics, evaluations }: { r: Research; metrics: Metrics | null
                 </li>
               ))}
             </ul>
-            {e.estado !== "FAIL" && dsrWasOverstated(metrics, e.parametros.dsr_umbral) && (
+            {e.estado === "PASS" && dsrWasOverstated(metrics, e.parametros.dsr_umbral) && (
               <p className="mt-2 rounded-lg border border-gold/40 bg-gold/10 p-3 text-xs leading-relaxed text-text">
                 This verdict used the earlier deflated Sharpe ({metrics.dsr!.toFixed(2)}), which saturated at 1 and overstated the
                 evidence. Corrected, it is {dsrText(metrics)}, below the {e.parametros.dsr_umbral} required. Recorded verdicts are not
@@ -234,7 +234,7 @@ function Why({ r, metrics, evaluations }: { r: Research; metrics: Metrics | null
       {r.reason && (
         <details className="mt-3 text-xs text-text-muted">
           <summary className="cursor-pointer hover:text-text">Engine record, as written</summary>
-          <p className="mt-2 leading-relaxed">{r.reason}</p>
+          <p className="mt-2 leading-relaxed">{evaluations[0]?.explicacion ?? r.reason}</p>
           {evaluations[0] && <p className="mt-2 leading-relaxed">{evaluations[0].recomendacion}</p>}
         </details>
       )}

@@ -36,7 +36,10 @@ import {
   actualizarCodigoSenal,
   listLearningRecords,
   listFilasMemoria,
+  listValidadasConResultado,
+  registrarEvaluacionPolicy,
 } from "@/lib/aqr/db";
+import { planReevaluacion } from "@/lib/aqr/engine/reevaluarValidadas";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
 import { anotarFinDeIntento } from "@/lib/aqr/engine/intentos";
 import { listarProveedores, getComputeProvider } from "@/lib/aqr/compute";
@@ -507,6 +510,37 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, error: resultado.error, costoUsd: resultado.costoUsd || 0 });
     }
     return NextResponse.json({ ok: true, confirmacion: resultado.confirmacion, costoUsd: resultado.costoUsd || 0 });
+  }
+
+  // Re-evaluar todas las VALIDATED con la regla vigente (ver
+  // engine/reevaluarValidadas.js). Sin `aplicar` solo devuelve el plan y no
+  // escribe nada. body: { reevaluarValidadas: true, aplicar?: ["AQR-001"] }
+  // -- solo se cambian los códigos pedidos que sigan requiriendo el cambio.
+  if (body.reevaluarValidadas) {
+    const plan = planReevaluacion(await listValidadasConResultado());
+    const aplicar = Array.isArray(body.aplicar) ? new Set(body.aplicar) : null;
+    const aplicados = [];
+    for (const p of aplicar ? plan.filter((x) => x.cambia && aplicar.has(x.codigo)) : []) {
+      await registrarEvaluacionPolicy({
+        backtestResultId: p.resultadoId,
+        hypothesisId: p.hipotesisId,
+        perfil: p.evaluacion.perfil,
+        policyVersion: p.evaluacion.policyVersion,
+        estado: p.evaluacion.estado,
+        parametros: p.evaluacion.parametros,
+        criteriosCumplidos: p.evaluacion.criteriosCumplidos,
+        criteriosIncumplidos: p.evaluacion.criteriosIncumplidos,
+        explicacion: p.evaluacion.explicacion,
+        recomendacion: p.evaluacion.recomendacion,
+      });
+      await actualizarEstadoHipotesis(p.hipotesisId, p.nuevo);
+      aplicados.push(p.codigo);
+    }
+    return NextResponse.json({
+      ok: true,
+      aplicados,
+      plan: plan.map(({ codigo, nombre, cambia, nuevo, dsr, aproximado, placebo, motivo }) => ({ codigo, nombre, cambia, nuevo, dsr, aproximado, placebo, motivo })),
+    });
   }
 
   // POLICY ENGINE: re-evaluar el backtest_result más reciente de un

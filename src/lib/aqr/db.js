@@ -1423,6 +1423,24 @@ export async function listSeriesBacktest(resultadoIds) {
   return db`SELECT backtest_result_id, series FROM aqr_backtest_series WHERE backtest_result_id IN ${db(resultadoIds)}`;
 }
 
+/** Each VALIDATED hypothesis with its latest real backtest, for the
+ *  re-evaluation under the current policy (engine/reevaluarValidadas.js). */
+export async function listValidadasConResultado() {
+  const db = sql();
+  return db`
+    SELECT h.id AS hipotesis_id, h.codigo, h.nombre, u.resultado_id, u.metricas, u.config
+    FROM aqr_hypotheses h
+    JOIN LATERAL (
+      SELECT b.id AS resultado_id, b.metricas, e.config
+      FROM aqr_backtest_results b JOIN aqr_experiments e ON e.id = b.experiment_id
+      WHERE e.hypothesis_id = h.id AND b.proveedor != 'mock' AND b.metricas IS NOT NULL
+      ORDER BY b.created_at DESC, b.id DESC LIMIT 1
+    ) u ON true
+    WHERE h.estado = 'VALIDATED'
+    ORDER BY h.codigo
+  `;
+}
+
 /** Everything extra the detail page of one hypothesis needs. */
 export async function obtenerDetalleUI(hipotesisId, sourceId) {
   const db = sql();
