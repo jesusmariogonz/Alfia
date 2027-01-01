@@ -1106,7 +1106,12 @@ export async function obtenerHipotesisDesignedPorCodigo(codigo) {
 export async function registrarIntentoFallidoDevelop(experimentId) {
   await ensureAqrSchema();
   const db = sql();
-  await db`UPDATE aqr_experiments SET intentos_develop_fallidos = intentos_develop_fallidos + 1 WHERE id = ${experimentId}`;
+  const rows = await db`
+    UPDATE aqr_experiments SET intentos_develop_fallidos = intentos_develop_fallidos + 1
+    WHERE id = ${experimentId}
+    RETURNING intentos_develop_fallidos
+  `;
+  return rows[0]?.intentos_develop_fallidos ?? null;
 }
 
 /** Barre sesiones EN_CURSO abandonadas. Cuando el ciclo completo supera

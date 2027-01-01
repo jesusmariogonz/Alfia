@@ -26,8 +26,18 @@
    ver reevaluarConPolicy() más abajo, usado por el endpoint de control.
    ============================================================ */
 
-import { actualizarEstadoHipotesis, actualizarClasificacionResultado, registrarEvaluacionPolicy } from "@/lib/aqr/db";
+import {
+  actualizarEstadoHipotesis, actualizarClasificacionResultado, registrarEvaluacionPolicy,
+  actualizarEstadoExperimento, actualizarCodigoSenal, registrarIntentoFallidoDevelop,
+} from "@/lib/aqr/db";
 import { evaluarConPolicy, estadoPolicyAEstadoHipotesis } from "@/lib/aqr/engine/policyEngine";
+
+/** Cuántas veces se reintenta un resultado con métricas incompletas
+ *  (p.ej. serie de retornos vacía o sin varianza) antes de darlo por
+ *  INCONCLUSIVE en vez de seguir regenerando código para siempre --
+ *  ver el comentario más abajo sobre por qué esto es un fallo técnico,
+ *  no un veredicto. */
+const MAX_REINTENTOS_METRICAS_INCOMPLETAS = 3;
 
 /** @param {{hipotesis: object, experimento: object, resultado: object}} args */
 export async function validarResultado({ hipotesis, experimento, resultado }) {
@@ -36,7 +46,28 @@ export async function validarResultado({ hipotesis, experimento, resultado }) {
   const direccionEsperada = config.direccion_esperada === "negativa" ? "negativa" : "positiva";
 
   if (!m || typeof m.dsr !== "number" || typeof m.placebo_p_valor !== "number") {
-    const razon = resultado?.veredicto || "El backtest no produjo métricas completas (dsr/placebo) — sin evidencia suficiente para clasificar.";
+    // Antes esto se marcaba INCONCLUSIVE de una vez, sin importar la causa
+    // -- pero `resultado.metricas` puede existir como objeto (por eso
+    // ciclo.js lo trata como "COMPLETADO con métricas" y llega hasta
+    // aquí) y aun así venir incompleto porque la serie de retornos salió
+    // vacía, sin varianza o demasiado corta (visto en vivo: "La serie de
+    // retornos resultó vacía..."). Eso es un fallo técnico del backtest,
+    // no evidencia real sobre la hipótesis, y merece el mismo tratamiento
+    // que los demás fallos técnicos del ciclo: reintentar con código
+    // regenerado en vez de abandonarla -- pero con un límite, para no
+    // reintentar el mismo fallo para siempre si el problema es estructural
+    // (p.ej. un universo mal definido que siempre produce una serie vacía).
+    const razonBase = resultado?.veredicto || "El backtest no produjo métricas completas (dsr/placebo) — sin evidencia suficiente para clasificar.";
+    const intentos = experimento?.id ? await registrarIntentoFallidoDevelop(experimento.id) : null;
+    if (experimento?.id && (intentos === null || intentos <= MAX_REINTENTOS_METRICAS_INCOMPLETAS)) {
+      await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
+      await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
+      await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
+      const razon = `${razonBase} (fallo técnico, no un resultado real -- intento ${intentos ?? "?"}/${MAX_REINTENTOS_METRICAS_INCOMPLETAS}, se reintentará con código regenerado).`;
+      if (resultado?.id) await actualizarClasificacionResultado(resultado.id, { clasificacion: null, razon });
+      return { ok: true, clasificacion: null, razon, perfil: null, policy: null };
+    }
+    const razon = `${razonBase} (se agotaron ${MAX_REINTENTOS_METRICAS_INCOMPLETAS} reintentos técnicos sin producir un backtest real -- clasificada INCONCLUSIVE; re-diseñarla a mano la vuelve a poner en juego).`;
     await actualizarEstadoHipotesis(hipotesis.id, "INCONCLUSIVE");
     if (resultado?.id) await actualizarClasificacionResultado(resultado.id, { clasificacion: "INCONCLUSIVE", razon });
     return { ok: true, clasificacion: "INCONCLUSIVE", razon, perfil: null, policy: null };

@@ -77,6 +77,41 @@ import { getComputeProvider } from "@/lib/aqr/compute";
 import { getLlmProvider } from "@/lib/aqr/llm";
 import { consultarSaldoDeepSeek } from "@/lib/llm/deepseek";
 
+/** Cuántas veces se reintenta un experimento tras un fallo TÉCNICO
+ *  (DEVELOP sin código válido, job de cómputo en ERROR, excepción al
+ *  enviar/sondear, job huérfano reconciliado) antes de darlo por
+ *  INCONCLUSIVE en vez de seguir reintentando para siempre. Antes de
+ *  este límite, cualquiera de estos fallos revertía la hipótesis a
+ *  DESIGNED sin tope -- si el fallo es estructural (p.ej. un universo
+ *  mal definido que siempre produce el mismo error), eso la deja
+ *  reintentando el mismo fallo indefinidamente en vez de liberar el
+ *  backlog para otras hipótesis. Ver MAX_REINTENTOS_METRICAS_INCOMPLETAS
+ *  en validate.js para el caso paralelo de métricas incompletas. */
+const MAX_REINTENTOS_TECNICOS = 3;
+
+/** Registra un fallo TÉCNICO (nunca un veredicto sobre la hipótesis) y
+ *  decide si vuelve al backlog (DESIGNED, para reintentar con código
+ *  regenerado) o si ya se agotaron los reintentos (INCONCLUSIVE). Usado
+ *  por los puntos de `correrCiclo`/`reconciliarJobsHuerfanos` que antes
+ *  revertían a DESIGNED sin límite. */
+async function manejarFalloTecnico({ sessionId, hipotesis, experimento, motivo }) {
+  const intentos = experimento?.id ? await registrarIntentoFallidoDevelop(experimento.id) : null;
+  if (experimento?.id) {
+    await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
+    await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
+  }
+  if (intentos === null || intentos <= MAX_REINTENTOS_TECNICOS) {
+    await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
+    const contenido = `${hipotesis.codigo}: ${motivo} (fallo técnico, intento ${intentos ?? "?"}/${MAX_REINTENTOS_TECNICOS} -- se reintentará con código regenerado).`;
+    await registrarAprendizaje({ sessionId, hypothesisId: hipotesis.id, tipo: "nota", contenido });
+    return { agotado: false, intentos, contenido };
+  }
+  await actualizarEstadoHipotesis(hipotesis.id, "INCONCLUSIVE");
+  const contenido = `${hipotesis.codigo}: ${motivo} (se agotaron ${MAX_REINTENTOS_TECNICOS} reintentos técnicos -- clasificada INCONCLUSIVE; re-diseñarla a mano la vuelve a poner en juego).`;
+  await registrarAprendizaje({ sessionId, hypothesisId: hipotesis.id, tipo: "nota", contenido });
+  return { agotado: true, intentos, contenido };
+}
+
 /** DEVELOP → EXPERIMENT → VALIDATE para una hipótesis ya DESIGNED
  *  (recién diseñada en este mismo ciclo, o retomada del backlog). Muta
  *  `etapas` directamente y devuelve el costo acumulado de LLM/cómputo,
@@ -167,14 +202,15 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
     // DEVELOP falló -- no tiene sentido mandar un job sin código de
     // señal real, y nunca se corre la plantilla genérica vieja a
     // escondidas. Esto es un fallo técnico (p.ej. límite de tokens),
-    // NO evidencia sobre la hipótesis -- se deja en PENDIENTE/DESIGNED
-    // para que el backlog la reintente, nunca se marca INCONCLUSIVE sin
-    // haber corrido un backtest real.
-    await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
-    await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-    await registrarIntentoFallidoDevelop(experimento.id);
+    // NO evidencia sobre la hipótesis -- se reintenta con código
+    // regenerado hasta MAX_REINTENTOS_TECNICOS veces antes de darla por
+    // INCONCLUSIVE (ver manejarFalloTecnico).
     await anotarIntento({ hipotesis, experimento, errorDevelop: etapas.develop?.error || "sin detalle" });
-    etapas.experiment = { ok: false, real: true, proveedor: provider.nombre, error: `DEVELOP no produjo código de señal válido (se reintentará): ${etapas.develop?.error}` };
+    const fallo = await manejarFalloTecnico({
+      sessionId, hipotesis, experimento,
+      motivo: `DEVELOP no produjo código de señal válido -- ${etapas.develop?.error || "sin detalle"}`,
+    });
+    etapas.experiment = { ok: false, real: true, proveedor: provider.nombre, error: fallo.contenido };
     return { costoLlmAcumulado, costoComputeAcumulado };
   }
 
@@ -278,7 +314,8 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
           // datos insuficientes, excepción al ejecutar la señal, etc.) -- es
           // un fallo técnico de la etapa EXPERIMENT, no un veredicto sobre la
           // hipótesis: nunca corrió un backtest real que clasificar. Se
-          // revierte para que el backlog la reintente.
+          // reintenta con código regenerado hasta MAX_REINTENTOS_TECNICOS
+          // veces (ver manejarFalloTecnico) antes de darla por INCONCLUSIVE.
           //
           // `desarrollo_ok=true` se guardó en DEVELOP solo porque el código
           // pasó su chequeo local de texto -- nunca llegó a probarse de
@@ -288,8 +325,7 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
           // siempre (visto en vivo con AQR-002: "Array conditional must be
           // same shape as self"). Se invalida para forzar que DEVELOP
           // regenere desde cero la próxima vez.
-          await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-          await registrarIntentoFallidoDevelop(experimento.id);
+          //
           // Antes de invalidar el código, lo guardamos en la bitácora de
           // aprendizajes -- si no, se pierde para siempre (codigo_senal
           // queda NULL) y el próximo diagnóstico de este mismo fallo
@@ -298,25 +334,22 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
             sessionId, hypothesisId: hipotesis.id, tipo: "nota",
             contenido: `${hipotesis.codigo}: fallo técnico en EXPERIMENT (sin métricas) -- ${resultado?.veredicto || "sin detalle"}.\n\nCódigo de señal que falló:\n${payloadExperimento.codigo_senal || "(no disponible)"}`,
           });
-          if (experimento.id) await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
-          etapas.validate = {
-            ok: true, real: true, clasificacion: null,
-            razon: `El backtest no produjo métricas (fallo técnico, no un resultado real): ${resultado?.veredicto || "sin detalle"} -- se reintentará con código regenerado.`,
-          };
+          const fallo = await manejarFalloTecnico({
+            sessionId, hipotesis, experimento,
+            motivo: `El backtest no produjo métricas -- ${resultado?.veredicto || "sin detalle"}`,
+          });
+          etapas.validate = { ok: true, real: true, clasificacion: fallo.agotado ? "INCONCLUSIVE" : null, razon: fallo.contenido };
         } else {
           // El job de cómputo falló al correr (no al generar código) --
           // sigue siendo un fallo técnico (contenedor, datos, timeout),
-          // no evidencia sobre la hipótesis: se revierte a DESIGNED para
-          // que el backlog la reintente, nunca INCONCLUSIVE sin un
-          // backtest que de verdad haya terminado.
-          await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-          await registrarIntentoFallidoDevelop(experimento.id);
-          await registrarAprendizaje({
-            sessionId, hypothesisId: hipotesis.id, tipo: "nota",
-            contenido: `${hipotesis.codigo}: el job de cómputo terminó en ERROR.\n\nCódigo de señal que se estaba probando:\n${payloadExperimento.codigo_senal || "(no disponible)"}`,
+          // no evidencia sobre la hipótesis: se reintenta hasta
+          // MAX_REINTENTOS_TECNICOS veces antes de darla por INCONCLUSIVE,
+          // nunca sin un backtest que de verdad haya terminado.
+          const fallo = await manejarFalloTecnico({
+            sessionId, hipotesis, experimento,
+            motivo: "El job de cómputo terminó en ERROR",
           });
-          if (experimento.id) await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
-          etapas.validate = { ok: true, real: true, clasificacion: null, razon: "El job de cómputo terminó en ERROR -- sin resultado que clasificar, se reintentará con código regenerado." };
+          etapas.validate = { ok: true, real: true, clasificacion: fallo.agotado ? "INCONCLUSIVE" : null, razon: fallo.contenido };
         }
       }
     }
@@ -325,13 +358,10 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
     if (provider.nombre !== "mock") await anotarFinDeIntento({ experimentId: experimento.id, error: err.message || String(err) });
     await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
     if (provider.nombre !== "mock") {
-      await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-      await registrarIntentoFallidoDevelop(experimento.id);
-      await registrarAprendizaje({
-        sessionId, hypothesisId: hipotesis.id, tipo: "nota",
-        contenido: `${hipotesis.codigo}: excepción al enviar/sondear el job de cómputo -- ${err.message || String(err)}.\n\nCódigo de señal que se estaba probando:\n${payloadExperimento?.codigo_senal || "(no disponible)"}`,
+      await manejarFalloTecnico({
+        sessionId, hipotesis, experimento,
+        motivo: `Excepción al enviar/sondear el job de cómputo -- ${err.message || String(err)}`,
       });
-      await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
     }
     etapas.experiment = { ok: false, error: err.message || String(err) };
   }
@@ -426,13 +456,9 @@ export async function reconciliarJobsHuerfanos() {
     const hipotesis = await obtenerHipotesisPorId(job.hypothesis_id);
     if (estado.estado !== "COMPLETADO") {
       await anotarFinDeIntento({ experimentId: experimento.id, error: estado.error || "El job de cómputo terminó en ERROR." });
-      await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
-      await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-      await registrarIntentoFallidoDevelop(experimento.id);
-      await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
-      await registrarAprendizaje({
-        sessionId: null, hypothesisId: hipotesis.id, tipo: "nota",
-        contenido: `${hipotesis.codigo}: job huérfano reconciliado automáticamente -- terminó en ERROR después de que el ciclo que lo lanzó ya había seguido de largo: ${estado.error || "sin detalle"}. Se reintentará con código regenerado.`,
+      await manejarFalloTecnico({
+        sessionId: null, hipotesis, experimento,
+        motivo: `Job huérfano reconciliado automáticamente -- terminó en ERROR después de que el ciclo que lo lanzó ya había seguido de largo: ${estado.error || "sin detalle"}`,
       });
       continue;
     }
@@ -442,13 +468,9 @@ export async function reconciliarJobsHuerfanos() {
     });
     await anotarFinDeIntento({ experimentId: experimento.id, resultado });
     if (!resultado.metricas) {
-      await actualizarEstadoExperimento(experimento.id, "PENDIENTE");
-      await actualizarEstadoHipotesis(hipotesis.id, "DESIGNED");
-      await registrarIntentoFallidoDevelop(experimento.id);
-      await actualizarCodigoSenal(experimento.id, { codigoSenal: null, desarrolloOk: false });
-      await registrarAprendizaje({
-        sessionId: null, hypothesisId: hipotesis.id, tipo: "nota",
-        contenido: `${hipotesis.codigo}: job huérfano reconciliado automáticamente -- terminó sin métricas: ${resultado.veredicto || "sin detalle"}. Se reintentará con código regenerado.`,
+      await manejarFalloTecnico({
+        sessionId: null, hipotesis, experimento,
+        motivo: `Job huérfano reconciliado automáticamente -- terminó sin métricas: ${resultado.veredicto || "sin detalle"}`,
       });
       continue;
     }
