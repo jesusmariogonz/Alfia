@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import postgres from "postgres";
+
+export async function GET(request) {
+  const secret = request.headers.get("x-admin-secret");
+  if (!secret || secret !== process.env.AQR_CONTROL_SECRET) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+  const id = Number(request.nextUrl.searchParams.get("id"));
+  const db = postgres(process.env.AQR_DATABASE_URL, { ssl: "require", prepare: false });
+  const rows = await db`SELECT config, pg_typeof(config)::text AS tipo_pg FROM aqr_experiments WHERE id = ${id}`;
+  const row = rows[0];
+  return NextResponse.json({
+    tipoConfig: typeof row?.config,
+    tipoColumnaPg: row?.tipo_pg,
+    muestra: typeof row?.config === "string" ? row.config.slice(0, 80) : row?.config,
+  });
+}
