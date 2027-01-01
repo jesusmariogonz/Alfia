@@ -24,8 +24,12 @@ respuesta=$(jq -n --arg i "$imagen" --rawfile c "$caption" --arg e "$edicion" \
   curl -sS -m 90 -w '\n%{http_code}' -H 'Content-Type: application/json' -d @- \
     https://jgonzalez.app/api/newsletter/weekly-digest)
 code=${respuesta##*$'\n'} cuerpo=${respuesta%$'\n'*}
+if [ "$code" != 200 ]; then
+  grep -q 'Vercel Security Checkpoint' <<<"$cuerpo" && cuerpo="bloqueado por la verificación anti-bots de Vercel; no llegó al endpoint"
+  echo "HTTP $code ${cuerpo:0:300}" >&2
+  exit 1
+fi
 echo "HTTP $code $cuerpo"
-[ "$code" = 200 ] || exit 1
 
 for canal in facebook linkedin; do
   if jq -e --arg k "$canal" '.canales_enviados | index($k)' <<<"$cuerpo" >/dev/null; then
