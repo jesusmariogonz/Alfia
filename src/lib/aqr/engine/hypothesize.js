@@ -9,7 +9,8 @@
 
 import { elegirModelo } from "@/lib/llm/router";
 import { getLlmProvider } from "@/lib/aqr/llm";
-import { crearHipotesis } from "@/lib/aqr/db";
+import { crearHipotesis, guardarFicha } from "@/lib/aqr/db";
+import { armarFicha } from "./discoveryScore";
 import { SERIES_MACRO_DISPONIBLES, DESCRIPCION_SERIES_MACRO } from "@/lib/aqr/engine/catalogoMacro";
 
 const SYSTEM = `Eres el investigador cuantitativo de AQR (Autonomous Quant Researcher), un sistema que investiga
@@ -66,6 +67,15 @@ nuevo real, pésalo como una razón más (no la única) para marcar viable=false
 Escribe en INGLÉS todos los textos libres del JSON (nombre, descripcion, fundamento, universo, horizonte,
 metrica_exito, riesgos, razon_si_no_viable): se muestran tal cual en el sitio, que está en inglés. Las claves no cambian.
 
+Antes de que se gaste un experimento, evalúa la hipótesis y actúa como su abogado del diablo. En "evaluacion" pon
+de 0 a 100 cada dimensión, con rigor (50 es lo normal; 80 o más exige una razón clara): "evidencia" (respaldo
+académico o empírico), "plausibilidad" (mecanismo económico), "novedad" (frente a las hipótesis ya probadas),
+"benchmark" (potencial de superar comprar y mantener), "datos" (calidad y disponibilidad con lo que AQR tiene),
+"persistencia" (que el efecto no desaparezca) y "costos" (que sobreviva costos y slippage). El puntaje solo prioriza.
+En "ficha" resume la evidencia EN INGLÉS. "autores", "anio" y "replicacion" solo si el texto de la fuente lo dice:
+si no, null. Nunca los adivines. "en_contra" es la mejor razón por la que la hipótesis podría ser falsa, incluida la
+explicación alternativa más probable. "variable_explicativa" es la variable concreta que predice.
+
 Responde ÚNICAMENTE con JSON:
 {
   "viable": true|false,
@@ -76,7 +86,10 @@ Responde ÚNICAMENTE con JSON:
   "universo": "qué activos (ej. 'S&P 1500', 'ETFs sectoriales líquidos')",
   "horizonte": "ej. 'diario', '5 días', 'mensual'",
   "metrica_exito": "la métrica y el umbral que decidiría si se valida (ej. 'DSR >= 0.95 corregido por N variantes')",
-  "riesgos": "sesgos o riesgos previsibles (sobreajuste, look-ahead, supervivencia) a vigilar en el diseño"
+  "riesgos": "sesgos o riesgos previsibles (sobreajuste, look-ahead, supervivencia) a vigilar en el diseño",
+  "evaluacion": {"evidencia": 0, "plausibilidad": 0, "novedad": 0, "benchmark": 0, "datos": 0, "persistencia": 0, "costos": 0},
+  "ficha": {"autores": null, "anio": null, "metodologia": "", "mercado_probado": "", "limitaciones": "", "replicacion": null,
+    "variable_explicativa": "", "adaptacion": "cómo la adapta AQR", "diferencias": "en qué difiere de experimentos anteriores", "en_contra": ""}
 }`;
 
 /** Qué clase de texto tiene enfrente el modelo: no es lo mismo un paper que
@@ -130,7 +143,7 @@ export async function formularHipotesis({ sessionId, fuente, siguienteNumero, hi
         `Hipótesis ya probadas por AQR (más recientes primero):\n${resumenHipotesisPasadasTexto(hipotesisPasadas)}\n\n` +
         `Última recomendación de DECIDE (ciclo anterior): ${ultimaDecisionTexto(ultimaDecision)}`,
     }],
-    maxTokens: 6000,
+    maxTokens: 9000,
     effort: "low",
     razonRouting: decision.razon,
   });
@@ -171,6 +184,13 @@ export async function formularHipotesis({ sessionId, fuente, siguienteNumero, hi
     metricaExito: parsed.metrica_exito,
     riesgos: parsed.riesgos,
   });
+
+  // La ficha es un extra: si no se puede guardar, la hipótesis sigue.
+  try {
+    await guardarFicha(hipotesis.id, armarFicha(parsed));
+  } catch (err) {
+    console.error("AQR: no se guardó la ficha de", hipotesis.codigo, err.message || err);
+  }
 
   return { ok: true, viable: true, hipotesis, costoUsd: r.costoUsd };
 }

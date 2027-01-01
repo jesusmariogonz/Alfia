@@ -17,7 +17,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Research Lab"
+        title="Experiments"
         intro="Every hypothesis the lab has stated and where it stands: hypothesis, experiment, backtest, validation, decision. Open one to see the full evidence."
       />
       {lab ? (

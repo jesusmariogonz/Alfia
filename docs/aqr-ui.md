@@ -60,3 +60,14 @@ role check replacing `isOwner`. None of that is built; no auth or billing was ch
 Control Center → "Re-check validated strategies". The preview writes nothing. Applying adds a policy
 evaluation and updates `aqr_hypotheses.estado`; the original backtest classification and earlier
 evaluations are kept. Logic: `engine/reevaluarValidadas.js`.
+
+## Discovery engine (v2)
+
+- **Sections:** Command Center (`/research`), Discovery, Research Map, Evidence Library, Experiments, Validation, Learning, Strategy Vault, Technical.
+- **Evidence tiers** (`src/lib/aqr/ui/tiers.ts`): promising, statistically defensible, robust out of sample, portfolio consideration. Fixed rules on stored data; recorded verdicts are never rewritten.
+- **Discovery Score** (`engine/discoveryScore.js`): HYPOTHESIZE returns seven 0–100 dimensions and an evidence card in the same call; the weighted total only orders research. Older hypotheses are not scored after the fact.
+- **Research map, capacity split and failure lessons** (`engine/researchMap.js`) are computed on read and passed to DECIDE.
+- **Pre-screening** (`engine/precheck.js`): skips a backtest only for too short a sample or a design identical to one already measured.
+- **From stored daily returns** (`engine/sobreajuste.js`): lab-level probability of backtest overfitting (CSCV), bootstrap Sharpe range, calm/turbulent stability.
+- **Not available:** order book, option chains, company fundamentals, capacity, per-strategy PBO, automatic replication search.
+- **Table:** `aqr_hypothesis_cards` (migration 0022) is also created on first write.

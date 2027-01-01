@@ -5,6 +5,8 @@ const paths = {
   performance: "M4 4v16h16M7 15l4-5 3 3 5-7",
   intelligence: "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.4 1 2.5h6c0-1.100.3-1.800 1-2.500A6 6 0 0 0 12 3ZM9.500 19h5M10.500 22h3",
   technical: "M8 9l-4 3 4 3m8-6 4 3-4 3M14 5l-4 14",
+  map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
+  evidence: "M5 4h10l4 4v12H5V4Zm10 0v4h4M8 12h8M8 16h8",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4-4",
   back: "M15 6l-6 6 6 6",
   check: "M5 12.500 10 17l9-10",

@@ -70,7 +70,7 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
     <div className="flex flex-col gap-8">
       <div>
         <Link href="/research/lab" className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-text">
-          <Icon name="back" size={13} /> Research Lab
+          <Icon name="back" size={13} /> Experiments
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="font-data text-sm text-text-muted">{r.code}</span>

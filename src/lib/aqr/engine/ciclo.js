@@ -39,6 +39,7 @@ import {
   listLearningRecords,
   listResearchSourceUrls,
   listFuentesPendientes,
+  listConfigsMedidas,
   guardarPuntajesFuentes,
   listFamiliasRecientes,
   listResearchDecisions,
@@ -67,6 +68,9 @@ import { desarrollarSenal } from "./develop";
 import { validarResultado } from "./validate";
 import { decidirSiguientePaso } from "./decide";
 import { aprenderDelCiclo } from "./learning";
+import { revisarAntesDeProbar } from "./precheck";
+import { asJson } from "@/lib/aqr/json";
+import { normalizarFrecuencia } from "./heuristicasFeatures";
 import { construirMemoria, variablesPrevias, evaluarTriageExAnte, TRIAGE_UMBRAL_ALTO } from "./memoria";
 import { registrarObservaciones } from "./observar";
 import { motivoDescarteSinIA, ordenarCola } from "./prefiltro";
@@ -163,6 +167,21 @@ async function correrDevelopExperimentValidate({ sessionId, hipotesis, experimen
   const provider = getComputeProvider();
   let payloadExperimento = experimento.config;
   if (provider.nombre !== "mock") {
+    // ---------- Revisión previa: muestra suficiente y no repetida ----------
+    const previos = hipotesis.codigo.includes(".v")
+      ? [] // una versión hereda el diseño de su padre a propósito
+      : (await listConfigsMedidas(hipotesis.id)).map((p) => ({ codigo: p.codigo, config: asJson(p.config) }));
+    const configDisenada = asJson(experimento.config);
+    const revision = revisarAntesDeProbar({ config: configDisenada, frecuencia: normalizarFrecuencia(configDisenada?.frecuencia), previos });
+    if (!experimento.codigo_senal && !revision.ok) {
+      const razon = `Pre-screening skipped the backtest: ${revision.motivos.join("; ")}. This is not a verdict on the idea.`;
+      await actualizarEstadoHipotesis(hipotesis.id, "INCONCLUSIVE");
+      await registrarAprendizaje({ sessionId, hypothesisId: hipotesis.id, tipo: "nota", contenido: `${hipotesis.codigo}: ${razon}` });
+      etapas.develop = { ok: true, real: false, razon };
+      etapas.experiment = { ok: true, real: false, razon: "Did not run: see pre-screening." };
+      return { costoLlmAcumulado, costoComputeAcumulado };
+    }
+
     // ---------- Triage ex-ante (antes de DEVELOP/EXPERIMENT) ----------
     // El Learning Engine real (learning.js) no puede usarse para esto:
     // varias de sus variables (walkforward_bloques_n/n_trades/vol_anualizada)

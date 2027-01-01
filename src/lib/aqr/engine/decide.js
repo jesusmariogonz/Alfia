@@ -17,6 +17,7 @@ import {
 } from "@/lib/aqr/db";
 import { lineasContinuables, validarContinuacion, lineasExtendibles, validarExtension, codigoDeVersion, MAX_VERSIONES } from "@/lib/aqr/engine/versiones";
 import { DOMINIOS } from "@/lib/aqr/engine/discover";
+import { contextoParaDecide } from "./contextoInvestigacion";
 
 const SYSTEM = `Eres el investigador cuantitativo de AQR, en la etapa DECIDE de su ciclo de investigación.
 Con el estado actual del laboratorio (cuántas hipótesis hay en cada estado, aprendizajes recientes), decide la
@@ -67,6 +68,11 @@ para los catálogos académicos (3-8 palabras, términos técnicos, ej. "realize
 volatility forecasting") en "busqueda_especifica" -- se usa tal cual para afinar la consulta a OpenAlex/Semantic
 Scholar/Crossref/arXiv en vez de la búsqueda genérica del dominio. Si tu recomendación es genérica (explorar el
 dominio en general), déjalo null.
+
+Al final recibes el mapa de investigación. Úsalo para repartir la capacidad: favorece el bloque con más déficit
+frente a su objetivo (familias nuevas, anomalías documentadas, profundizar señales, modelos no lineales), no pidas
+más variaciones en una dirección marcada "Saturation risk" y nunca recomiendes algo que necesite datos que no hay.
+Antes de recomendar, di en "razon" por qué la idea podría ser falsa.
 
 Escribe en INGLÉS todos los textos libres del JSON (siguiente_paso, razon, cambio, extension): se muestran tal cual
 en el sitio, que está en inglés. Las claves, los códigos y el id del dominio no cambian.
@@ -125,14 +131,14 @@ function observacionTexto(porObservar, observando) {
   return `${lista}\nYa en observación: ${observando.map((o) => `${o.codigo} (${o.nombre})`).join(", ") || "ninguna"}`;
 }
 
-async function intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier, razonRouting }) {
+async function intentarDecision({ mapa, resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier, razonRouting }) {
   const taskId = globalThis.crypto.randomUUID();
   const r = await getLlmProvider().llamar({
     taskId,
     tipoTarea: "investigacion_multipaso",
     tier,
     system: SYSTEM,
-    messages: [{ role: "user", content: `Estado actual del laboratorio:\n${JSON.stringify(resumenEstado, null, 2)}\n\nHipótesis ya probadas:\n${historialTexto(historial)}\n\nCandidatas a continuar:\n${candidatasTexto(candidatas)}\n\nCandidatas a extender:\n${extendiblesTexto(extendibles)}\n\nCandidatas a observación:\n${observacionTexto(porObservar, observando)}` }],
+    messages: [{ role: "user", content: `Estado actual del laboratorio:\n${JSON.stringify(resumenEstado, null, 2)}\n\nHipótesis ya probadas:\n${historialTexto(historial)}\n\nCandidatas a continuar:\n${candidatasTexto(candidatas)}\n\nCandidatas a extender:\n${extendiblesTexto(extendibles)}\n\nCandidatas a observación:\n${observacionTexto(porObservar, observando)}${mapa ? `\n\n${mapa}` : ""}` }],
     // Con todo el historial, el razonamiento ya no cabe en 6000 (sesión 262).
     maxTokens: 16000,
     effort: "low",
@@ -175,12 +181,19 @@ export async function decidirSiguientePaso({ sessionId, resumenEstado }) {
   const extendibles = lineasExtendibles(filas).filter((c) => c.metricas);
   const porObservar = await listCandidatasObservacion();
   const observando = (await listObservaciones()).filter((o) => o.estado !== "ANULADA");
+  // El mapa orienta; si no se puede armar, DECIDE sigue como antes.
+  let mapa = "";
+  try {
+    mapa = await contextoParaDecide();
+  } catch (err) {
+    console.error("AQR: DECIDE sin mapa de investigación:", err.message || err);
+  }
   let costoAcumulado = 0;
-  let intento = await intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: decision.razon });
+  let intento = await intentarDecision({ mapa, resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: decision.razon });
   costoAcumulado += intento.costoUsd || 0;
 
   if (!intento.ok && (intento.error === "Respuesta del modelo no se pudo interpretar como JSON." || intento.error === "JSON inválido en la respuesta del modelo.")) {
-    intento = await intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: `${decision.razon} (reintento tras respuesta no interpretable)` });
+    intento = await intentarDecision({ mapa, resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: `${decision.razon} (reintento tras respuesta no interpretable)` });
     costoAcumulado += intento.costoUsd || 0;
   }
 

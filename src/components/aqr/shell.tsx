@@ -6,22 +6,32 @@ import { Icon, type IconName } from "./icons";
 import { GlobalSearch, type SearchItem } from "./search";
 
 const SECTIONS: { href: string; label: string; short: string; icon: IconName }[] = [
-  { href: "/research", label: "Overview", short: "Overview", icon: "overview" },
-  { href: "/research/lab", label: "Research Lab", short: "Lab", icon: "lab" },
-  { href: "/research/strategies", label: "Strategies", short: "Strategies", icon: "strategies" },
-  { href: "/research/performance", label: "Performance", short: "Perform.", icon: "performance" },
-  { href: "/research/intelligence", label: "Intelligence", short: "Intel", icon: "intelligence" },
+  { href: "/research", label: "Command Center", short: "Command", icon: "overview" },
+  { href: "/research/discovery", label: "Discovery", short: "Discovery", icon: "search" },
+  { href: "/research/map", label: "Research Map", short: "Map", icon: "map" },
+  { href: "/research/evidence", label: "Evidence Library", short: "Evidence", icon: "evidence" },
+  { href: "/research/lab", label: "Experiments", short: "Experiments", icon: "lab" },
+  { href: "/research/validation", label: "Validation", short: "Validation", icon: "check" },
+  { href: "/research/learning", label: "Learning", short: "Learning", icon: "intelligence" },
+  { href: "/research/strategies", label: "Strategy Vault", short: "Vault", icon: "strategies" },
   { href: "/research/technical", label: "Technical", short: "Technical", icon: "technical" },
 ];
 
 /** Pages reached from the Technical section. */
 const TECHNICAL = ["control", "modelos", "explorador", "conocimiento", "bitacora", "paper-trading", "resumen-semanal", "papers"];
 
+/** Keeps the current section visible in the scrolling bar on phones. */
+const scrollToActive = (el: HTMLAnchorElement | null) => {
+  if (el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - el.parentElement.clientWidth / 2 + el.clientWidth / 2;
+};
+
 function isActive(path: string, href: string) {
   if (href === "/research") return path === href;
   if (href === "/research/technical") {
     return path.startsWith(href) || TECHNICAL.some((p) => path.startsWith(`/research/${p}`));
   }
+  if (href === "/research/strategies" && path.startsWith("/research/performance")) return true;
+  if (href === "/research/learning" && path.startsWith("/research/intelligence")) return true;
   return path.startsWith(href);
 }
 
@@ -41,7 +51,7 @@ export function AqrShell({
       <a href="#aqr-main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-bg">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-screen w-20 shrink-0 flex-col border-r border-border bg-surface/60 md:flex lg:w-56">
+      <aside className="sticky top-0 hidden h-screen w-20 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface/60 md:flex lg:w-56">
         <Link href="/research" className="flex items-center gap-3 px-4 py-5 lg:px-5">
           <Mark />
           <span className="hidden leading-tight lg:block">
@@ -101,7 +111,7 @@ export function AqrShell({
         </footer>
       </div>
 
-      <nav aria-label="AQR sections" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label="AQR sections" className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {SECTIONS.map((s) => {
           const on = isActive(path, s.href);
           return (
@@ -109,7 +119,8 @@ export function AqrShell({
               key={s.href}
               href={s.href}
               aria-current={on ? "page" : undefined}
-              className={`flex min-w-0 flex-col items-center gap-1 py-2 text-[10px] ${on ? "text-text" : "text-text-muted"}`}
+              ref={on ? scrollToActive : undefined}
+              className={`flex w-[4.5rem] shrink-0 flex-col items-center gap-1 py-2 text-[10px] ${on ? "text-text" : "text-text-muted"}`}
             >
               <Icon name={s.icon} className={on ? "text-primary" : ""} />
               <span className="max-w-full truncate">{s.short}</span>

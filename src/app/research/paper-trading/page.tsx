@@ -61,7 +61,7 @@ export default async function PaperTradingPage() {
         code, no broker involved) and proposes trades. Each trade is executed only with explicit human
         approval, on a DEMO account: never a real one, never without that approval. Only an experiment that
         already passed the strictest deployment profile gets here. See{" "}
-        <Link href="/research/lab" className="text-green-bright hover:underline">Research Lab</Link>.
+        <Link href="/research/lab" className="text-green-bright hover:underline">Experiments</Link>.
       </p>
 
       {error ? (

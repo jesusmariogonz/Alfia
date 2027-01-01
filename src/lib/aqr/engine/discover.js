@@ -234,6 +234,14 @@ function extraer(tag, bloque) {
   return m ? decodeXmlEntities(m[1]) : null;
 }
 
+/** Año y autores tal como los da el catálogo, al final del resumen. */
+function conDatosDePublicacion(p) {
+  const anio = String(p.anio || p.publicado || "").slice(0, 4);
+  const autores = (p.autores || []).filter(Boolean).slice(0, 3).join(", ");
+  const datos = [/^\d{4}$/.test(anio) ? `Year: ${anio}` : null, autores ? `Authors: ${autores}` : null].filter(Boolean).join(". ");
+  return datos ? `${p.resumen || ""}\n[${datos}]` : p.resumen;
+}
+
 /** Parser mínimo del Atom feed de arXiv — no se agrega una dependencia
  *  XML completa solo para extraer título/id/resumen de un formato fijo. */
 function parsearFeedArxiv(xml) {
@@ -243,6 +251,7 @@ function parsearFeedArxiv(xml) {
     url: (extraer("id", e) || "").replace(/^http:/, "https:"),
     resumen: extraer("summary", e),
     publicado: extraer("published", e),
+    autores: [...e.matchAll(/<name>([^<]+)<\/name>/g)].map((x) => x[1].trim()),
     _fuente: "arxiv",
   })).filter((p) => p.titulo && p.url);
 }
@@ -366,6 +375,8 @@ async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes, busqu
         titulo: w.title || w.display_name || null,
         url: w.primary_location?.landing_page_url || (w.doi ? `https://doi.org/${w.doi.replace(/^https?:\/\/doi\.org\//, "")}` : w.id) || null,
         resumen: reconstruirResumenOpenAlex(w.abstract_inverted_index),
+        anio: w.publication_year,
+        autores: (w.authorships || []).map((a) => a.author?.display_name),
         _fuente: "openalex",
       }))
       .filter((p) => p.titulo && p.url && p.resumen && !existentes.has(p.url))
@@ -403,6 +414,8 @@ async function buscarFuentesSemanticScholar({ dominio, maxResultados, existentes
         // página de Semantic Scholar del paper, que siempre existe.
         url: (w.externalIds?.DOI ? `https://doi.org/${w.externalIds.DOI}` : null) || w.url || null,
         resumen: w.abstract || null,
+        anio: w.year,
+        autores: (w.authors || []).map((a) => a.name),
         _fuente: "semantic_scholar",
       }))
       .filter((p) => p.titulo && p.url && p.resumen && !existentes.has(p.url))
@@ -438,7 +451,7 @@ async function buscarFuentesCrossref({ dominio, maxResultados, existentes, busqu
     query: busquedaEspecifica || dominio.openAlexQuery || dominio.id,
     filter: `from-pub-date:${fechaMinima},has-abstract:true`,
     rows: String(maxResultados * 3),
-    select: "title,abstract,DOI,published",
+    select: "title,abstract,DOI,published,author",
   });
   try {
     const res = await fetch(`${CROSSREF_API}?${params.toString()}`, {
@@ -451,6 +464,8 @@ async function buscarFuentesCrossref({ dominio, maxResultados, existentes, busqu
         titulo: Array.isArray(w.title) ? w.title[0] : (w.title || null),
         url: w.DOI ? `https://doi.org/${w.DOI}` : null,
         resumen: limpiarResumenCrossref(w.abstract),
+        anio: w.published?.["date-parts"]?.[0]?.[0],
+        autores: (w.author || []).map((a) => [a.given, a.family].filter(Boolean).join(" ")),
         _fuente: "crossref",
       }))
       .filter((p) => p.titulo && p.url && p.resumen && !existentes.has(p.url))
@@ -699,7 +714,7 @@ export async function descubrirFuentes({ sessionId, maxResultados = 3, existente
       url: p.url,
       tipo: ["interno_jgonzalez", "stackexchange"].includes(p._fuente) ? "otro" : "paper",
       licencia: LICENCIA_POR_FUENTE[p._fuente] || LICENCIA_POR_FUENTE.web_search,
-      resumen: p.resumen,
+      resumen: conDatosDePublicacion(p),
     });
     insertadas.push(fuente);
   }

@@ -1146,14 +1146,24 @@ export async function limpiarSesionesAbandonadas() {
 export async function obtenerHipotesisProposedPendiente() {
   await ensureAqrSchema();
   const db = sql();
-  const rows = await db`
-    SELECT id AS h_id, codigo, nombre, descripcion, fundamento, universo, horizonte,
-           metrica_exito, riesgos, estado AS h_estado
-    FROM aqr_hypotheses
-    WHERE estado = 'PROPOSED'
-    ORDER BY created_at ASC
-    LIMIT 1
-  `;
+  // La de mayor Discovery Score primero; sin puntaje, la más vieja.
+  const rows = (await hayFichas())
+    ? await db`
+        SELECT h.id AS h_id, h.codigo, h.nombre, h.descripcion, h.fundamento, h.universo, h.horizonte,
+               h.metrica_exito, h.riesgos, h.estado AS h_estado
+        FROM aqr_hypotheses h LEFT JOIN aqr_hypothesis_cards c ON c.hypothesis_id = h.id
+        WHERE h.estado = 'PROPOSED'
+        ORDER BY (c.ficha ->> 'puntaje')::numeric DESC NULLS LAST, h.created_at ASC
+        LIMIT 1
+      `
+    : await db`
+        SELECT id AS h_id, codigo, nombre, descripcion, fundamento, universo, horizonte,
+               metrica_exito, riesgos, estado AS h_estado
+        FROM aqr_hypotheses
+        WHERE estado = 'PROPOSED'
+        ORDER BY created_at ASC
+        LIMIT 1
+      `;
   if (!rows[0]) return null;
   const r = rows[0];
   return {
@@ -1517,4 +1527,87 @@ export async function obtenerDetalleUI(hipotesisId, sourceId) {
       : Promise.resolve([]),
   ]);
   return { codigos, intentos, notas, trabajos, confirmaciones, fuente: fuente[0] || null };
+}
+
+/* ---------- Fichas de evidencia, Discovery Score y lecturas de la v2 ---------- */
+
+async function hayFichas() {
+  const db = sql();
+  const [fila] = await db`SELECT to_regclass('public.aqr_hypothesis_cards') IS NOT NULL AS hay`;
+  return Boolean(fila?.hay);
+}
+
+/** La tabla se crea la primera vez que hace falta escribir en ella (misma
+ *  definición que supabase/migrations/0022). Sin lectura pública. */
+async function asegurarFichas() {
+  if (await hayFichas()) return;
+  const db = sql();
+  await db`
+    CREATE TABLE IF NOT EXISTS public.aqr_hypothesis_cards (
+      hypothesis_id integer PRIMARY KEY REFERENCES public.aqr_hypotheses(id) ON DELETE CASCADE,
+      ficha jsonb NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )
+  `;
+  await db`ALTER TABLE public.aqr_hypothesis_cards ENABLE ROW LEVEL SECURITY`;
+}
+
+export async function guardarFicha(hypothesisId, ficha) {
+  await asegurarFichas();
+  const db = sql();
+  await db`
+    INSERT INTO aqr_hypothesis_cards (hypothesis_id, ficha) VALUES (${hypothesisId}, ${db.json(ficha)})
+    ON CONFLICT (hypothesis_id) DO UPDATE SET ficha = EXCLUDED.ficha
+  `;
+}
+
+export async function listarFichas() {
+  if (!(await hayFichas())) return [];
+  const db = sql();
+  return db`SELECT hypothesis_id, ficha FROM aqr_hypothesis_cards`;
+}
+
+export async function listConfirmacionesUI() {
+  const db = sql();
+  return db`
+    SELECT e.hypothesis_id, o.experiment_id, o.veredicto, o.periodo_desde, o.periodo_hasta, o.created_at
+    FROM aqr_oos_confirmations o JOIN aqr_experiments e ON e.id = o.experiment_id
+    ORDER BY o.created_at DESC, o.id DESC
+  `;
+}
+
+/** Fuentes revisadas, sin las del buzón privado. */
+export async function listFuentesUI() {
+  const db = sql();
+  return db`
+    SELECT s.id, s.titulo, s.url, s.tipo, s.licencia, s.viable, s.viable_razon, s.puntaje, s.familia, s.created_at,
+           h.id AS hipotesis_id, h.codigo AS hipotesis_codigo
+    FROM aqr_research_sources s
+    LEFT JOIN LATERAL (SELECT id, codigo FROM aqr_hypotheses WHERE source_id = s.id ORDER BY id LIMIT 1) h ON true
+    WHERE COALESCE(s.licencia, '') NOT LIKE 'Buzón%'
+    ORDER BY s.created_at DESC, s.id DESC
+  `;
+}
+
+/** Costo registrado de toda la investigación (modelo de lenguaje y cómputo). */
+export async function costoTotalInvestigacion() {
+  const db = sql();
+  const [[sesiones], [jobs]] = await Promise.all([
+    db`SELECT COALESCE(SUM(costo_llm_usd + costo_compute_usd), 0)::float AS costo FROM aqr_research_sessions`,
+    db`SELECT COALESCE(SUM(costo_usd), 0)::float AS costo FROM aqr_compute_jobs WHERE session_id IS NULL`,
+  ]);
+  return (sesiones?.costo || 0) + (jobs?.costo || 0);
+}
+
+/** Configuraciones de otras hipótesis que ya se midieron con datos reales. */
+export async function listConfigsMedidas(hipotesisId) {
+  const db = sql();
+  return db`
+    SELECT h.codigo, e.config
+    FROM aqr_experiments e JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
+    WHERE h.id != ${hipotesisId} AND EXISTS (
+      SELECT 1 FROM aqr_backtest_results b
+      WHERE b.experiment_id = e.id AND b.proveedor != 'mock' AND b.metricas ->> 'sharpe_sin_ajustar' IS NOT NULL
+    )
+  `;
 }
