@@ -8,7 +8,7 @@ export async function PulsoBanners() {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Link
         href="/research"
-        className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-5 transition-colors hover:bg-surface-2"
+        className="card card-hover flex flex-col gap-2 p-5"
       >
         <span className="text-xs font-medium uppercase tracking-wide text-gold">
           {t("banner.aqr.kicker")}
@@ -22,7 +22,7 @@ export async function PulsoBanners() {
 
       <Link
         href="/research/bitacora"
-        className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-5 transition-colors hover:bg-surface-2"
+        className="card card-hover flex flex-col gap-2 p-5"
       >
         <span className="text-xs font-medium uppercase tracking-wide text-green-bright">
           {t("banner.trading.kicker")}

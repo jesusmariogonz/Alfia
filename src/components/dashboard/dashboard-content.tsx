@@ -98,11 +98,11 @@ export async function DashboardContent() {
       <PulsoHero />
 
       <section>
-        <h1 className="font-display text-2xl font-semibold capitalize text-text">
+        <h1 className="section-title font-display text-2xl font-semibold capitalize text-text">
           {today}
         </h1>
 
-        <div className="mt-5 divide-y divide-border">
+        <div className="card mt-5 divide-y divide-border overflow-hidden">
           {sentiment && <MarketSentimentBanner sentiment={sentiment} />}
 
           <div className="grid grid-cols-1 divide-border lg:grid-cols-2 lg:divide-x">
@@ -112,7 +112,7 @@ export async function DashboardContent() {
 
           <div className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-lg font-medium text-text">
+              <h2 className="section-title font-display text-lg font-semibold text-text">
                 {t("home.marketSummary")}
               </h2>
               <p className="text-xs text-text-muted">
@@ -158,13 +158,13 @@ export async function DashboardContent() {
       <WeeklyCalendarSection />
 
       <section>
-        <h2 className="font-display text-lg font-medium text-text">{t("home.analytics")}</h2>
-        <div className="mt-4 divide-y divide-border border-y border-border">
+        <h2 className="section-title font-display text-lg font-semibold text-text">{t("home.analytics")}</h2>
+        <div className="card mt-4 divide-y divide-border overflow-hidden">
           {quickLinks.map((link) => (
             <Link
               key={link.href}
               href={!user && link.requiresAuth ? "/registro" : link.href}
-              className="flex items-baseline justify-between gap-4 py-4 transition-colors hover:bg-surface-2"
+              className="flex items-baseline justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-2"
             >
               <p className="font-display font-medium text-text">{link.label}</p>
               <p className="text-right text-xs text-text-muted">{link.description}</p>
@@ -178,7 +178,7 @@ export async function DashboardContent() {
       </section>
 
       <section>
-        <h2 className="font-display text-lg font-medium text-text">
+        <h2 className="section-title font-display text-lg font-semibold text-text">
           {t("home.newsWithSentiment")}
         </h2>
         <div className="mt-4">
@@ -186,7 +186,7 @@ export async function DashboardContent() {
         </div>
       </section>
 
-      <section>
+      <section className="card">
         <BullishBearishPoll
           initialVote={myVote}
           initialBullish={bullishCount}

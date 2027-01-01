@@ -32,7 +32,7 @@ export async function WeeklyCalendarSection() {
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">
+        <h2 className="section-title font-display text-lg font-semibold text-text">
           {t("calendar.title")}
         </h2>
         <p className="text-xs text-text-muted">
@@ -45,16 +45,16 @@ export async function WeeklyCalendarSection() {
       </div>
       <div className="mt-3 grid grid-cols-1 gap-6 md:grid-cols-2">
         {contenido.calendarioEconomico && (
-          <div>
-            <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
+          <div className="card overflow-x-auto p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-green-bright">
               {t("calendar.fedData")}
             </h3>
             {renderBloque(contenido.calendarioEconomico)}
           </div>
         )}
         {contenido.calendarioResultados && (
-          <div>
-            <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
+          <div className="card overflow-x-auto p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-green-bright">
               {t("calendar.earnings")}
             </h3>
             {renderBloque(contenido.calendarioResultados)}

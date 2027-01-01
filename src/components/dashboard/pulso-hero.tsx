@@ -26,12 +26,12 @@ export async function PulsoHero() {
   }).format(new Date());
 
   return (
-    <div className="flex flex-col items-center gap-6 border-b border-border pb-10 text-center">
-      <span className="font-data text-xs uppercase tracking-widest text-text-muted">
+    <div className="flex flex-col items-center gap-6 border-b border-border pb-10 pt-4 text-center">
+      <span className="rounded-full border border-green-bright/30 bg-green-bright/10 px-4 py-1.5 font-data text-xs uppercase tracking-widest text-green-bright">
         {t("home.marketPulse")} · {fecha}
       </span>
       <h1 className="max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-text md:text-5xl">
-        {t("home.heroTitle1")} <span className="text-green-bright">{t("home.heroTitle2")}</span>
+        {t("home.heroTitle1")} <span className="text-brand-gradient">{t("home.heroTitle2")}</span>
       </h1>
       <p className="max-w-xl text-sm leading-relaxed text-text-muted">
         {t("home.heroDesc")}
@@ -42,15 +42,15 @@ export async function PulsoHero() {
           <Link
             key={h.label}
             href={h.href}
-            className="rounded-full border border-border px-4 py-2 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
+            className="rounded-full border border-green-bright/30 bg-surface-2 px-4 py-2 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
           >
-            <span className="font-medium text-text">{h.label}</span>
+            <span className="font-medium text-green-bright">{h.label}</span>
             <span className="ml-1.5">{h.desc}</span>
           </Link>
         ))}
         <Link
           href="/screener"
-          className="rounded-full bg-green-bright px-4 py-2 text-xs font-medium text-bg hover:opacity-90"
+          className="rounded-full bg-green-bright px-5 py-2 text-xs font-semibold text-bg shadow-[0_8px_24px_-8px_var(--green-bright)] hover:opacity-90"
         >
           {t("home.screenerArrow")}
         </Link>
@@ -61,7 +61,7 @@ export async function PulsoHero() {
           <Link
             key={p.label}
             href={p.href}
-            className="rounded-full border border-border px-3 py-1.5 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
+            className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-text-muted transition-colors hover:border-green-bright hover:text-text"
           >
             {p.label}
           </Link>

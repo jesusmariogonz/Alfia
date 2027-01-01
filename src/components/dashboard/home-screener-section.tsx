@@ -41,7 +41,7 @@ export async function HomeScreenerSection() {
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">
+        <h2 className="section-title font-display text-lg font-semibold text-text">
           {t("screener.magnificent7")}
         </h2>
         <Link href="/screener" className="text-sm font-medium text-green-bright hover:underline">

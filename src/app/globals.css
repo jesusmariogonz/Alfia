@@ -2,25 +2,25 @@
 
 :root {
   /* Superficies */
-  --bg: #14171a;
-  --surface: #1b1f23;
-  --surface-2: #20252a;
-  --border: #2a2f35;
+  --bg: #0c1214;
+  --surface: #131c1e;
+  --surface-2: #1b272a;
+  --border: #27383a;
 
   /* Texto */
-  --text: #e8eaed;
-  --text-muted: #8b939b;
+  --text: #f2f7f5;
+  --text-muted: #a2b3b0;
 
   /* Marca */
-  --green: #2fa86b;
-  --green-bright: #34c77b;
+  --green: #22b873;
+  --green-bright: #35e48f;
 
   /* Datos de mercado (nunca reutilizar para UI de marca) */
-  --data-up: #4ade80;
-  --data-down: #f2545b;
+  --data-up: #46e887;
+  --data-down: #ff6169;
 
   /* Premium / créditos */
-  --gold: #d9a94e;
+  --gold: #f5bd4f;
 }
 
 @keyframes ticker-scroll {
@@ -59,8 +59,56 @@
 }
 
 body {
-  background: var(--bg);
   color: var(--text);
+  background-color: var(--bg);
+  /* Halos de marca detrás del contenido: verde arriba, dorado a un lado. */
+  background-image:
+    radial-gradient(60rem 36rem at 50% -8rem, rgb(53 228 143 / 0.16), transparent 70%),
+    radial-gradient(40rem 30rem at 100% 24rem, rgb(245 189 79 / 0.08), transparent 70%),
+    radial-gradient(44rem 34rem at 0% 70rem, rgb(56 189 248 / 0.07), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface) 7rem);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  }
+
+  .card-hover {
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--green-bright);
+    box-shadow: 0 16px 36px -20px rgb(53 228 143 / 0.55);
+  }
+
+  /* Barra de acento de marca delante de cada título de sección. */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-title::before {
+    content: "";
+    flex: none;
+    width: 4px;
+    height: 1.15em;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--green-bright), var(--gold));
+  }
+
+  .text-brand-gradient {
+    background: linear-gradient(90deg, var(--green-bright), #5eead4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 ::selection {

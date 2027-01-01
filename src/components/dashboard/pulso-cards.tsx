@@ -55,7 +55,7 @@ async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t:
 
   if (!fecha) {
     return (
-      <div className="flex flex-col gap-1 rounded-lg border border-border p-4">
+      <div className="card flex flex-col gap-1 p-4">
         <span className="text-xs font-medium uppercase tracking-wide text-gold">{def.etiqueta}</span>
         <span className="text-xs text-text-muted">{def.cuando}</span>
         <span className="mt-1 text-sm text-text-muted">{t("pulsoCards.comingSoon")}</span>
@@ -65,7 +65,7 @@ async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t:
   }
 
   return (
-    <Link href={def.href} className="flex flex-col gap-1 rounded-lg border border-border p-4 transition-colors hover:bg-surface-2">
+    <Link href={def.href} className="card card-hover flex flex-col gap-1 p-4">
       <span className="text-xs font-medium uppercase tracking-wide text-gold">{def.etiqueta}</span>
       <span className="text-xs text-text-muted">{def.cuando}</span>
       {titulo && <p className="mt-1 text-sm leading-snug text-text">{titulo}</p>}
@@ -85,7 +85,7 @@ export async function PulsoCards() {
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">{t("pulsoCards.title")}</h2>
+        <h2 className="section-title font-display text-lg font-semibold text-text">{t("pulsoCards.title")}</h2>
         <Link href="/notas" className="text-xs font-medium text-green-bright hover:underline">
           {t("pulsoCards.viewAllNotes")}
         </Link>

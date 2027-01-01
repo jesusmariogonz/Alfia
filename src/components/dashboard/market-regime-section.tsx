@@ -32,7 +32,7 @@ export async function MarketRegimeSection() {
   if (!report) {
     return (
       <section>
-        <h2 className="font-display text-lg font-medium text-text">{t("regime.title")}</h2>
+        <h2 className="section-title font-display text-lg font-semibold text-text">{t("regime.title")}</h2>
         <p className="mt-3 text-sm text-text-muted">{t("regime.empty")}</p>
       </section>
     );
@@ -48,7 +48,7 @@ export async function MarketRegimeSection() {
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">{t("regime.whatMattered")}</h2>
+        <h2 className="section-title font-display text-lg font-semibold text-text">{t("regime.whatMattered")}</h2>
         <p className="text-xs text-text-muted">
           {new Date(report.report_date).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
             day: "numeric",
@@ -57,7 +57,7 @@ export async function MarketRegimeSection() {
           })}
         </p>
       </div>
-      <div className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-text-muted">
+      <div className="card mt-3 flex flex-col gap-2 p-5 text-sm leading-relaxed text-text">
         {localizado.que_importo_hoy.split("\n").filter(Boolean).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
@@ -68,7 +68,7 @@ export async function MarketRegimeSection() {
       </h3>
       <div className="mt-3 flex flex-wrap gap-2">
         {dimensiones.map(([clave, dim]) => (
-          <details key={clave} className="group rounded-full border border-border px-3 py-1.5">
+          <details key={clave} className="group rounded-full border border-border bg-surface-2 px-3 py-1.5">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs">
               <span className="font-medium text-text">{CONCEPTOS[clave].etiqueta}</span>
               <span className={COLOR_SIMBOLO[dim.simbolo]}>{dim.simbolo}</span>
@@ -92,7 +92,7 @@ export async function MarketRegimeSection() {
               { nombre: t("horizon.position.label"), span: t("horizon.position.desc"), cuerpo: localizado.position, href: "/position" },
               { nombre: t("horizon.longTerm.label"), span: t("horizon.longTerm.desc"), cuerpo: localizado.long_term, href: "/long-term" },
             ].map((h) => (
-              <div key={h.nombre} className="flex flex-col rounded-lg border border-border p-4">
+              <div key={h.nombre} className="card flex flex-col p-4">
                 <p className="font-display text-sm font-medium text-text">{h.nombre}</p>
                 <p className="text-[11px] uppercase tracking-wide text-text-muted">{h.span}</p>
                 {h.cuerpo ? (
