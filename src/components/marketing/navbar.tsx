@@ -8,7 +8,7 @@ export async function Navbar() {
   const t = await getServerT();
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
         <Link href="/">
           <LogoLockup />
         </Link>
@@ -23,13 +23,13 @@ export async function Navbar() {
             {t("nav.aprende")}
           </Link>
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher />
-          <Link href="/login" className="text-sm text-text-muted hover:text-text">
+          <Link href="/login" className="whitespace-nowrap text-sm text-text-muted hover:text-text">
             {t("nav.iniciarSesion")}
           </Link>
           <Link href="/registro">
-            <Button>{t("nav.crearCuentaGratis")}</Button>
+            <Button className="whitespace-nowrap max-sm:px-3 max-sm:py-2 max-sm:text-xs">{t("nav.crearCuentaGratis")}</Button>
           </Link>
         </div>
       </div>
