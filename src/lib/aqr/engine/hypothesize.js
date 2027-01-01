@@ -11,7 +11,10 @@ import { elegirModelo } from "@/lib/llm/router";
 import { getLlmProvider } from "@/lib/aqr/llm";
 import { crearHipotesis, guardarFicha } from "@/lib/aqr/db";
 import { armarFicha } from "./discoveryScore";
-import { SERIES_MACRO_DISPONIBLES, DESCRIPCION_SERIES_MACRO } from "@/lib/aqr/engine/catalogoMacro";
+import {
+  SERIES_MACRO_DISPONIBLES, DESCRIPCION_SERIES_MACRO,
+  FUNDAMENTALES_DISPONIBLES, DESCRIPCION_FUNDAMENTALES, REGLAS_FUNDAMENTALES,
+} from "@/lib/aqr/engine/catalogoMacro";
 
 const SYSTEM = `Eres el investigador cuantitativo de AQR (Autonomous Quant Researcher), un sistema que investiga
 estrategias de inversión sistemáticas sobre acciones y ETFs líquidos de EE.UU., cripto líquida (BTC, ETH y otros
@@ -32,9 +35,11 @@ de series macro point-in-time (el valor tal cual se conocía cada día, nunca el
 combinarse con precio/volumen/dividendos cuando la hipótesis de verdad lo necesita (ej. un filtro de régimen o
 condicionar la señal al ciclo económico):
 ${SERIES_MACRO_DISPONIBLES.map((s) => `  - ${s}: ${DESCRIPCION_SERIES_MACRO[s]}`).join("\n")}
-Fuera de precio/volumen/dividendos y este catálogo, AQR NO tiene acceso a nada más -- en particular, NUNCA datos
-fundamentales por empresa (ventas, utilidades, balance, fechas/montos de ANUNCIO de dividendo antes de que ocurra -
--dividendos solo da el monto ya PAGADO, nunca el anuncio previo-- ni ningún otro reporte financiero), datos
+También hay fundamentales por empresa tal como se presentaron a la SEC:
+${FUNDAMENTALES_DISPONIBLES.map((c) => `  - ${c}: ${DESCRIPCION_FUNDAMENTALES[c]}`).join("\n")}
+${REGLAS_FUNDAMENTALES}
+Fuera de lo anterior, AQR NO tiene acceso a nada más -- en particular, NUNCA estimaciones de analistas, fechas o
+montos de ANUNCIO de dividendo antes de que ocurra (dividendos solo da el monto ya PAGADO), datos
 alternativos (sentimiento, texto, satelitales), ni datos de opciones/volatilidad implícita (ni históricos ni en
 vivo) — si el paper requiere algo de eso, o es demasiado teórico, o no aplica a ninguno de los universos de
 arriba, dilo honestamente: NO fuerces una hipótesis débil solo por producir algo.

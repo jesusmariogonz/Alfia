@@ -20,13 +20,14 @@
 import { elegirModelo } from "@/lib/llm/router";
 import { getLlmProvider } from "@/lib/aqr/llm";
 import { actualizarCodigoSenal } from "@/lib/aqr/db";
+import { FUNDAMENTALES_DISPONIBLES } from "@/lib/aqr/engine/catalogoMacro";
 
 const SYSTEM = `Eres el investigador cuantitativo de AQR, en la etapa DEVELOP: dado el diseño ya congelado de un
 experimento y la hipótesis que lo originó, escribes el CUERPO de una función Python que calcula la señal de
 trading, y nada más.
 
 Reglas estrictas, sin excepción (el código corre en un sandbox que rechaza cualquier violación):
-- Tu código es el CUERPO de \`def senal(precios, volumen, macro, parametros, precios_max, precios_min, dividendos, precios_apertura):\` —
+- Tu código es el CUERPO de \`def senal(precios, volumen, macro, parametros, precios_max, precios_min, dividendos, precios_apertura, fundamentales):\` —
   nunca escribas esa línea, solo el cuerpo indentado.
 - Objetos ya disponibles, no los redeclares ni los importes: \`precios\` (DataFrame, index=fechas, columnas=
   tickers, precio de cierre diario), \`volumen\` (mismo shape, volumen diario), \`macro\` (DataFrame, mismo
@@ -41,6 +42,12 @@ Reglas estrictas, sin excepción (el código corre en un sandbox que rechaza cua
   -- úsalo solo si la hipótesis es sobre dividendos/yield, p.ej. "¿el yield anualizado de los últimos 12 meses
   predice el retorno futuro?"; para eso divide la suma de \`dividendos\` de una ventana entre \`precios\`, NUNCA
   asumas que ya viene como yield), \`pd\` (pandas) y \`np\` (numpy).
+- \`fundamentales\` (dict; vacío si el diseño no pidió ninguno) trae, por cada campo en \`fundamentales\` del
+  diseño, un DataFrame con el mismo index y columnas que \`precios\`, ej. \`fundamentales["utilidad_ttm"]\`.
+  Campos: ${FUNDAMENTALES_DISPONIBLES.join(", ")}. Son datos de la SEC tal como se conocían cada día. Traen
+  NaN donde la empresa no reporta ese dato: exclúyela ese día, nunca lo rellenes con cero. "acciones" está
+  ajustada por splits (precios * acciones aproxima la capitalización). "publicacion_resultados" vale 1 solo en
+  la sesión del anuncio. Igual que con precios, decide hoy con datos de ayer (shift).
 - \`costo_transaccion_pct\`/\`slippage_pct\` del diseño NO están dentro de \`parametros\` ni llegan a \`senal\`
   de ninguna otra forma -- son campos separados que el harness lee directo de su propio payload y aplica él
   mismo, automáticamente, DESPUÉS de que \`senal\` ya devolvió los pesos (ver \`ejecutar()\` en
@@ -60,7 +67,7 @@ Reglas estrictas, sin excepción (el código corre en un sandbox que rechaza cua
   habría disparado una salida con la posición que ya tenías desde ayer, no como información adicional del
   futuro para la señal de mañana.
 - PROHIBIDO absoluto: cualquier \`import\`, acceso a archivos, red, \`os\`, \`sys\`, \`subprocess\`, \`eval\`,
-  \`exec\`, \`compile\`, \`open\`, \`__import__\`, variables o nombres fuera de los nueve de arriba.
+  \`exec\`, \`compile\`, \`open\`, \`__import__\`, variables o nombres fuera de los descritos arriba.
 - Solo existen estas funciones de Python: len, range, min, max, abs, round, sum, enumerate, zip, sorted,
   reversed, float, int, bool, str, list, dict, tuple, set, all, any, isinstance, type, slice, map, filter, pow,
   divmod, frozenset, complex, print y las excepciones comunes. No hay dir, hasattr, iter, next, repr ni format.

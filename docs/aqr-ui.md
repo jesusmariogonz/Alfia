@@ -69,5 +69,11 @@ evaluations are kept. Logic: `engine/reevaluarValidadas.js`.
 - **Research map, capacity split and failure lessons** (`engine/researchMap.js`) are computed on read and passed to DECIDE.
 - **Pre-screening** (`engine/precheck.js`): skips a backtest only for too short a sample or a design identical to one already measured.
 - **From stored daily returns** (`engine/sobreajuste.js`): lab-level probability of backtest overfitting (CSCV), bootstrap Sharpe range, calm/turbulent stability.
-- **Not available:** order book, option chains, company fundamentals, capacity, per-strategy PBO, automatic replication search.
+- **Not available:** order book, option chains, analyst estimates, capacity, per-strategy PBO, automatic replication search.
 - **Table:** `aqr_hypothesis_cards` (migration 0022) is also created on first write.
+
+## Fuentes de datos añadidas
+
+- **COT (CFTC):** 14 series `COT_*` dentro de `series_macro`; un reporte se usa desde el lunes posterior (más tarde si hubo cierre del gobierno).
+- **Fundamentales (SEC EDGAR):** `fundamentales` en el diseño; solo acciones del S&P 1500, desde el día hábil posterior a cada presentación.
+- El cómputo vive en `compute/modal` de jesus-site (`cot_data.py`, `fundamentales.py`): **Modal se despliega antes que Alfia**.

@@ -11,7 +11,10 @@ import { elegirModelo } from "@/lib/llm/router";
 import { getLlmProvider } from "@/lib/aqr/llm";
 import { crearExperimento, actualizarEstadoHipotesis, obtenerBaseDeVersion } from "@/lib/aqr/db";
 import { CLAVES_HEREDADAS } from "@/lib/aqr/engine/versiones";
-import { SERIES_MACRO_DISPONIBLES, DESCRIPCION_SERIES_MACRO } from "@/lib/aqr/engine/catalogoMacro";
+import {
+  SERIES_MACRO_DISPONIBLES, DESCRIPCION_SERIES_MACRO,
+  FUNDAMENTALES_DISPONIBLES, DESCRIPCION_FUNDAMENTALES, REGLAS_FUNDAMENTALES,
+} from "@/lib/aqr/engine/catalogoMacro";
 import { normalizarFrecuencia } from "@/lib/aqr/engine/heuristicasFeatures";
 
 // Fase 2 del roadmap de aplicación real: nadie (ni DESIGN, ni DEVELOP, ni el
@@ -38,6 +41,11 @@ ${SERIES_MACRO_DISPONIBLES.map((s) => `  - ${s}: ${DESCRIPCION_SERIES_MACRO[s]}`
 Solo usa estos códigos EXACTOS si la hipótesis de verdad los necesita (ej. un filtro de régimen por volatilidad
 implícita, o condicionar la señal al ciclo económico) -- la mayoría de hipótesis de precio/volumen no necesita
 ninguno, y forzarlo sin que aporte es el mismo error que un parámetro vago.
+
+También hay fundamentales por empresa tal como se presentaron a la SEC:
+${FUNDAMENTALES_DISPONIBLES.map((c) => `  - ${c}: ${DESCRIPCION_FUNDAMENTALES[c]}`).join("\n")}
+${REGLAS_FUNDAMENTALES} Pídelos en "fundamentales" solo si la hipótesis los necesita (valor, calidad, reacción a
+resultados). No hay estimaciones de analistas: una "sorpresa" solo puede medirse contra el historial de la propia empresa.
 
 El universo por defecto es una CANASTA de símbolos líquidos de EE.UU. -- nunca un solo ticker, salvo que la
 hipótesis sea literalmente sobre un instrumento específico y nombrado (ej. "el VIX predice su propio nivel futuro",
@@ -111,6 +119,7 @@ Responde ÚNICAMENTE con JSON:
   "frecuencia": "una sola palabra: 'horaria', 'diaria', 'semanal', 'quincenal', 'mensual' o 'trimestral' -- nunca una frase",
   "parametros": { "...": "parámetros específicos de la estrategia, ej. ventana de momentum, umbral de RSI" },
   "series_macro": ["lista de códigos EXACTOS del catálogo de arriba que la hipótesis necesita, o [] si no necesita ninguno"],
+  "fundamentales": ["campos EXACTOS de fundamentales que la hipótesis necesita, o [] si no necesita ninguno"],
   "costo_transaccion_pct": 0.1,
   "slippage_pct": 0.05,
   "metodologia": "walk-forward, out-of-sample bloqueado, qué se congela antes de ver resultados",
@@ -267,6 +276,9 @@ export async function disenarExperimento({ hipotesis, hipotesisPasadas }) {
   } else {
     config.series_macro = [];
   }
+  config.fundamentales = Array.isArray(config.fundamentales)
+    ? config.fundamentales.filter((c) => FUNDAMENTALES_DISPONIBLES.includes(c))
+    : [];
 
   // Mismo principio: "universo" tiene que ser tickers reales que el fetch de
   // datos pueda resolver (vía Yahoo Finance), nunca una descripción en prosa

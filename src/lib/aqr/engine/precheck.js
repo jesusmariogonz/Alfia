@@ -12,6 +12,8 @@ const firma = (c) =>
     c?.periodo_fin ?? null,
     c?.parametros ?? null,
     c?.metodologia ?? null,
+    [...(c?.series_macro || [])].sort(),
+    [...(c?.fundamentales || [])].sort(),
   ]);
 
 /** @param {{config: object, frecuencia: string, previos: {codigo: string, config: object}[]}} args */

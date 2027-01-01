@@ -13,7 +13,7 @@ const FAMILIAS = ["volatilidad", "regimenes", "momentum", "reversion", "estacion
 
 const SYSTEM = `Clasificas fuentes para un laboratorio que hace backtests de reglas de inversión. Solo tiene precio,
 volumen y dividendos diarios u horarios (acciones, ETFs, cripto, FX, futuros de commodities) y estas series macro:
-${SERIES_MACRO_DISPONIBLES.join(", ")}. No tiene opciones, fundamentales por empresa, noticias, sentimiento ni libro de órdenes.
+${SERIES_MACRO_DISPONIBLES.join(", ")}. También tiene fundamentales de acciones del S&P 1500 (ingresos, utilidad, flujo, balance, acciones y fechas de anuncio de resultados). No tiene opciones, estimaciones de analistas, noticias, sentimiento ni libro de órdenes.
 
 Puntúa cada fuente de 0 a 10:
 8-10: describe una regla de compra/venta concreta que se puede programar con esos datos.

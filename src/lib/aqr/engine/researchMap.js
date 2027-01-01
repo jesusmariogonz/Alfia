@@ -26,7 +26,7 @@ export const DIRECCIONES = [
     datos: "testable", nota: "Testable; few independent observations per year." },
 ];
 
-export const OTRA = { id: "other", nombre: "Carry, value & other", datos: "partial", nota: "Company fundamentals are not available." };
+export const OTRA = { id: "other", nombre: "Carry, value & other", datos: "partial", nota: "Fundamentals only for S&P 1500 stocks (current members); no analyst estimates." };
 
 export const texto = (h) => [h?.nombre, h?.descripcion, h?.fundamento].filter(Boolean).join(" ");
 
