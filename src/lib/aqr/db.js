@@ -559,6 +559,32 @@ export async function actualizarCodigoSenal(experimentId, { codigoSenal, codigoC
   `;
 }
 
+/** Repara filas de aqr_backtest_results importadas desde jesus-site cuyo
+ *  metricas quedó doble-codificado: jesus-site ya devolvía ese campo como
+ *  texto JSON (mismo problema documentado arriba sobre prepare:false /
+ *  PgBouncer en modo transacción), y importar-historial/route.js le
+ *  aplicó JSON.stringify() otra vez antes de insertarlo -- el resultado
+ *  es una columna jsonb cuyo contenido es un string con el JSON real
+ *  adentro, en vez del objeto. memoria.js nunca lo detecta como
+ *  informativo porque `metricas.dsr_v2` es undefined sobre un string.
+ *  `#>> '{}'` saca el string crudo (sin las comillas de jsonb) y el
+ *  cast ::jsonb de vuelta lo vuelve a parsear como objeto -- una sola
+ *  vez, nunca sobre una fila que ya sea objeto. */
+export async function repararMetricasDobleCodificadas() {
+  await ensureAqrSchema();
+  const db = sql();
+  const afectadas = await db`
+    SELECT id FROM aqr_backtest_results WHERE jsonb_typeof(metricas) = 'string'
+  `;
+  if (afectadas.length === 0) return { reparadas: 0, ids: [] };
+  await db`
+    UPDATE aqr_backtest_results
+    SET metricas = (metricas #>> '{}')::jsonb
+    WHERE jsonb_typeof(metricas) = 'string'
+  `;
+  return { reparadas: afectadas.length, ids: afectadas.map((r) => r.id) };
+}
+
 export async function registrarResultado({ experimentId, metricas, veredicto, proveedor, series = null }) {
   await ensureAqrSchema();
   const db = sql();
