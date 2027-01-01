@@ -36,7 +36,6 @@ import {
   actualizarCodigoSenal,
   listLearningRecords,
   listFilasMemoria,
-  repararMetricasDobleCodificadas,
 } from "@/lib/aqr/db";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
 import { anotarFinDeIntento } from "@/lib/aqr/engine/intentos";
@@ -546,20 +545,6 @@ export async function POST(request) {
     try {
       const resultado = await solicitarEntrenamiento();
       return NextResponse.json(resultado);
-    } catch (err) {
-      return NextResponse.json({ ok: false, error: err.message || String(err) }, { status: 500 });
-    }
-  }
-
-  // Reparación única de metricas doble-codificadas en filas importadas de
-  // jesus-site (ver repararMetricasDobleCodificadas() en db.js) -- afecta
-  // a AQR-056/078/079/080/082 y posiblemente otras del historial
-  // migrado, que quedaban invisibles para el Learning Engine pese a
-  // estar VALIDATED. body: { repararMetricasDobleCodificadas: true }
-  if (body.repararMetricasDobleCodificadas) {
-    try {
-      const resultado = await repararMetricasDobleCodificadas();
-      return NextResponse.json({ ok: true, ...resultado });
     } catch (err) {
       return NextResponse.json({ ok: false, error: err.message || String(err) }, { status: 500 });
     }

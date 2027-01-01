@@ -71,7 +71,13 @@ async function insertarFila(sql, tabla, fila) {
         if (JSONB_NULLABLE.has(c)) return null;
         return JSONB_DEFAULT_ARRAY.has(c) ? "[]" : "{}";
       }
-      return JSON.stringify(v);
+      // jesus-site puede devolver una columna jsonb ya como texto JSON
+      // (mismo problema de prepare:false/PgBouncer documentado en
+      // lib/aqr/db.js) en vez de objeto ya parseado -- si se le aplica
+      // JSON.stringify() otra vez, el resultado queda doble-codificado
+      // (un string dentro del jsonb, no el objeto). Si ya es string, se
+      // usa tal cual -- ninguna de estas columnas es un string real.
+      return typeof v === "string" ? v : JSON.stringify(v);
     }
     return v;
   });
