@@ -7,6 +7,9 @@ import { date, dateTime } from "@/lib/aqr/ui/format";
 import { EmptyState, ErrorState, PageHeader, ResearchCard, SectionTitle } from "@/components/aqr/ui";
 import { ActivityFeed } from "@/components/aqr/activity";
 import { AskLab } from "@/components/aqr/ask-lab";
+import { ProposeHypothesis } from "@/components/aqr/propose-hypothesis";
+import { createClient } from "@/lib/supabase/server";
+import { isOwner } from "@/lib/aqr/owner";
 
 const NOTE_LABEL: Record<string, { label: string; tone: string }> = {
   hallazgo_positivo: { label: "Positive finding", tone: "text-data-up" },
@@ -17,6 +20,10 @@ const NOTE_LABEL: Record<string, { label: string; tone: string }> = {
 export default async function IntelligencePage() {
   const lab = await getLab();
   if (!lab) return <ErrorState />;
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const owner = isOwner(user?.email);
 
   const [rows, records] = await Promise.all([
     listFilasMemoria().catch(() => null),
@@ -45,6 +52,7 @@ export default async function IntelligencePage() {
           Ask the lab
         </SectionTitle>
         <AskLab questions={questions} rejected={rejected} />
+        {owner && <ProposeHypothesis />}
       </section>
 
       <section>
