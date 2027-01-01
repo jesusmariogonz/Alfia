@@ -3,6 +3,7 @@ import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { IndicesStrip } from "@/components/dashboard/indices-strip";
 import { MarketStatus } from "@/components/dashboard/market-status";
 import { LocalClock } from "@/components/dashboard/local-clock";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 
 export function AppShell({
   email,
@@ -29,6 +30,7 @@ export function AppShell({
           <div className="flex items-center gap-4">
             <LocalClock />
             <MarketStatus />
+            <LanguageSwitcher />
           </div>
         </header>
         <IndicesStrip />

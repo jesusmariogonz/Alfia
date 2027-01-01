@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { LogoLockup } from "@/components/brand/logo-lockup";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { getServerT } from "@/i18n/server";
 
-export function Navbar() {
+export async function Navbar() {
+  const t = await getServerT();
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
@@ -11,21 +14,22 @@ export function Navbar() {
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           <Link href="/screener" className="text-sm text-text-muted hover:text-text">
-            Screener
+            {t("nav.screener")}
           </Link>
           <Link href="/creditos" className="text-sm text-text-muted hover:text-text">
-            Precios
+            {t("nav.precios")}
           </Link>
           <Link href="/aprende" className="text-sm text-text-muted hover:text-text">
-            Aprende
+            {t("nav.aprende")}
           </Link>
         </nav>
         <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link href="/login" className="text-sm text-text-muted hover:text-text">
-            Iniciar sesión
+            {t("nav.iniciarSesion")}
           </Link>
           <Link href="/registro">
-            <Button>Crear cuenta gratis</Button>
+            <Button>{t("nav.crearCuentaGratis")}</Button>
           </Link>
         </div>
       </div>

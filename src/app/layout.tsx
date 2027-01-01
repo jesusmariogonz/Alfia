@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { getServerLocale } from "@/i18n/server";
+import { LocaleProvider } from "@/i18n/provider";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
@@ -21,19 +23,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alfia — Análisis de mercado, señales y simulación con IA",
+  title: "Alfia — Market analysis, signals and AI-powered simulation",
   description:
-    "Alfia es una plataforma de análisis de mercado financiero potenciada por IA. Consulta análisis, corre simulaciones y recibe recomendaciones — a demanda.",
+    "Alfia is an AI-powered financial market analysis platform. Check analysis, run simulations and get recommendations — on demand.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getServerLocale();
   return (
     <html
-      lang="es"
+      lang={locale}
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text font-body">
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

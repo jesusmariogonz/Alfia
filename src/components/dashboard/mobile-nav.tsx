@@ -4,15 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { LogoLockup } from "@/components/brand/logo-lockup";
 import { NAV_SECTIONS } from "@/components/dashboard/nav-links";
+import { useT } from "@/i18n/provider";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 
 export function MobileNav() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    [NAV_SECTIONS[0].label]: true,
+    [NAV_SECTIONS[0].key]: true,
   });
 
-  function toggleSection(label: string) {
-    setOpenSections((prev) => ({ ...prev, [label]: !prev[label] }));
+  function toggleSection(key: string) {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   return (
@@ -21,38 +24,43 @@ export function MobileNav() {
         <Link href="/" onClick={() => setOpen(false)}>
           <LogoLockup size={22} />
         </Link>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={open}
-          className={`flex h-9 items-center justify-center rounded-lg border border-border px-3 text-text ${open ? "" : "w-9"}`}
-        >
-          {open ? (
-            <span aria-hidden className="text-xs font-medium leading-none">Cerrar</span>
-          ) : (
-            <span aria-hidden className="flex flex-col gap-1">
-              <span className="block h-0.5 w-5 bg-text" />
-              <span className="block h-0.5 w-5 bg-text" />
-              <span className="block h-0.5 w-5 bg-text" />
-            </span>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? t("nav.cerrarMenu") : t("nav.abrirMenu")}
+            aria-expanded={open}
+            className={`flex h-9 items-center justify-center rounded-lg border border-border px-3 text-text ${open ? "" : "w-9"}`}
+          >
+            {open ? (
+              <span aria-hidden className="text-xs font-medium leading-none">
+                {t("nav.cerrarMenu")}
+              </span>
+            ) : (
+              <span aria-hidden className="flex flex-col gap-1">
+                <span className="block h-0.5 w-5 bg-text" />
+                <span className="block h-0.5 w-5 bg-text" />
+                <span className="block h-0.5 w-5 bg-text" />
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {open && (
         <nav className="border-t border-border px-4 py-2">
           {NAV_SECTIONS.map((section) => {
-            const isOpen = Boolean(openSections[section.label]);
+            const isOpen = Boolean(openSections[section.key]);
             return (
-              <div key={section.label} className="border-b border-border py-1 last:border-none">
+              <div key={section.key} className="border-b border-border py-1 last:border-none">
                 <button
                   type="button"
-                  onClick={() => toggleSection(section.label)}
+                  onClick={() => toggleSection(section.key)}
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between py-2.5 text-left text-base font-medium text-text"
                 >
-                  {section.label}
+                  {t(section.key)}
                   <span aria-hidden className="text-sm text-text-muted">{isOpen ? "−" : "+"}</span>
                 </button>
                 {isOpen && (
@@ -64,7 +72,7 @@ export function MobileNav() {
                         onClick={() => setOpen(false)}
                         className="rounded-lg px-3 py-2 text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-text"
                       >
-                        {link.label}
+                        {t(link.key)}
                       </Link>
                     ))}
                   </div>
@@ -77,7 +85,7 @@ export function MobileNav() {
               type="submit"
               className="w-full rounded-lg px-3 py-2 text-left text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-text"
             >
-              Cerrar sesión
+              {t("nav.cerrarSesion")}
             </button>
           </form>
         </nav>

@@ -65,6 +65,9 @@ export default async function ResearchPage() {
         <Link href="/research/paper-trading" className="text-sm font-medium text-green-bright hover:underline">
           Ver Paper Trading →
         </Link>
+        <Link href="/research/control" className="text-sm font-medium text-green-bright hover:underline">
+          Ver AQR Control Center →
+        </Link>
       </div>
 
       {rows.length === 0 ? (

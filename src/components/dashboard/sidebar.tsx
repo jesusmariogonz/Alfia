@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoLockup } from "@/components/brand/logo-lockup";
 import { NAV_LINKS } from "@/components/dashboard/nav-links";
+import { useT } from "@/i18n/provider";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 md:flex">
@@ -29,7 +31,7 @@ export function Sidebar() {
               {active && (
                 <span className="absolute -left-4 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-green-bright" />
               )}
-              {link.label}
+              {t(link.key)}
             </Link>
           );
         })}
@@ -39,7 +41,7 @@ export function Sidebar() {
           type="submit"
           className="w-full rounded-lg px-3 py-2 text-left text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-text"
         >
-          Cerrar sesión
+          {t("nav.cerrarSesion")}
         </button>
       </form>
     </aside>

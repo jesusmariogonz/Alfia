@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { translate, type Locale } from "@/i18n/dictionaries";
+import { useLocale } from "@/i18n/provider";
 
 function nyParts(date: Date) {
   const fmt = new Intl.DateTimeFormat("en-US", {
@@ -33,7 +35,7 @@ function nyWallTimeToUtc(year: number, month: number, day: number, hour: number,
   return guess;
 }
 
-function computeStatus(now: Date) {
+function computeStatus(now: Date, locale: Locale) {
   const { weekday, hour, minute } = nyParts(now);
   const isWeekday = !["Sat", "Sun"].includes(weekday);
   const minutesNow = hour * 60 + minute;
@@ -49,7 +51,7 @@ function computeStatus(now: Date) {
   });
 
   if (isOpen) {
-    return { open: true, label: "Mercado abierto" };
+    return { open: true, label: translate(locale, "marketStatus.abierto") };
   }
 
   // Busca el próximo día hábil: hoy mismo si aún no abrió, si no el
@@ -80,20 +82,24 @@ function computeStatus(now: Date) {
 
   const nextOpenUtc = nyWallTimeToUtc(y, m, d, 9, 30);
 
-  return { open: false, label: `Cerrado · abre ${localFmt.format(nextOpenUtc)}` };
+  return {
+    open: false,
+    label: `${translate(locale, "marketStatus.cerrado")} ${localFmt.format(nextOpenUtc)}`,
+  };
 }
 
 export function MarketStatus() {
+  const locale = useLocale();
   const [status, setStatus] = useState<{ open: boolean; label: string } | null>(null);
 
   useEffect(() => {
     function update() {
-      setStatus(computeStatus(new Date()));
+      setStatus(computeStatus(new Date(), locale));
     }
     update();
     const id = setInterval(update, 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [locale]);
 
   if (!status) return null;
 
