@@ -28,6 +28,7 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
   const [session, setSession] = useState<Session | null>(null);
   const [now, setNow] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
   const active = session?.estado === "EN_CURSO" && !session.abandonada;
   const watching = starting || active;
 
@@ -41,6 +42,7 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
         if (!alive) return;
         setSession(json.sesion ?? null);
         setSummary(json.resumen ?? null);
+        setBalance(json.saldoRestanteUsd ?? null);
         setNow(Date.now());
       } catch {
         // Offline or asleep: the next tick tries again.
@@ -79,6 +81,15 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
               ? `Last cycle #${session.id} was skipped: budget limit`
               : `Last cycle #${session.id} did not finish · started ${time}`}
       </p>
+      {balance !== null && (
+        <p className={`mt-2 flex items-baseline justify-between gap-3 rounded-md border px-3 py-2 text-sm ${balance < 0.5 ? "border-gold text-gold" : "border-border text-text"}`}>
+          <span>DeepSeek balance left</span>
+          <span className="font-data text-lg font-semibold">${balance.toFixed(2)}</span>
+        </p>
+      )}
+      {balance !== null && balance < 0.5 && (
+        <p className="mt-1 text-xs text-gold">Low balance. Cycles stop at $0.01; recharge at platform.deepseek.com.</p>
+      )}
       {done && summary && <CycleSummary data={summary} />}
       {/* The steps matter while it runs or when it stopped; afterwards the result does. */}
       {!done && <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">

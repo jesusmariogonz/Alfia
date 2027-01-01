@@ -106,7 +106,9 @@ export async function GET(request) {
   if (new URL(request.url).searchParams.get("ultimaSesion")) {
     const sesion = await obtenerUltimaSesion();
     const terminada = sesion && sesion.estado !== "EN_CURSO";
-    return NextResponse.json({ sesion, resumen: terminada ? await resumenDeCiclo(sesion.id) : null });
+    // El saldo se consulta en vivo al terminar: es lo que queda después de ese ciclo.
+    const [resumen, saldo] = terminada ? await Promise.all([resumenDeCiclo(sesion.id), consultarSaldoDeepSeek()]) : [null, null];
+    return NextResponse.json({ sesion, resumen, saldoRestanteUsd: saldo?.saldoUsd ?? null });
   }
 
   // Memoria estadística (una fila por hipótesis, tasas por familia,

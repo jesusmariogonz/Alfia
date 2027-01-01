@@ -260,12 +260,6 @@ export default function AqrControlPage() {
 
       {data && c && (
         <div className="mt-6 flex flex-col gap-6">
-          {balance && balance.saldoUsd < 0.5 && (
-            <p role="alert" className="rounded-xl border border-gold px-4 py-3 text-sm text-gold">
-              DeepSeek balance: <strong>{usd(balance.saldoUsd)}</strong>. Cycles stop at $0.01. Recharge at platform.deepseek.com.
-            </p>
-          )}
-
           <section className="rounded-xl border border-border bg-surface-2 p-5">
             <h2 className="font-display text-lg font-semibold text-text">Run a research cycle</h2>
             <p className="mt-1 max-w-2xl text-sm text-text-muted">
