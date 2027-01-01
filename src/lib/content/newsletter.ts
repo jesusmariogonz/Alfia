@@ -8,8 +8,7 @@ const FALLBACK_RECAP =
 
 /**
  * Genera el contenido del newsletter semanal a partir del movimiento de
- * precios de `lib/market-data` (real para acciones/ETFs vía Finnhub si
- * `FINNHUB_API_KEY` está configurada, sintético si no). Cuando se conecte
+ * precios de `lib/market-data` (cierres reales de Yahoo Finance). Cuando se conecte
  * una fuente de noticias real, este es el único lugar que necesita cambiar
  * para reflejarlas.
  */
@@ -17,13 +16,16 @@ export async function buildWeeklyNewsletter(): Promise<{ subject: string; html: 
   const movers = (
     await Promise.all(
       UNIVERSE.map(async (asset) => {
-        const closes = (await getCloses(asset.symbol))!;
+        const closes = await getCloses(asset.symbol);
+        if (!closes) return null;
         const last = closes[closes.length - 1].close;
         const weekAgo = closes[Math.max(0, closes.length - 6)].close;
         return { symbol: asset.symbol, name: asset.name, weekChangePct: last / weekAgo - 1 };
       }),
     )
-  ).sort((a, b) => b.weekChangePct - a.weekChangePct);
+  )
+    .filter((m) => m !== null)
+    .sort((a, b) => b.weekChangePct - a.weekChangePct);
 
   const topGainers = movers.slice(0, 3);
   const topLosers = movers.slice(-3).reverse();

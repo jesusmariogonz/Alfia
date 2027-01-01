@@ -1,13 +1,14 @@
 import { findAsset, UNIVERSE, type UniverseAsset } from "./universe";
-import { getHistoricalCloses, type Candle } from "./synthetic";
-import { fetchQuote, fetchDailyCandles, fetchIntradayCandles, fetchMarketNews } from "./finnhub";
+import type { Candle } from "./types";
+import { fetchQuote, fetchIntradayCandles, fetchMarketNews } from "./finnhub";
+import { fetchDailyCandlesRange } from "@/lib/mercados/finnhub";
 
 export { fetchMarketNews };
 export type { FinnhubNewsArticle } from "./finnhub";
 import { cached } from "./cache";
 
 export type { UniverseAsset, AssetClass } from "./universe";
-export type { Candle } from "./synthetic";
+export type { Candle } from "./types";
 export { UNIVERSE, findAsset };
 
 // Cierres diarios no cambian intradía: cacheamos varias horas. Cotizaciones
@@ -16,37 +17,31 @@ export { UNIVERSE, findAsset };
 const CANDLES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const QUOTE_CACHE_TTL_MS = 60 * 1000;
 
-function syntheticCloses(asset: UniverseAsset): Candle[] {
-  return getHistoricalCloses(
-    asset.symbol,
-    asset.basePrice,
-    asset.annualDrift,
-    asset.annualVolatility,
-  );
-}
-
 /**
- * Finnhub cubre acciones y ETFs con /quote y /stock/candle. Cripto usa un
- * formato de símbolo y unos endpoints distintos (sin un "precio actual"
- * simple) — hasta que se justifique esa integración aparte, BTC/ETH se
- * quedan en el generador sintético.
+ * Finnhub (plan gratis) solo da precio actual e intradía para acciones y
+ * ETFs. El historial diario sale de Yahoo Finance para todo el universo.
  */
 function supportsRealData(asset: UniverseAsset): boolean {
   return Boolean(process.env.FINNHUB_API_KEY) && asset.assetClass !== "cripto";
 }
 
+/** Cierres diarios reales de ~2 años. `null` si la fuente no responde: nunca
+ *  se rellena con datos inventados. */
 export async function getCloses(symbol: string): Promise<Candle[] | null> {
   const asset = findAsset(symbol);
   if (!asset) return null;
+  const yahoo = asset.assetClass === "cripto" ? `${asset.symbol}-USD` : asset.symbol;
 
-  if (!supportsRealData(asset)) {
-    return syntheticCloses(asset);
+  try {
+    return await cached(`closes:${asset.symbol}`, CANDLES_CACHE_TTL_MS, async () => {
+      const velas = (await fetchDailyCandlesRange(yahoo, "2y")) as Candle[] | null;
+      // Lanzar evita que un fallo quede en caché durante horas.
+      if (!velas) throw new Error("sin datos");
+      return velas.map((v) => ({ ...v, volume: v.volume ?? 0 }));
+    });
+  } catch {
+    return null;
   }
-
-  return cached(`closes:${asset.symbol}`, CANDLES_CACHE_TTL_MS, async () => {
-    const real = await fetchDailyCandles(asset.symbol, 504);
-    return real ?? syntheticCloses(asset);
-  });
 }
 
 const INTRADAY_CACHE_TTL_MS = 5 * 60 * 1000;

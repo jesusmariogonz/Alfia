@@ -5,16 +5,15 @@ export type UniverseAsset = {
   name: string;
   sector: string;
   assetClass: AssetClass;
-  /** Precio base y deriva/volatilidad anual usados para generar la serie sintética. */
+  /** Referencias anuales del activo. Los precios salen de datos reales (index.ts). */
   basePrice: number;
   annualDrift: number;
   annualVolatility: number;
 };
 
 /**
- * Universo de activos soportados. Las acciones y ETFs traen precio/histórico
- * reales vía Finnhub (`FINNHUB_API_KEY`); cripto sigue en el generador
- * sintético (ver `index.ts`). Ampliar la cobertura más allá de esta lista
+ * Universo de activos soportados. El historial diario sale de Yahoo Finance y el precio
+ * actual de acciones y ETFs, de Finnhub (ver `index.ts`). Ampliar la cobertura más allá de esta lista
  * fija implicaría reemplazar esto por una llamada al endpoint de referencia
  * de tickers de Finnhub — el resto del código solo depende de `UniverseAsset`.
  */

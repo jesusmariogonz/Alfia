@@ -14,9 +14,10 @@ export async function HomeScreenerSection() {
   const t = await getServerT();
   const universe = UNIVERSE.filter((a) => SIMBOLOS_DESTACADOS.includes(a.symbol));
 
-  const rows: ScreenerRow[] = await Promise.all(
-    universe.map(async (asset) => {
-      const closes = (await getCloses(asset.symbol))!;
+  const filas = await Promise.all(
+    universe.map(async (asset): Promise<ScreenerRow | null> => {
+      const closes = await getCloses(asset.symbol);
+      if (!closes) return null;
       const metrics = computeRiskMetrics(closes);
       const last = closes[closes.length - 1].close;
       const prev = closes[closes.length - 2].close;
@@ -37,6 +38,7 @@ export async function HomeScreenerSection() {
       };
     }),
   );
+  const rows = filas.filter((f): f is ScreenerRow => f !== null);
 
   return (
     <section>

@@ -40,7 +40,8 @@ export default async function WatchlistPage() {
       (items ?? []).map(async (item) => {
         const asset = findAsset(item.symbol);
         if (!asset) return null;
-        const closes = (await getCloses(asset.symbol))!;
+        const closes = await getCloses(asset.symbol);
+        if (!closes) return null;
         const last = closes[closes.length - 1];
         const prev = closes[closes.length - 2].close;
         const metrics = computeRiskMetrics(closes);

@@ -38,7 +38,7 @@ async function finnhubFetch<T>(
     return (await res.json()) as T;
   } catch {
     // Red caída, rate limit, timeout — se resuelve arriba con el
-    // fallback al generador sintético, nunca con un error visible al usuario.
+    // valor nulo: nunca se rellena con datos inventados.
     return null;
   }
 }
@@ -67,8 +67,7 @@ export async function fetchMarketNews(): Promise<FinnhubNewsArticle[] | null> {
 /**
  * Velas diarias de los últimos `days` días. Devuelve null si Finnhub no
  * tiene el símbolo, si no hay clave configurada, o ante cualquier error de
- * red — en todos esos casos el llamador cae de vuelta al generador
- * sintético.
+ * red.
  */
 type CandleOut = { date: string; close: number; open: number; high: number; low: number; volume: number };
 
@@ -98,7 +97,7 @@ export async function fetchDailyCandles(symbol: string, days: number): Promise<C
 /**
  * Velas intradía (resolución de 5 min) del día en curso, para el tab "1D".
  * Solo tiene sentido para activos con datos reales de Finnhub — cripto y el
- * fallback sintético no tienen intradía, así que null es una respuesta
+ * fuentes sin intradía no lo tienen, así que null es una respuesta
  * válida ahí (el llamador oculta el tab 1D en ese caso).
  */
 export async function fetchIntradayCandles(symbol: string): Promise<CandleOut[] | null> {

@@ -27,9 +27,10 @@ export default async function ScreenerPage() {
     : { data: null };
   const watchlistSymbols = new Set((watchlistItems ?? []).map((w) => w.symbol));
 
-  const rows: ScreenerRow[] = await Promise.all(
-    universe.map(async (asset) => {
-      const closes = (await getCloses(asset.symbol))!;
+  const filas = await Promise.all(
+    universe.map(async (asset): Promise<ScreenerRow | null> => {
+      const closes = await getCloses(asset.symbol);
+      if (!closes) return null;
       const metrics = computeRiskMetrics(closes);
       const last = closes[closes.length - 1].close;
       const prev = closes[closes.length - 2].close;
@@ -50,6 +51,7 @@ export default async function ScreenerPage() {
       };
     }),
   );
+  const rows = filas.filter((f): f is ScreenerRow => f !== null);
 
   return (
     <div>

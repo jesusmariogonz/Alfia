@@ -56,9 +56,10 @@ export default async function PortafolioPage() {
     );
   }
 
-  const rows = await Promise.all(
+  const filas = await Promise.all(
     positions.map(async (item) => {
-      const closes = (await getCloses(item.symbol))!;
+      const closes = await getCloses(item.symbol);
+      if (!closes) return null;
       const metrics = computeRiskMetrics(closes);
       const score = computeAlfiaScore(metrics);
       const last = closes[closes.length - 1].close;
@@ -83,6 +84,7 @@ export default async function PortafolioPage() {
       };
     }),
   );
+  const rows = filas.filter((f) => f !== null);
 
   const totalUsd = rows.reduce((sum, r) => sum + r.investedUsd, 0);
 

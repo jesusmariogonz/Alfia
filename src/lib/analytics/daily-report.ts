@@ -149,8 +149,9 @@ export async function computeDailyReport(locale: Locale = "es"): Promise<DailyRe
     Promise.all(UNIVERSE.map(async (a) => ({ asset: a, closes: await getCloses(a.symbol) }))),
   ]);
 
-  const indices: IndexSnapshot[] = INDEX_SYMBOLS.map((symbol, i) => {
-    const closes = indexCloses[i]!;
+  const indices: IndexSnapshot[] = INDEX_SYMBOLS.flatMap((symbol, i) => {
+    const closes = indexCloses[i];
+    if (!closes) return [];
     return {
       symbol,
       name: UNIVERSE.find((a) => a.symbol === symbol)?.name ?? symbol,
@@ -191,7 +192,7 @@ export async function computeDailyReport(locale: Locale = "es"): Promise<DailyRe
     .map((r) => ({ symbol: r.asset.symbol, name: r.asset.name, dayChangePct: r.dayChangePct }));
 
   const breadthPct =
-    (withReturns.filter((r) => r.dayChangePct > 0).length / withReturns.length) * 100;
+    (withReturns.filter((r) => r.dayChangePct > 0).length / Math.max(1, withReturns.length)) * 100;
 
   const en = locale === "en";
   const narrative: string[] = [];
@@ -214,7 +215,7 @@ export async function computeDailyReport(locale: Locale = "es"): Promise<DailyRe
         : `El S&P 500 (SPY) ${spy.dayChangePct >= 0 ? "subió" : "cayó"} ${(Math.abs(spy.dayChangePct) * 100).toFixed(2)}% en el día y ${spy.weekChangePct >= 0 ? "acumula un avance" : "acumula una caída"} de ${(Math.abs(spy.weekChangePct) * 100).toFixed(2)}% en la última semana.`,
     );
   }
-  narrative.push(
+  if (withReturns.length) narrative.push(
     en
       ? `${breadthPct.toFixed(0)}% of the universe's assets closed higher — ${breadthPct >= 60 ? "healthy breadth" : breadthPct <= 40 ? "weak breadth, few stocks are carrying the market" : "mixed breadth"}.`
       : `${breadthPct.toFixed(0)}% de los activos del universo cerraron en verde — ${breadthPct >= 60 ? "amplitud saludable" : breadthPct <= 40 ? "amplitud débil, pocas acciones sostienen el mercado" : "amplitud mixta"}.`,
