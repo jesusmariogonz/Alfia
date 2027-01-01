@@ -3,6 +3,8 @@ import { descargar } from "./risk-meter";
 import { getAnthropicClient } from "@/lib/ai/client";
 import { resolveModel } from "@/lib/ai/router";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { traducirContenidoConTimeout } from "@/lib/i18n/traducir-contenido";
+import type { Locale } from "@/i18n/dictionaries";
 import type { MarketRegimeReport, MarketRegimeScorecard } from "@/types/database";
 
 function ultimoCambio(serie: Map<string, number>): number | null {
@@ -163,6 +165,35 @@ export async function guardarMarketRegimeReport(parsed: {
 
   if (error || !data) return null;
   return data;
+}
+
+/**
+ * Textos narrativos (que_importo_hoy/swing/position/long_term) de un
+ * `market_regime_reports` en el locale activo. Mismo esquema de caché que
+ * `getContenidoLocalizado` para `pulso_reports`: en "en" usa `contenido_en`
+ * si ya existe, si no traduce (timeout corto) y cachea; fallback silencioso
+ * al español si falla.
+ */
+export async function getMarketRegimeLocalizado(
+  report: MarketRegimeReport,
+  locale: Locale,
+): Promise<Pick<MarketRegimeReport, "que_importo_hoy" | "swing" | "position" | "long_term">> {
+  const original = {
+    que_importo_hoy: report.que_importo_hoy,
+    swing: report.swing,
+    position: report.position,
+    long_term: report.long_term,
+  };
+  if (locale !== "en") return original;
+  if (report.contenido_en) return report.contenido_en;
+
+  const traducido = await traducirContenidoConTimeout(original);
+  if (!traducido) return original;
+
+  const admin = createAdminClient();
+  await admin.from("market_regime_reports").update({ contenido_en: traducido }).eq("id", report.id);
+
+  return traducido;
 }
 
 export async function getUltimoMarketRegimeReport(): Promise<MarketRegimeReport | null> {

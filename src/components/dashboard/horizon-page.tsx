@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
-import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import { getUltimoMarketRegimeReport, getMarketRegimeLocalizado } from "@/lib/analytics/market-regime";
+import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { HorizonteBloque } from "@/components/dashboard/horizonte-bloque";
 import type { PulsoWeeklyContenido, PulsoMonthlyContenido } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
@@ -33,8 +33,15 @@ export async function HorizonPage({ horizonte, campoDiario, tituloContexto, titu
     tituloMensual ? getUltimoPulsoReport("monthly_review") : Promise.resolve(null),
   ]);
 
-  const weeklyContenido = weeklyOutlook?.contenido as PulsoWeeklyContenido | undefined;
-  const monthlyContenido = monthlyReview?.contenido as PulsoMonthlyContenido | undefined;
+  const [localizado, weeklyContenido, monthlyContenido] = await Promise.all([
+    regime ? getMarketRegimeLocalizado(regime, locale) : Promise.resolve(null),
+    weeklyOutlook
+      ? (getContenidoLocalizado(weeklyOutlook, locale) as Promise<PulsoWeeklyContenido>)
+      : Promise.resolve(undefined),
+    monthlyReview
+      ? (getContenidoLocalizado(monthlyReview, locale) as Promise<PulsoMonthlyContenido>)
+      : Promise.resolve(undefined),
+  ]);
 
   const fechaLarga = (fecha: string) =>
     new Date(`${fecha}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
@@ -56,14 +63,14 @@ export async function HorizonPage({ horizonte, campoDiario, tituloContexto, titu
           <HorizonteBloque
             titulo={tituloContexto}
             fuente={regime ? fechaLarga(regime.report_date) : null}
-            texto={regime?.que_importo_hoy}
+            texto={localizado?.que_importo_hoy}
             vacio={t("horizonte.vacioContexto")}
           />
         )}
         <HorizonteBloque
           titulo={tituloDiario}
           fuente={regime ? fechaLarga(regime.report_date) : null}
-          texto={regime?.[campoDiario]}
+          texto={localizado?.[campoDiario]}
           vacio={t("horizonte.vacioDiario").replace("{titulo}", tituloDiario)}
         />
         <HorizonteBloque

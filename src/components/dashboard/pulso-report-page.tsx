@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { camposPorTipo, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
 import { EventoTable } from "@/components/dashboard/evento-table";
 import type { EventoCalendario, PulsoReportTipo } from "@/types/database";
@@ -32,6 +32,7 @@ export async function PulsoReportPage({
   const t = await getServerT();
   const descripcion = t(`pulsoReport.${tipo}.descripcion`);
   const reporte = await getUltimoPulsoReport(tipo);
+  const contenido = reporte ? await getContenidoLocalizado(reporte, locale) : null;
   const campos = camposPorTipo(t)[tipo];
   const clavesTabla = new Set(CAMPOS_TABLA[tipo] ?? []);
 
@@ -47,8 +48,7 @@ export async function PulsoReportPage({
       {reporte ? (
         <div className="mt-6 flex flex-col gap-6">
           {campos.map(({ clave, etiqueta }) => {
-            const contenido = reporte.contenido as Record<string, unknown>;
-            const valor = contenido[clave];
+            const valor = (contenido as Record<string, unknown>)[clave];
             if (!valor || (Array.isArray(valor) && !valor.length)) return null;
             return (
               <div key={clave}>

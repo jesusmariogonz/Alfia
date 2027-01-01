@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
+import { getUltimoMarketRegimeReport, getMarketRegimeLocalizado } from "@/lib/analytics/market-regime";
 import type { MarketRegimeScorecard } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
 
@@ -38,6 +38,8 @@ export async function MarketRegimeSection() {
     );
   }
 
+  const localizado = await getMarketRegimeLocalizado(report, locale);
+
   const dimensiones = Object.entries(report.scorecard) as [
     keyof MarketRegimeScorecard,
     MarketRegimeScorecard[keyof MarketRegimeScorecard],
@@ -56,7 +58,7 @@ export async function MarketRegimeSection() {
         </p>
       </div>
       <div className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-text-muted">
-        {report.que_importo_hoy.split("\n").filter(Boolean).map((p, i) => (
+        {localizado.que_importo_hoy.split("\n").filter(Boolean).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
       </div>
@@ -79,16 +81,16 @@ export async function MarketRegimeSection() {
         ))}
       </div>
 
-      {(report.swing || report.position || report.long_term) && (
+      {(localizado.swing || localizado.position || localizado.long_term) && (
         <div className="mt-8">
           <h3 className="font-display text-sm font-medium uppercase tracking-wide text-text-muted">
             {t("regime.threeHorizons")}
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
-              { nombre: t("horizon.swing.label"), span: t("horizon.swing.desc"), cuerpo: report.swing, href: "/swing" },
-              { nombre: t("horizon.position.label"), span: t("horizon.position.desc"), cuerpo: report.position, href: "/position" },
-              { nombre: t("horizon.longTerm.label"), span: t("horizon.longTerm.desc"), cuerpo: report.long_term, href: "/long-term" },
+              { nombre: t("horizon.swing.label"), span: t("horizon.swing.desc"), cuerpo: localizado.swing, href: "/swing" },
+              { nombre: t("horizon.position.label"), span: t("horizon.position.desc"), cuerpo: localizado.position, href: "/position" },
+              { nombre: t("horizon.longTerm.label"), span: t("horizon.longTerm.desc"), cuerpo: localizado.long_term, href: "/long-term" },
             ].map((h) => (
               <div key={h.nombre} className="flex flex-col rounded-lg border border-border p-4">
                 <p className="font-display text-sm font-medium text-text">{h.nombre}</p>

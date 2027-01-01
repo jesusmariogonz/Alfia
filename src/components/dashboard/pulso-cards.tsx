@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
-import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import { getUltimoMarketRegimeReport, getMarketRegimeLocalizado } from "@/lib/analytics/market-regime";
+import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { proximaCorrida, formatProximaCorrida, type PulsoTipoSchedule } from "@/lib/analytics/pulso-schedule";
 import type { PulsoReportTipo } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
@@ -41,13 +41,15 @@ async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t:
     const report = await getUltimoMarketRegimeReport();
     if (report) {
       fecha = report.report_date;
-      titulo = report.que_importo_hoy.split("\n")[0]?.slice(0, 140) ?? "";
+      const localizado = await getMarketRegimeLocalizado(report, locale);
+      titulo = localizado.que_importo_hoy.split("\n")[0]?.slice(0, 140) ?? "";
     }
   } else if (def.reporteTipo) {
     const report = await getUltimoPulsoReport(def.reporteTipo);
     if (report) {
       fecha = report.periodo_inicio;
-      titulo = tituloDe(def.scheduleTipo, report.contenido as Record<string, unknown>).slice(0, 140);
+      const contenido = await getContenidoLocalizado(report, locale);
+      titulo = tituloDe(def.scheduleTipo, contenido as Record<string, unknown>).slice(0, 140);
     }
   }
 

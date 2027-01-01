@@ -30,6 +30,8 @@ import { descargar } from "./risk-meter";
 import { getAnthropicClient } from "@/lib/ai/client";
 import { resolveModel } from "@/lib/ai/router";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { traducirContenidoConTimeout } from "@/lib/i18n/traducir-contenido";
+import type { Locale } from "@/i18n/dictionaries";
 import type { PulsoReport, PulsoReportTipo } from "@/types/database";
 
 const REGLA_VERACIDAD =
@@ -295,6 +297,31 @@ export async function listarPulsoReports(limite = 60): Promise<PulsoReport[]> {
     .order("periodo_inicio", { ascending: false })
     .limit(limite);
   return (data as PulsoReport[]) ?? [];
+}
+
+/**
+ * Contenido de un `pulso_reports` en el locale activo. En "es" devuelve
+ * `contenido` tal cual. En "en" usa `contenido_en` si ya está cacheado; si no,
+ * traduce (con timeout corto) y cachea el resultado para la próxima vez. Si la
+ * traducción falla o no llega a tiempo, hace fallback silencioso al español
+ * sin cachear el fallo.
+ */
+export async function getContenidoLocalizado(
+  reporte: PulsoReport,
+  locale: Locale,
+): Promise<PulsoReport["contenido"]> {
+  if (locale !== "en") return reporte.contenido;
+  if (reporte.contenido_en) return reporte.contenido_en;
+
+  const traducido = await traducirContenidoConTimeout(
+    reporte.contenido as Record<string, unknown>,
+  );
+  if (!traducido) return reporte.contenido;
+
+  const admin = createAdminClient();
+  await admin.from("pulso_reports").update({ contenido_en: traducido }).eq("id", reporte.id);
+
+  return traducido as PulsoReport["contenido"];
 }
 
 export async function getPulsoReportPorPeriodo(

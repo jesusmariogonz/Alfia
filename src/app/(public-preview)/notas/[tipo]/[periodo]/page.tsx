@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPulsoReportPorPeriodo } from "@/lib/analytics/pulso-reports";
+import { getPulsoReportPorPeriodo, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { tituloDeNota } from "@/lib/analytics/nota-helpers";
 import { camposPorTipo, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
 import { EventoTable } from "@/components/dashboard/evento-table";
@@ -46,6 +46,7 @@ export default async function NotaDetallePage({
   ]);
   if (!reporte) notFound();
 
+  const contenido = await getContenidoLocalizado(reporte, locale);
   const campos = camposPorTipo(t)[reporte.tipo];
   const clavesTabla = new Set(CAMPOS_TABLA[reporte.tipo] ?? []);
 
@@ -68,8 +69,7 @@ export default async function NotaDetallePage({
 
       <div className="mt-6 flex flex-col gap-6">
         {campos.map(({ clave, etiqueta }) => {
-          const contenido = reporte.contenido as Record<string, unknown>;
-          const valor = contenido[clave];
+          const valor = (contenido as Record<string, unknown>)[clave];
           if (!valor || (Array.isArray(valor) && !valor.length)) return null;
           return (
             <div key={clave}>

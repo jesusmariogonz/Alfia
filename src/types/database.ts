@@ -141,6 +141,10 @@ export type MarketRegimeReport = {
   swing: string;
   position: string;
   long_term: string;
+  /** Caché de la traducción al inglés (que_importo_hoy/swing/position/long_term),
+   *  generada bajo demanda -- ver src/lib/i18n/traducir-contenido.ts. `null` hasta
+   *  que alguien pide esta pieza en locale "en" por primera vez. */
+  contenido_en: Pick<MarketRegimeReport, "que_importo_hoy" | "swing" | "position" | "long_term"> | null;
   created_at: string;
 };
 
@@ -231,6 +235,10 @@ export type PulsoReport = {
     | PulsoMonthlyContenido
     | PulsoEconomiaContenido
     | PulsoEsperaContenido;
+  /** Caché de la traducción al inglés de `contenido`, generada bajo demanda --
+   *  ver src/lib/i18n/traducir-contenido.ts. `null` hasta que alguien pide esta
+   *  pieza en locale "en" por primera vez. */
+  contenido_en: PulsoReport["contenido"] | null;
   postura: PulsoPostura | null;
   cover_url: string | null;
   created_at: string;
