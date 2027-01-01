@@ -8,14 +8,13 @@ export async function GET(request) {
   }
   const { searchParams } = new URL(request.url);
   const tipo = searchParams.get("tipo");
-  const periodo = searchParams.get("periodo");
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("pulso_reports")
-    .select("id, tipo, periodo, contenido, contenido_en")
+    .select("id, tipo, periodo_inicio, periodo_fin, contenido, contenido_en, postura")
     .eq("tipo", tipo)
-    .eq("periodo", periodo)
-    .maybeSingle();
+    .order("periodo_fin", { ascending: false })
+    .limit(1);
   return NextResponse.json({ ok: !error, error: error?.message, data });
 }
 
@@ -25,15 +24,14 @@ export async function POST(request) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
   const body = await request.json();
-  const { tipo, periodo, contenido_en } = body;
-  if (!tipo || !periodo || !contenido_en) {
+  const { id, contenido_en } = body;
+  if (!id || !contenido_en) {
     return NextResponse.json({ error: "Faltan campos." }, { status: 400 });
   }
   const admin = createAdminClient();
   const { error } = await admin
     .from("pulso_reports")
     .update({ contenido_en })
-    .eq("tipo", tipo)
-    .eq("periodo", periodo);
+    .eq("id", id);
   return NextResponse.json({ ok: !error, error: error?.message });
 }
