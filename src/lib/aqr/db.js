@@ -62,7 +62,7 @@ export async function setControlSettings(parcial) {
   const nuevo = { ...actual, ...parcial };
   await db`
     UPDATE aqr_control_settings
-    SET valor = ${JSON.stringify(nuevo)}::jsonb, updated_at = now()
+    SET valor = ${db.json(nuevo)}, updated_at = now()
     WHERE clave = 'config'
   `;
   return nuevo;
@@ -533,7 +533,7 @@ export async function crearExperimento({ hypothesisId, config, datasetHash }) {
   const db = sql();
   const rows = await db`
     INSERT INTO aqr_experiments (hypothesis_id, config, dataset_hash)
-    VALUES (${hypothesisId}, ${JSON.stringify(config)}::jsonb, ${datasetHash ?? null})
+    VALUES (${hypothesisId}, ${db.json(config)}, ${datasetHash ?? null})
     RETURNING *
   `;
   return rows[0];
@@ -564,7 +564,7 @@ export async function registrarResultado({ experimentId, metricas, veredicto, pr
   const db = sql();
   const rows = await db`
     INSERT INTO aqr_backtest_results (experiment_id, metricas, veredicto, proveedor)
-    VALUES (${experimentId}, ${JSON.stringify(metricas)}::jsonb, ${veredicto ?? null}, ${proveedor})
+    VALUES (${experimentId}, ${db.json(metricas)}, ${veredicto ?? null}, ${proveedor})
     RETURNING *
   `;
   // Las series son un extra: si no se pueden guardar, el resultado real
@@ -573,7 +573,7 @@ export async function registrarResultado({ experimentId, metricas, veredicto, pr
     try {
       await db`
         INSERT INTO aqr_backtest_series (backtest_result_id, series)
-        VALUES (${rows[0].id}, ${JSON.stringify(series)}::jsonb)
+        VALUES (${rows[0].id}, ${db.json(series)})
         ON CONFLICT (backtest_result_id) DO NOTHING
       `;
     } catch (err) {
@@ -612,8 +612,8 @@ export async function registrarEvaluacionPolicy({
     )
     VALUES (
       ${backtestResultId}, ${hypothesisId ?? null}, ${perfil}, ${policyVersion}, ${estado},
-      ${JSON.stringify(parametros)}::jsonb, ${JSON.stringify(criteriosCumplidos)}::jsonb,
-      ${JSON.stringify(criteriosIncumplidos)}::jsonb, ${explicacion}, ${recomendacion}
+      ${db.json(parametros)}, ${db.json(criteriosCumplidos)},
+      ${db.json(criteriosIncumplidos)}, ${explicacion}, ${recomendacion}
     )
     RETURNING *
   `;
@@ -639,7 +639,7 @@ export async function registrarConfirmacionOos({ experimentId, periodoDesde, per
   const db = sql();
   const rows = await db`
     INSERT INTO aqr_oos_confirmations (experiment_id, periodo_desde, periodo_hasta, metricas, veredicto, error)
-    VALUES (${experimentId}, ${periodoDesde}, ${periodoHasta}, ${metricas ? JSON.stringify(metricas) : null}, ${veredicto}, ${error ?? null})
+    VALUES (${experimentId}, ${periodoDesde}, ${periodoHasta}, ${metricas ? db.json(metricas) : null}, ${veredicto}, ${error ?? null})
     RETURNING *
   `;
   return rows[0];
@@ -714,7 +714,7 @@ export async function registrarSnapshotPesos({ deploymentId, fechaPesos, pesos }
   const db = sql();
   const rows = await db`
     INSERT INTO aqr_paper_weight_snapshots (deployment_id, fecha_pesos, pesos)
-    VALUES (${deploymentId}, ${fechaPesos}, ${JSON.stringify(pesos)})
+    VALUES (${deploymentId}, ${fechaPesos}, ${db.json(pesos)})
     RETURNING *
   `;
   return rows[0];
@@ -967,7 +967,7 @@ export async function crearModelVersion({ parentVersionId, nombre, arquitectura,
   const rows = await db`
     INSERT INTO aqr_model_versions
       (parent_version_id, nombre, arquitectura, dataset_id, hiperparametros, metricas_oos, estado, proveedor, modelo_texto, columnas_modelo)
-    VALUES (${parentVersionId ?? null}, ${nombre}, ${arquitectura}, ${datasetId ?? null}, ${JSON.stringify(hiperparametros ?? {})}, ${JSON.stringify(metricasOos ?? {})}, ${estado ?? "CANDIDATO"}, ${proveedor}, ${modeloTexto ?? null}, ${columnasModelo ? JSON.stringify(columnasModelo) : null})
+    VALUES (${parentVersionId ?? null}, ${nombre}, ${arquitectura}, ${datasetId ?? null}, ${db.json(hiperparametros ?? {})}, ${db.json(metricasOos ?? {})}, ${estado ?? "CANDIDATO"}, ${proveedor}, ${modeloTexto ?? null}, ${columnasModelo ? db.json(columnasModelo) : null})
     RETURNING *
   `;
   return rows[0];
@@ -1005,7 +1005,7 @@ export async function registrarPrediccionModelo({ experimentId, modelVersionId, 
   const db = sql();
   const rows = await db`
     INSERT INTO aqr_model_predictions (experiment_id, model_version_id, probabilidad, features)
-    VALUES (${experimentId}, ${modelVersionId ?? null}, ${probabilidad}, ${JSON.stringify(features ?? {})})
+    VALUES (${experimentId}, ${modelVersionId ?? null}, ${probabilidad}, ${db.json(features ?? {})})
     RETURNING *
   `;
   return rows[0];
@@ -1230,7 +1230,7 @@ export async function crearIntento({ experimentId, hypothesisId, familia, variab
   const rows = await db`
     INSERT INTO aqr_intentos
       (experiment_id, hypothesis_id, familia, variables_previas, huella_config, huella_codigo, policy_version, tipo_falla, detalle, resuelto_at)
-    VALUES (${experimentId}, ${hypothesisId}, ${familia}, ${JSON.stringify(variablesPrevias)}::jsonb, ${huellaConfig},
+    VALUES (${experimentId}, ${hypothesisId}, ${familia}, ${db.json(variablesPrevias)}, ${huellaConfig},
             ${huellaCodigo}, ${policyVersion}, ${tipoFalla}, ${detalle}, ${tipoFalla ? new Date().toISOString() : null})
     RETURNING id
   `;
@@ -1349,7 +1349,7 @@ export async function registrarPesosObservacion({ observacionId, fecha, pesos })
   const db = sql();
   await db`
     INSERT INTO aqr_observacion_pesos (observacion_id, fecha, pesos)
-    VALUES (${observacionId}, ${fecha}, ${JSON.stringify(pesos)}::jsonb)
+    VALUES (${observacionId}, ${fecha}, ${db.json(pesos)})
     ON CONFLICT (observacion_id, fecha) DO NOTHING
   `;
 }
