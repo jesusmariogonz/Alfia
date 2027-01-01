@@ -6,14 +6,6 @@ export default function LoQueSeEsperaPage() {
       titulo="Lo que se espera esta semana"
       descripcion="Proyecciones verificables para la semana que arranca, contrastables después contra lo que realmente pasó."
       tipo="lo_que_se_espera"
-      campos={[
-        { clave: "bajada", etiqueta: "Resumen" },
-        { clave: "proyecciones", etiqueta: "Proyecciones" },
-        { clave: "conceptoTitulo", etiqueta: "Concepto de la semana" },
-        { clave: "conceptoTexto", etiqueta: "" },
-        { clave: "cierre", etiqueta: "" },
-        { clave: "fuentesDatos", etiqueta: "Fuentes de datos" },
-      ]}
     />
   );
 }

@@ -284,3 +284,29 @@ export async function getUltimoPulsoReport(tipo: PulsoReportTipo): Promise<Pulso
     .maybeSingle<PulsoReport>();
   return data ?? null;
 }
+
+/** Archivo histórico (todas las piezas, de cualquier tipo, más
+ *  recientes primero) -- para /notas. */
+export async function listarPulsoReports(limite = 60): Promise<PulsoReport[]> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("pulso_reports")
+    .select("*")
+    .order("periodo_inicio", { ascending: false })
+    .limit(limite);
+  return (data as PulsoReport[]) ?? [];
+}
+
+export async function getPulsoReportPorPeriodo(
+  tipo: PulsoReportTipo,
+  periodoInicio: string,
+): Promise<PulsoReport | null> {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("pulso_reports")
+    .select("*")
+    .eq("tipo", tipo)
+    .eq("periodo_inicio", periodoInicio)
+    .maybeSingle<PulsoReport>();
+  return data ?? null;
+}

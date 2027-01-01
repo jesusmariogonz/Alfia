@@ -24,7 +24,6 @@ const TARJETAS: TarjetaDef[] = [
 function tituloDe(tipo: PulsoTipoSchedule, contenido: Record<string, unknown> | null): string {
   if (!contenido) return "";
   const r = contenido as Record<string, string>;
-  if (tipo === "economia_semanal") return r.bajada ?? "";
   if (tipo === "lo_que_se_espera") return r.bajada ?? "";
   return r.resumen ?? "";
 }
@@ -75,7 +74,12 @@ async function Tarjeta({ def }: { def: TarjetaDef }) {
 export async function PulsoCards() {
   return (
     <section>
-      <h2 className="font-display text-lg font-medium text-text">Pulso de mercado</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg font-medium text-text">Pulso de mercado</h2>
+        <Link href="/notas" className="text-xs font-medium text-green-bright hover:underline">
+          Ver todas las notas →
+        </Link>
+      </div>
       <p className="mt-1 text-sm text-text-muted">Qué pasó. Qué cambió. Qué importa.</p>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TARJETAS.map((def) => (

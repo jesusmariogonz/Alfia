@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
-import type { PulsoReportTipo } from "@/types/database";
+import { CAMPOS_POR_TIPO, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
+import { EventoTable } from "@/components/dashboard/evento-table";
+import type { EventoCalendario, PulsoReportTipo } from "@/types/database";
 
 function renderCampo(valor: unknown): React.ReactNode {
   if (Array.isArray(valor)) {
@@ -22,19 +24,20 @@ export async function PulsoReportPage({
   titulo,
   descripcion,
   tipo,
-  campos,
 }: {
   titulo: string;
   descripcion: string;
   tipo: PulsoReportTipo;
-  campos: { clave: string; etiqueta: string }[];
 }) {
   const reporte = await getUltimoPulsoReport(tipo);
+  const campos = CAMPOS_POR_TIPO[tipo];
+  const clavesTabla = new Set(CAMPOS_TABLA[tipo] ?? []);
 
   return (
     <div>
       <p className="text-xs text-text-muted">
-        <Link href="/" className="hover:underline">Market Pulse</Link> · {titulo}
+        <Link href="/" className="hover:underline">Market Pulse</Link> ·{" "}
+        <Link href="/notas" className="hover:underline">Notas</Link> · {titulo}
       </p>
       <h1 className="mt-1 font-display text-2xl font-semibold text-text">{titulo}</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">{descripcion}</p>
@@ -44,12 +47,16 @@ export async function PulsoReportPage({
           {campos.map(({ clave, etiqueta }) => {
             const contenido = reporte.contenido as Record<string, unknown>;
             const valor = contenido[clave];
-            if (!valor) return null;
+            if (!valor || (Array.isArray(valor) && !valor.length)) return null;
             return (
               <div key={clave}>
-                <h2 className="font-display text-sm font-semibold text-text">{etiqueta}</h2>
+                {etiqueta && <h2 className="font-display text-sm font-semibold text-text">{etiqueta}</h2>}
                 <div className="mt-2 flex flex-col gap-2 text-sm leading-relaxed text-text">
-                  {renderCampo(valor)}
+                  {clavesTabla.has(clave) ? (
+                    <EventoTable filas={valor as EventoCalendario[]} />
+                  ) : (
+                    renderCampo(valor)
+                  )}
                 </div>
               </div>
             );

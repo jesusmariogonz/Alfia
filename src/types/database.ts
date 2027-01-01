@@ -157,6 +157,16 @@ export type PulsoPostura = {
   enContra: string;
 };
 
+/** Una fila de calendario (evento macro, resultados, proyección) con
+ *  fecha real y palabras clave para encontrar después la nota que le dio
+ *  seguimiento (ver `encontrarNotaParaEvento`). */
+export type EventoCalendario = {
+  fecha: string; // YYYY-MM-DD
+  hora?: string; // ej. "8:30am ET"
+  evento: string;
+  claveBusqueda?: string[];
+};
+
 /** Forma de `contenido` para weekly_outlook y weekly_review. */
 export type PulsoWeeklyContenido = {
   resumen: string;
@@ -168,10 +178,11 @@ export type PulsoWeeklyContenido = {
   fuentesDatos: string;
   /** Solo en weekly_outlook -- calendario macro y de resultados de la
    *  semana que entra, con fecha confirmada cuando existe; si no hay
-   *  fuente confiable, el texto dice "sin calendario confirmado
-   *  disponible" en vez de inventar fechas. */
-  calendarioEconomico?: string;
-  calendarioResultados?: string;
+   *  fuente confiable, viene vacío en vez de inventar fechas.
+   *  `string` solo por compatibilidad con piezas publicadas antes de
+   *  que esto fuera una tabla estructurada. */
+  calendarioEconomico?: EventoCalendario[] | string;
+  calendarioResultados?: EventoCalendario[] | string;
 };
 
 /** Forma de `contenido` para monthly_review. */
@@ -188,11 +199,10 @@ export type PulsoMonthlyContenido = {
 
 /** Forma de `contenido` para economia_semanal. */
 export type PulsoEconomiaContenido = {
-  bajada: string;
-  bullets: string[];
+  resumen: string;
   panorama: string;
-  lectura: string;
-  implicaciones: string;
+  temasQueMovieron: string;
+  lecturaPersonal: string;
   conceptoTitulo: string;
   conceptoTexto: string;
   ideasClave: string[];
@@ -202,7 +212,9 @@ export type PulsoEconomiaContenido = {
 /** Forma de `contenido` para lo_que_se_espera. */
 export type PulsoEsperaContenido = {
   bajada: string;
-  proyecciones: string[];
+  /** `string[]` solo por compatibilidad con piezas publicadas antes de
+   *  que esto fuera una tabla estructurada. */
+  proyecciones: EventoCalendario[] | string[];
   conceptoTitulo: string;
   conceptoTexto: string;
   cierre: string;
@@ -220,7 +232,20 @@ export type PulsoReport = {
     | PulsoEconomiaContenido
     | PulsoEsperaContenido;
   postura: PulsoPostura | null;
+  cover_url: string | null;
   created_at: string;
+};
+
+/** Título y descripción corta por tipo, para el archivo de notas. */
+export const PULSO_TIPO_INFO: Record<
+  PulsoReportTipo,
+  { titulo: string; href: string }
+> = {
+  weekly_outlook: { titulo: "Weekly Outlook", href: "/weekly-outlook" },
+  weekly_review: { titulo: "Weekly Review", href: "/weekly-review" },
+  monthly_review: { titulo: "Monthly Review", href: "/monthly-review" },
+  economia_semanal: { titulo: "Lo más importante de esta semana", href: "/economia-semanal" },
+  lo_que_se_espera: { titulo: "Lo que se espera esta semana", href: "/lo-que-se-espera" },
 };
 
 export type NewsItem = {

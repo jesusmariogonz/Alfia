@@ -1,5 +1,20 @@
 import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
-import type { PulsoWeeklyContenido } from "@/types/database";
+import { EventoTable } from "@/components/dashboard/evento-table";
+import type { PulsoWeeklyContenido, EventoCalendario } from "@/types/database";
+
+function renderBloque(valor: EventoCalendario[] | string) {
+  if (typeof valor === "string") {
+    // Compatibilidad con piezas publicadas antes de que esto fuera tabla.
+    return (
+      <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
+        {valor.split("\n").filter(Boolean).map((l, i) => (
+          <p key={i}>{l}</p>
+        ))}
+      </div>
+    );
+  }
+  return <EventoTable filas={valor} />;
+}
 
 /** Calendario económico/resultados de la semana, tomado del Weekly Outlook
  *  más reciente -- igual que jgonzalez.app/pulso-mercado, que lo muestra
@@ -31,11 +46,7 @@ export async function WeeklyCalendarSection() {
             <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
               Fed · Banxico · datos económicos
             </h3>
-            <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
-              {contenido.calendarioEconomico.split("\n").filter(Boolean).map((l, i) => (
-                <p key={i}>{l}</p>
-              ))}
-            </div>
+            {renderBloque(contenido.calendarioEconomico)}
           </div>
         )}
         {contenido.calendarioResultados && (
@@ -43,11 +54,7 @@ export async function WeeklyCalendarSection() {
             <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
               Reportes de resultados
             </h3>
-            <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
-              {contenido.calendarioResultados.split("\n").filter(Boolean).map((l, i) => (
-                <p key={i}>{l}</p>
-              ))}
-            </div>
+            {renderBloque(contenido.calendarioResultados)}
           </div>
         )}
       </div>
