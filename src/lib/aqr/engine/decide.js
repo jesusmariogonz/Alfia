@@ -15,7 +15,7 @@ import { getLlmProvider } from "@/lib/aqr/llm";
 import {
   registrarDecision, obtenerResumenHipotesisPasadas, listHipotesisParaVersiones, crearVersionHipotesis, registrarAprendizaje,
 } from "@/lib/aqr/db";
-import { lineasContinuables, validarContinuacion, codigoDeVersion, MAX_VERSIONES } from "@/lib/aqr/engine/versiones";
+import { lineasContinuables, validarContinuacion, lineasExtendibles, validarExtension, codigoDeVersion, MAX_VERSIONES } from "@/lib/aqr/engine/versiones";
 import { DOMINIOS } from "@/lib/aqr/engine/discover";
 
 const SYSTEM = `Eres el investigador cuantitativo de AQR, en la etapa DECIDE de su ciclo de investigación.
@@ -24,6 +24,14 @@ dirección de investigación del siguiente ciclo. Considera: potencial estadíst
 acumulada a favor o en contra, costo computacional (preferir CPU sobre lo que requeriría GPU o datos costosos),
 novedad (evitar repetir una línea ya rechazada sin una razón nueva), diversificación frente a lo ya investigado, y
 riesgo de sobreajuste si se insiste en la misma familia de hipótesis.
+
+El estado del laboratorio incluye un campo "resultado_de_tu_ultima_recomendacion": qué pasó DE VERDAD este mismo
+ciclo con la recomendación que diste la vez anterior (si DISCOVER encontró algo en ese dominio, si HYPOTHESIZE
+formuló una hipótesis fiel a lo que pediste o derivó hacia otra cosa por el paper que encontró, y si VALIDATE llegó
+a un veredicto real). Léelo antes de decidir: si tu recomendación anterior se cumplió y el resultado fue malo, no la
+repitas con las mismas palabras (seguirá derivando igual); si nunca se intentó de verdad (DISCOVER no encontró nada,
+o HYPOTHESIZE se desvió a un tema distinto), decide si insistir con más detalle (usa "busqueda_especifica" para
+acotar la búsqueda) o cambiar de dirección.
 
 Recibes también TODAS las hipótesis ya probadas con su resultado. Antes de recomendar una línea, búscala ahí: no la
 llames nueva si ya se probó (con ese nombre u otro muy parecido), y si aun así la recomiendas, cita los códigos y di
@@ -35,6 +43,17 @@ menos costos, o un fallo identificable en cómo se probó o en la salida, el tam
 es UNO, con una razón económica o estadística escrita antes de verlo; no sirve ajustar parámetros hasta que salga bien.
 Universo, periodo y costos no se pueden cambiar. Si ninguna lo merece (lo normal), "continuar" es null.
 
+También decides si vale la pena EXTENDER una línea ya VALIDATED con una versión nueva (de la lista separada de
+"Candidatas a extender", máximo ${MAX_VERSIONES} por línea) -- a diferencia de "continuar" (que es para una idea
+TODAVÍA no probada, un solo ajuste de parámetro), "extender" es para construir sobre un mecanismo que YA funcionó:
+agregar una variable o predictor genuinamente nuevo al mismo enfoque (ej. "agregar semivarianza realizada y
+componente de saltos como predictores adicionales en el mismo modelo HAR que ya validó AQR-056", no solo cambiar un
+número). Sigue siendo una sola extensión concreta, con su propia razón escrita antes de verla. Universo, periodo y
+costos se heredan igual que en "continuar". Esta es la vía correcta cuando la idea que tienes en mente parte
+explícitamente de un código ya validado -- NUNCA la describas solo en "siguiente_paso" esperando que DISCOVER
+encuentre por casualidad el paper correcto: ese texto solo orienta una búsqueda de literatura nueva, no vuelve a
+tocar el código de una hipótesis que ya existe. Si ninguna extensión concreta se te ocurre, "extender" es null.
+
 También decides si poner en OBSERVACIÓN una hipótesis que ya aprobó con datos no vistos: se anotan sus señales cada
 día, sin órdenes, para tener más adelante una segunda confirmación independiente. Solo de la lista "Candidatas a
 observación"; si la lista está vacía o ninguna aporta (por ejemplo, repite otra que ya se observa), "observar" es null.
@@ -42,12 +61,21 @@ observación"; si la lista está vacía o ninguna aporta (por ejemplo, repite ot
 El siguiente ciclo busca fuentes en UN dominio de esta lista (usa el id exacto del que corresponda a tu recomendación):
 ${DOMINIOS.map((d) => `- ${d.id}: ${d.openAlexQuery}`).join("\n")}
 
+Si tu recomendación necesita algo más específico que la búsqueda genérica de ese dominio (ej. no "volatilidad" en
+general sino puntualmente "semivarianza realizada y saltos"), escribe además una frase corta EN INGLÉS de búsqueda
+para los catálogos académicos (3-8 palabras, términos técnicos, ej. "realized semivariance jump component HAR
+volatility forecasting") en "busqueda_especifica" -- se usa tal cual para afinar la consulta a OpenAlex/Semantic
+Scholar/Crossref/arXiv en vez de la búsqueda genérica del dominio. Si tu recomendación es genérica (explorar el
+dominio en general), déjalo null.
+
 Responde ÚNICAMENTE con JSON:
 {
   "dominio": "id exacto de la lista, o null si ninguno corresponde",
+  "busqueda_especifica": "frase corta en inglés para acotar la búsqueda académica, o null si la búsqueda genérica del dominio ya basta",
   "siguiente_paso": "una frase accionable (ej. 'Explorar anomalías de volumen en small-caps' o 'Pausar return-predictability, saturado de rechazos; priorizar market-regimes')",
   "razon": "2-4 frases citando los criterios de arriba con los números reales que se te dieron, no genéricas",
-  "continuar": null | {"codigo": "de la lista de candidatas", "cambio": "el único cambio, concreto", "razon": "qué número lo motiva y por qué debería ayudar"},
+  "continuar": null | {"codigo": "de la lista de candidatas a continuar", "cambio": "el único cambio, concreto", "razon": "qué número lo motiva y por qué debería ayudar"},
+  "extender": null | {"codigo": "de la lista de candidatas a extender", "extension": "la variable o predictor nuevo que se agrega, concreto", "razon": "qué número lo motiva y por qué debería ayudar"},
   "observar": null | {"codigo": "de la lista de candidatas a observación", "razon": "con sus números"}
 }`;
 
@@ -73,6 +101,20 @@ function candidatasTexto(candidatas) {
     .join("\n") || "(ninguna disponible: hay una versión en curso o no hay líneas abiertas)";
 }
 
+/** Igual que candidatasTexto, pero para líneas VALIDATED: se muestran
+ *  todas (no solo por placebo) porque son pocas frente al total y cada
+ *  una es, por definición, un mecanismo que ya demostró funcionar -- la
+ *  base real que tiene sentido extender. */
+function extendiblesTexto(extendibles) {
+  return extendibles
+    .map((c) => {
+      const m = c.metricas || {};
+      return `${c.codigo} (${c.estado}, ${c.versiones} versión/es): ${c.nombre} | sharpe ${m.sharpe_sin_ajustar} vs referencia ` +
+        `${m.referencia?.sharpe}, placebo ${m.placebo_p_valor}, DSR ${m.dsr_v2 ?? m.dsr}, operaciones ${m.n_trades}`;
+    })
+    .join("\n") || "(ninguna disponible: hay una versión en curso, o ninguna línea VALIDATED sin extender ya)";
+}
+
 function observacionTexto(porObservar, observando) {
   const lista = porObservar
     .map((c) => `${c.codigo}: ${c.nombre} | datos no vistos: sharpe ${c.metricas?.sharpe_sin_ajustar}, placebo ${c.metricas?.placebo_p_valor}, operaciones ${c.metricas?.n_trades}`)
@@ -80,14 +122,14 @@ function observacionTexto(porObservar, observando) {
   return `${lista}\nYa en observación: ${observando.map((o) => `${o.codigo} (${o.nombre})`).join(", ") || "ninguna"}`;
 }
 
-async function intentarDecision({ resumenEstado, historial, candidatas, porObservar, observando, tier, razonRouting }) {
+async function intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier, razonRouting }) {
   const taskId = globalThis.crypto.randomUUID();
   const r = await getLlmProvider().llamar({
     taskId,
     tipoTarea: "investigacion_multipaso",
     tier,
     system: SYSTEM,
-    messages: [{ role: "user", content: `Estado actual del laboratorio:\n${JSON.stringify(resumenEstado, null, 2)}\n\nHipótesis ya probadas:\n${historialTexto(historial)}\n\nCandidatas a continuar:\n${candidatasTexto(candidatas)}\n\nCandidatas a observación:\n${observacionTexto(porObservar, observando)}` }],
+    messages: [{ role: "user", content: `Estado actual del laboratorio:\n${JSON.stringify(resumenEstado, null, 2)}\n\nHipótesis ya probadas:\n${historialTexto(historial)}\n\nCandidatas a continuar:\n${candidatasTexto(candidatas)}\n\nCandidatas a extender:\n${extendiblesTexto(extendibles)}\n\nCandidatas a observación:\n${observacionTexto(porObservar, observando)}` }],
     // Con todo el historial, el razonamiento ya no cabe en 6000 (sesión 262).
     maxTokens: 16000,
     effort: "low",
@@ -127,14 +169,15 @@ export async function decidirSiguientePaso({ sessionId, resumenEstado }) {
   const historial = await obtenerResumenHipotesisPasadas(1000);
   const filas = await listHipotesisParaVersiones();
   const candidatas = lineasContinuables(filas).filter((c) => c.metricas);
+  const extendibles = lineasExtendibles(filas).filter((c) => c.metricas);
   const porObservar = await listCandidatasObservacion();
   const observando = (await listObservaciones()).filter((o) => o.estado !== "ANULADA");
   let costoAcumulado = 0;
-  let intento = await intentarDecision({ resumenEstado, historial, candidatas, porObservar, observando, tier: decision.tier, razonRouting: decision.razon });
+  let intento = await intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: decision.razon });
   costoAcumulado += intento.costoUsd || 0;
 
   if (!intento.ok && (intento.error === "Respuesta del modelo no se pudo interpretar como JSON." || intento.error === "JSON inválido en la respuesta del modelo.")) {
-    intento = await intentarDecision({ resumenEstado, historial, candidatas, porObservar, observando, tier: decision.tier, razonRouting: `${decision.razon} (reintento tras respuesta no interpretable)` });
+    intento = await intentarDecision({ resumenEstado, historial, candidatas, extendibles, porObservar, observando, tier: decision.tier, razonRouting: `${decision.razon} (reintento tras respuesta no interpretable)` });
     costoAcumulado += intento.costoUsd || 0;
   }
 
@@ -144,7 +187,10 @@ export async function decidirSiguientePaso({ sessionId, resumenEstado }) {
 
   // Un id inventado se descarta: DISCOVER cae a su selección de siempre.
   const dominio = DOMINIOS.some((d) => d.id === intento.parsed.dominio) ? intento.parsed.dominio : null;
-  const dec = await registrarDecision({ sessionId, siguientePaso: intento.parsed.siguiente_paso, razon: intento.parsed.razon, dominio });
+  const busquedaEspecifica = typeof intento.parsed.busqueda_especifica === "string" && intento.parsed.busqueda_especifica.trim()
+    ? intento.parsed.busqueda_especifica.trim()
+    : null;
+  const dec = await registrarDecision({ sessionId, siguientePaso: intento.parsed.siguiente_paso, razon: intento.parsed.razon, dominio, busquedaEspecifica });
   let version = null;
   const continuar = validarContinuacion(intento.parsed.continuar, candidatas);
   if (continuar) {
@@ -159,6 +205,30 @@ export async function decidirSiguientePaso({ sessionId, resumenEstado }) {
     });
     version = { codigo: hija.codigo, padre: padre.codigo, cambio };
   }
+  let extension = null;
+  // Comparte exactamente el mismo mecanismo de versionado que "continuar"
+  // (crearVersionHipotesis + DESIGN hereda universo/periodo/costos del
+  // padre vía CLAVES_HEREDADAS en design.js) -- la única diferencia real
+  // entre "continuar" y "extender" es CUÁLES líneas son candidatas
+  // (lineasExtendibles exige VALIDATED) y qué tan grande puede ser el
+  // cambio (un predictor/variable nueva, no solo un parámetro). Nunca
+  // coinciden en la misma candidata si ambas vinieran llenas (version y
+  // extension se crean como hijas independientes, cada una del mismo
+  // padre), pero eso es responsabilidad del prompt, no una regla dura
+  // aquí -- no hay razón para prohibirlo en código.
+  const extenderProp = validarExtension(intento.parsed.extender, extendibles);
+  if (extenderProp) {
+    const { padre, extension: cambio, razon } = extenderProp;
+    const n = padre.versiones + 1;
+    const hija = await crearVersionHipotesis({
+      sessionId, padreId: padre.id, codigo: codigoDeVersion(padre.codigo, n), version: n, cambio, razon,
+    });
+    await registrarAprendizaje({
+      sessionId, hypothesisId: hija.id, tipo: "nota",
+      contenido: `${hija.codigo}: DECIDE decidió extender ${padre.codigo} (ya VALIDATED). Extensión: ${cambio} Razón: ${razon}`,
+    });
+    extension = { codigo: hija.codigo, padre: padre.codigo, extension: cambio };
+  }
   let observacion = null;
   const elegida = porObservar.find((c) => c.codigo === intento.parsed.observar?.codigo);
   if (elegida && intento.parsed.observar.razon) {
@@ -172,5 +242,5 @@ export async function decidirSiguientePaso({ sessionId, resumenEstado }) {
       observacion = { codigo: elegida.codigo, inicio: creada.inicio };
     }
   }
-  return { ok: true, decision: dec, version, observacion, costoUsd: costoAcumulado };
+  return { ok: true, decision: dec, version, extension, observacion, costoUsd: costoAcumulado };
 }

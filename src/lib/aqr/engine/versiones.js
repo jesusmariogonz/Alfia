@@ -48,3 +48,43 @@ export function validarContinuacion(propuesta, candidatas) {
 export function codigoDeVersion(codigoPadre, version) {
   return `${codigoPadre.replace(/\.v\d+$/, "")}.v${version}`;
 }
+
+/** Líneas que DECIDE puede EXTENDER -- distinto de `continuar`: esa es
+ *  para refinar una idea que TODAVÍA no se prueba de verdad (un solo
+ *  cambio de parámetro, antes de confiar en ella); esta es para
+ *  construir sobre un mecanismo YA VALIDATED, agregando una variable o
+ *  predictor genuinamente nuevo (ej. "agregar semivarianza realizada
+ *  como predictor adicional en el mismo HAR de AQR-056"), no solo
+ *  ajustar un número. Por eso el filtro exige VALIDATED en vez de
+ *  "cualquier estado terminal sin OOS" -- nunca tiene sentido extender
+ *  algo que ya se rechazó o quedó a medias; para eso está `continuar`.
+ *  Comparte el mismo freno de una sola versión en curso a la vez en
+ *  TODO el laboratorio (ver `hayVersionEnCurso` en lineasContinuables),
+ *  para no acumular dos líneas de versión abiertas en paralelo. */
+export function lineasExtendibles(filas) {
+  const porId = new Map(filas.map((f) => [f.id, f]));
+  const raiz = (f) => (f.parent_id && porId.has(f.parent_id) ? raiz(porId.get(f.parent_id)) : f.id);
+  const lineas = new Map();
+  for (const f of filas) {
+    const r = raiz(f);
+    lineas.set(r, [...(lineas.get(r) || []), f]);
+  }
+  const hayVersionEnCurso = filas.some((f) => f.parent_id && !TERMINADAS.includes(f.estado));
+  if (hayVersionEnCurso) return [];
+  const salida = [];
+  for (const versiones of lineas.values()) {
+    const ultima = versiones.reduce((a, b) => (b.id > a.id ? b : a));
+    if (versiones.length >= MAX_VERSIONES || ultima.estado !== "VALIDATED") continue;
+    salida.push({ ...ultima, versiones: versiones.length });
+  }
+  return salida;
+}
+
+/** La propuesta de DECIDE solo vale si nombra una candidata validada y
+ *  dice qué variable/predictor nuevo agrega y por qué. */
+export function validarExtension(propuesta, candidatas) {
+  const padre = candidatas.find((c) => c.codigo === propuesta?.codigo);
+  const extension = typeof propuesta?.extension === "string" ? propuesta.extension.trim() : "";
+  const razon = typeof propuesta?.razon === "string" ? propuesta.razon.trim() : "";
+  return padre && extension && razon ? { padre, extension, razon } : null;
+}
