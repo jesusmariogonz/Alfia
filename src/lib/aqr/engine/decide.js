@@ -68,11 +68,14 @@ volatility forecasting") en "busqueda_especifica" -- se usa tal cual para afinar
 Scholar/Crossref/arXiv en vez de la búsqueda genérica del dominio. Si tu recomendación es genérica (explorar el
 dominio en general), déjalo null.
 
+Escribe en INGLÉS todos los textos libres del JSON (siguiente_paso, razon, cambio, extension): se muestran tal cual
+en el sitio, que está en inglés. Las claves, los códigos y el id del dominio no cambian.
+
 Responde ÚNICAMENTE con JSON:
 {
   "dominio": "id exacto de la lista, o null si ninguno corresponde",
   "busqueda_especifica": "frase corta en inglés para acotar la búsqueda académica, o null si la búsqueda genérica del dominio ya basta",
-  "siguiente_paso": "una frase accionable (ej. 'Explorar anomalías de volumen en small-caps' o 'Pausar return-predictability, saturado de rechazos; priorizar market-regimes')",
+  "siguiente_paso": "una frase accionable en inglés (ej. 'Explore volume anomalies in small caps' o 'Pause return-predictability, saturated with rejections; prioritize market-regimes')",
   "razon": "2-4 frases citando los criterios de arriba con los números reales que se te dieron, no genéricas",
   "continuar": null | {"codigo": "de la lista de candidatas a continuar", "cambio": "el único cambio, concreto", "razon": "qué número lo motiva y por qué debería ayudar"},
   "extender": null | {"codigo": "de la lista de candidatas a extender", "extension": "la variable o predictor nuevo que se agrega, concreto", "razon": "qué número lo motiva y por qué debería ayudar"},

@@ -1436,6 +1436,38 @@ export async function obtenerUltimaSesion() {
   return rows[0] || null;
 }
 
+/** What one cycle produced: the backtest recorded while it ran (cycles do not
+ *  overlap), its evaluation and the DECIDE entry. Read only. */
+export async function obtenerResumenSesion(sessionId) {
+  const db = sql();
+  const [corrida] = await db`
+    SELECT b.id, b.metricas, h.codigo, h.nombre, h.estado, h.universo, e.config
+    FROM aqr_backtest_results b
+    JOIN aqr_experiments e ON e.id = b.experiment_id
+    JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
+    JOIN aqr_research_sessions s ON s.id = ${sessionId}
+    WHERE b.created_at >= s.started_at AND b.created_at <= COALESCE(s.finished_at, now())
+    ORDER BY b.created_at DESC, b.id DESC LIMIT 1
+  `;
+  // Without a backtest, the session's notes say which hypothesis it worked on.
+  const [anotada] = corrida ? [] : await db`
+    SELECT h.codigo, h.nombre, h.estado, h.universo
+    FROM aqr_learning_records l JOIN aqr_hypotheses h ON h.id = l.hypothesis_id
+    WHERE l.session_id = ${sessionId} ORDER BY l.id DESC LIMIT 1
+  `;
+  const [evaluacion] = corrida
+    ? await db`SELECT estado, perfil, parametros FROM aqr_policy_evaluations
+               WHERE backtest_result_id = ${corrida.id} ORDER BY created_at DESC, id DESC LIMIT 1`
+    : [];
+  const [fallo] = await db`
+    SELECT error FROM aqr_compute_jobs WHERE session_id = ${sessionId} AND estado = 'ERROR' ORDER BY id DESC LIMIT 1
+  `;
+  const [decision] = await db`
+    SELECT siguiente_paso, razon FROM aqr_research_decisions WHERE session_id = ${sessionId} ORDER BY id DESC LIMIT 1
+  `;
+  return { corrida: corrida || null, anotada: anotada || null, evaluacion: evaluacion || null, errorComputo: fallo?.error || null, decision: decision || null };
+}
+
 /** Each VALIDATED hypothesis with its latest real backtest, for the
  *  re-evaluation under the current policy (engine/reevaluarValidadas.js). */
 export async function listValidadasConResultado() {

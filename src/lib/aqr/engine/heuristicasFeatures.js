@@ -86,6 +86,7 @@ const TERMINOS_MODELO_COMPLEJO = [
   "regresión logística", "clasificador", "gradient boosting",
   "deep learning", "lstm", "transformer", "svm",
   "máquina de soporte vectorial", "k-means", "clustering", "hiperparámetro",
+  "logistic regression", "classifier", "support vector", "hyperparameter",
 ];
 
 /** Heurística binaria de complejidad de modelo, a partir del texto de
@@ -113,6 +114,8 @@ const TERMINOS_TRADE_LEVEL = [
   "cruce de umbral", "periodo de holding", "holding period",
   "tiempo máximo en posición", "umbral de entrada", "umbral de salida",
   "mantiene la posición hasta",
+  "entry and exit", "entry/exit", "entry signal", "exit signal", "threshold crossing",
+  "maximum time in position", "entry threshold", "exit threshold", "holds the position until",
 ];
 
 /** Heurística binaria: ¿la hipótesis describe trades discretos

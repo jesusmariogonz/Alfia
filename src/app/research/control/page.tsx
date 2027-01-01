@@ -252,15 +252,61 @@ export default function AqrControlPage() {
       </span>
       <h1 className="mt-1 font-display text-2xl font-semibold text-text">Control Center</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">
-        Pause or resume autonomous research and set its limits from here. This panel never
-        executes code or touches real money.
+        Run a research cycle and read what it found. Nothing here touches real money.
       </p>
 
       {error && <p className="mt-3 text-sm text-data-down">{error}</p>}
       {!data && !error && <p className="mt-6 text-sm text-text-muted">Loading…</p>}
 
       {data && c && (
-        <div className="mt-6 flex flex-col gap-10">
+        <div className="mt-6 flex flex-col gap-6">
+          {balance && balance.saldoUsd < 0.5 && (
+            <p role="alert" className="rounded-xl border border-gold px-4 py-3 text-sm text-gold">
+              DeepSeek balance: <strong>{usd(balance.saldoUsd)}</strong>. Cycles stop at $0.01. Recharge at platform.deepseek.com.
+            </p>
+          )}
+
+          <section className="rounded-xl border border-border bg-surface-2 p-5">
+            <h2 className="font-display text-lg font-semibold text-text">Run a research cycle</h2>
+            <p className="mt-1 max-w-2xl text-sm text-text-muted">
+              One tap: the lab tests one idea and tells you how it went.
+            </p>
+            <button
+              disabled={runningCycle || cycleBusy || c.pausado}
+              onClick={() => {
+                if (window.confirm("Run one research cycle now? It spends AI and compute budget and adds to the research record.")) runCycle();
+              }}
+              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-bg hover:opacity-90 disabled:opacity-50"
+            >
+              {runningCycle || cycleBusy ? "Running…" : "Run research cycle"}
+            </button>
+            {c.pausado && (
+              <p className="mt-2 text-sm text-gold">Research is paused. Resume it under Settings below.</p>
+            )}
+            <CycleProgress secret={secret} starting={runningCycle} onBusyChange={setCycleBusy} />
+
+            {cycleResult && (cycleResult.saltado || cycleResult.cortado || cycleResult.error) && (
+              <div className="mt-4 rounded-lg border border-border bg-surface p-4">
+                {cycleResult.saltado && <p className="text-sm text-gold">Cycle skipped: {cycleResult.razon}</p>}
+                {cycleResult.cortado && (
+                  <p className="text-sm text-gold">
+                    {cycleBusy
+                      ? "The connection dropped. The cycle continues on the server; the steps above show its progress."
+                      : "The connection dropped during the cycle. The status above is what the server recorded."}
+                  </p>
+                )}
+                {cycleResult.error && !cycleResult.saltado && (
+                  <p className="text-sm text-data-down">Error: {cycleResult.error}</p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <details className="group">
+            <summary className="cursor-pointer rounded-xl border border-border bg-surface-2 px-5 py-4 font-display text-base font-semibold text-text">
+              Settings and technical details
+            </summary>
+            <div className="mt-6 flex flex-col gap-10">
           <section>
             <h2 className="font-display text-lg font-semibold text-text">Engine status</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -337,78 +383,6 @@ export default function AqrControlPage() {
                 </span>
               ))}
             </div>
-          </section>
-
-          <section className="rounded-xl border border-border bg-surface-2 p-5">
-            <h2 className="font-display text-lg font-semibold text-text">Run a research cycle</h2>
-            <p className="mt-1 max-w-2xl text-sm text-text-muted">
-              Runs DISCOVER → HYPOTHESIZE → DESIGN → EXPERIMENT → DECIDE once, right now.
-            </p>
-            <button
-              disabled={runningCycle || cycleBusy || c.pausado}
-              onClick={() => {
-                if (window.confirm("Run one research cycle now? It spends AI and compute budget and adds to the research record.")) runCycle();
-              }}
-              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-bg hover:opacity-90 disabled:opacity-50"
-            >
-              {runningCycle || cycleBusy ? "Running…" : "Run research cycle"}
-            </button>
-            {c.pausado && (
-              <p className="mt-2 text-sm text-gold">Resume autonomous research above before running a cycle.</p>
-            )}
-            <CycleProgress secret={secret} starting={runningCycle} onBusyChange={setCycleBusy} />
-
-            {cycleResult && (
-              <div className="mt-4 rounded-lg border border-border bg-surface p-4">
-                {cycleResult.saltado && <p className="text-sm text-gold">Cycle skipped: {cycleResult.razon}</p>}
-                {cycleResult.cortado && (
-                  <p className="text-sm text-gold">
-                    {cycleBusy
-                      ? "The connection dropped. The cycle continues on the server; the steps above show its progress."
-                      : "The connection dropped during the cycle. The status above is what the server recorded."}
-                  </p>
-                )}
-                {cycleResult.error && !cycleResult.saltado && (
-                  <p className="text-sm text-data-down">Error: {cycleResult.error}</p>
-                )}
-                {cycleResult.etapas && (
-                  <ul className="mt-1 flex flex-col gap-2">
-                    {Object.entries(cycleResult.etapas).map(([stage, r]) => (
-                      <li key={stage} className="flex flex-wrap items-center gap-2 text-sm text-text">
-                        <span className="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-xs font-semibold text-text">
-                          {stage.toUpperCase()}
-                        </span>
-                        {r.ok === false ? (
-                          <span className="text-text-muted">did not run — {r.razon || r.error || "no detail"}</span>
-                        ) : (
-                          <>
-                            {r.simulado && <span className="text-xs font-medium text-gold">SIMULATED</span>}
-                            {r.real && !r.simulado && <span className="text-xs font-medium text-data-up">LIVE</span>}
-                            {r.fuenteDescubrimiento && (
-                              <span className="text-text-muted">
-                                source: {r.fuenteDescubrimiento}
-                                {r.arxivError ? `, arXiv failed: ${r.arxivError}` : ""}
-                              </span>
-                            )}
-                            {r.viable === false && (
-                              <span className="text-data-down">hypothesis discarded — {r.razon}</span>
-                            )}
-                            {r.hipotesis && (
-                              <span className="text-text-muted">
-                                {r.hipotesis.codigo}: {r.hipotesis.nombre}
-                              </span>
-                            )}
-                            {r.experimento && <span className="text-text-muted">experiment #{r.experimento.id}</span>}
-                            {r.decision && <span className="text-text-muted">{r.decision.siguiente_paso}</span>}
-                            {r.advertencia && <em className="text-gold">({r.advertencia})</em>}
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
           </section>
 
           <RecheckValidated secret={secret} />
@@ -526,6 +500,8 @@ export default function AqrControlPage() {
               </table>
             </div>
           </section>
+            </div>
+          </details>
         </div>
       )}
     </div>

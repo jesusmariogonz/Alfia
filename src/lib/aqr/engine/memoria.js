@@ -71,10 +71,10 @@ export function etiquetaParalela(m, frecuencia) {
 const FAMILIAS = [
   ["estacionalidad", /estacional|seasonal|calendar|month[- ]end|calendario|fin de mes|turn[- ]of[- ]the|overnight|nocturn|día de la semana/i],
   ["reversión", /revers|reversal|sobrerreacc|contrarian|pairs?\b|cointegra|ornstein/i],
-  ["momentum y tendencia", /momentum|impulso|tendencia|trend|breakout|media móvil|cruce de medias/i],
-  ["volatilidad", /volatil|\bvix\b|garch|varianza|risk parity|paridad de riesgo/i],
+  ["momentum y tendencia", /momentum|impulso|tendencia|trend|breakout|media móvil|cruce de medias|moving average/i],
+  ["volatilidad", /volatil|\bvix\b|garch|varianza|variance|risk parity|paridad de riesgo/i],
   ["carry, valor y dividendos", /carry|dividend|yield|\bvalor\b|value/i],
-  ["macro y regímenes", /macro|régimen|regimen|curva de tasas|desempleo|inflaci|markov/i],
+  ["macro y regímenes", /macro|régimen|regimen|regime|curva de tasas|desempleo|unemployment|inflaci|inflation|markov/i],
 ];
 
 export function clasificarFamilia(texto) {

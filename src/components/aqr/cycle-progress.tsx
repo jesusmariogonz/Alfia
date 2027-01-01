@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CycleSummary, type Summary } from "@/components/aqr/cycle-summary";
 
 type Session = {
   id: number;
@@ -26,6 +27,7 @@ const duration = (ms: number) => {
 export function CycleProgress({ secret, starting, onBusyChange }: { secret: string; starting: boolean; onBusyChange: (busy: boolean) => void }) {
   const [session, setSession] = useState<Session | null>(null);
   const [now, setNow] = useState(0);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const active = session?.estado === "EN_CURSO" && !session.abandonada;
   const watching = starting || active;
 
@@ -38,6 +40,7 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
         const json = await res.json();
         if (!alive) return;
         setSession(json.sesion ?? null);
+        setSummary(json.resumen ?? null);
         setNow(Date.now());
       } catch {
         // Offline or asleep: the next tick tries again.
@@ -67,7 +70,7 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
 
   return (
     <div className="mt-4 rounded-lg border border-border bg-surface p-4">
-      <p aria-live="polite" className="text-sm font-medium text-text">
+      <p aria-live="polite" className={done ? "text-xs text-text-muted" : "text-sm font-medium text-text"}>
         {active
           ? `Cycle #${session.id} is running · ${duration(elapsed)}`
           : done
@@ -76,7 +79,9 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
               ? `Last cycle #${session.id} was skipped: budget limit`
               : `Last cycle #${session.id} did not finish · started ${time}`}
       </p>
-      <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {done && summary && <CycleSummary data={summary} />}
+      {/* The steps matter while it runs or when it stopped; afterwards the result does. */}
+      {!done && <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STEPS.map((step, i) => {
           const passed = done || (index > -1 && i < index);
           const current = !done && i === index;
@@ -88,7 +93,7 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
             </li>
           );
         })}
-      </ol>
+      </ol>}
       {stopped && session.notas && <p className="mt-2 text-xs text-text-muted">{session.notas}</p>}
     </div>
   );

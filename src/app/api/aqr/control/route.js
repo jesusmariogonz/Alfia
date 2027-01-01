@@ -41,6 +41,7 @@ import {
   registrarEvaluacionPolicy,
 } from "@/lib/aqr/db";
 import { planReevaluacion } from "@/lib/aqr/engine/reevaluarValidadas";
+import { resumenDeCiclo } from "@/lib/aqr/engine/resumenCiclo";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
 import { anotarFinDeIntento } from "@/lib/aqr/engine/intentos";
 import { listarProveedores, getComputeProvider } from "@/lib/aqr/compute";
@@ -103,7 +104,9 @@ export async function GET(request) {
 
   // Paso en el que va el último ciclo, para el seguimiento en pantalla.
   if (new URL(request.url).searchParams.get("ultimaSesion")) {
-    return NextResponse.json({ sesion: await obtenerUltimaSesion() });
+    const sesion = await obtenerUltimaSesion();
+    const terminada = sesion && sesion.estado !== "EN_CURSO";
+    return NextResponse.json({ sesion, resumen: terminada ? await resumenDeCiclo(sesion.id) : null });
   }
 
   // Memoria estadística (una fila por hipótesis, tasas por familia,

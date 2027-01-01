@@ -63,6 +63,9 @@ pero va en otra dirección, procede igual -- no rechaces una hipótesis viable s
 recomendación. Si DECIDE pidió evitar o pausar una familia y esta fuente es justo de esa familia sin un ángulo
 nuevo real, pésalo como una razón más (no la única) para marcar viable=false.
 
+Escribe en INGLÉS todos los textos libres del JSON (nombre, descripcion, fundamento, universo, horizonte,
+metrica_exito, riesgos, razon_si_no_viable): se muestran tal cual en el sitio, que está en inglés. Las claves no cambian.
+
 Responde ÚNICAMENTE con JSON:
 {
   "viable": true|false,
