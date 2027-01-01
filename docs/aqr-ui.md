@@ -1,0 +1,51 @@
+# Autonomous Quantum Research: interface
+
+## Audit (before the redesign)
+
+- **Engine** (`src/lib/aqr/engine/`): discovery, hypothesis, design, backtest (Modal), placebo,
+  policy evaluation, out-of-sample confirmation, model training and paper trading. Untouched.
+- **Data** (`src/lib/aqr/db.js`): Postgres tables `aqr_*`, reached with `AQR_DATABASE_URL`. The
+  Supabase table `research_experiments` is a synced research library.
+- **Writes**: only `/api/aqr/control` and `/api/aqr/ciclo`, protected by `AQR_CONTROL_SECRET`.
+- **Previous UI**: a list of links plus one long table per entity, no visual pipeline, no charts of
+  the stored daily returns, mixed Spanish and English.
+
+## Structure
+
+| Level | Routes |
+|---|---|
+| Executive | `/research` |
+| Research | `/research/lab`, `/research/lab/[code]`, `/research/strategies`, `/research/performance`, `/research/intelligence` |
+| Technical | `/research/technical` and the existing tools (control, models, sources, knowledge, papers, decision log, paper trading, weekly summary) |
+
+`/research/hipotesis` and `/research/experimentos` redirect to `/research/lab`, which covers both.
+
+## Code
+
+- `src/lib/aqr/ui/`: view model (`model.ts`), cached reads (`data.ts`), daily series (`series.ts`),
+  client-safe statistics (`stats.ts`), metric definitions (`glossary.ts`), answers (`answers.ts`).
+- `src/components/aqr/`: shell, badges, pipeline, KPI and research cards, metric grid, explorers,
+  charts. Palette and tokens are scoped under `.aqr` in `globals.css`.
+
+Rules the UI follows:
+
+- Read-only over the engine. No thresholds, metrics or verdicts are changed. The criteria
+  checklist restates the thresholds stored with each policy evaluation.
+- A figure the engine did not record is shown as missing (for example, per-trade win rate).
+- Backtests are always labelled as simulated and kept apart from demo-account tracking.
+- Text submitted privately (sources whose licence starts with `Buzón`, and notes quoting them) is
+  never shown.
+- Session logs, compute jobs, attempts and spend are loaded only for the owner.
+
+## Limitations
+
+- Names, descriptions, reasons and decisions are stored in Spanish by the engine and shown as stored.
+- Daily return series exist only for newer backtests; older ones have figures but no curves.
+- "Ask the lab" answers a fixed set of questions from the records. The site chat is not connected
+  to AQR data.
+
+## Preparing for SaaS users
+
+The UI reads through `ui/data.ts`, and owner checks go through `isOwner`. Saved views,
+preferences, per-user activity and roles would need new tables keyed by user id with RLS, plus a
+role check replacing `isOwner`. None of that is built; no auth or billing was changed.

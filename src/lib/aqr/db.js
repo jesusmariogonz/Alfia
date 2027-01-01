@@ -1375,3 +1375,83 @@ export async function anularObservacion(id) {
   `;
   return rows[0] || null;
 }
+
+/* ============================================================
+   Read-only queries for the AQR web interface (src/app/research).
+   Nothing here writes, and the engine does not use them.
+   ============================================================ */
+
+export async function listHipotesisUI() {
+  const db = sql();
+  return db`
+    SELECT id, codigo, nombre, descripcion, fundamento, universo, horizonte, metrica_exito, riesgos,
+           estado, created_at, updated_at, source_id, parent_id, version, cambio
+    FROM aqr_hypotheses ORDER BY created_at DESC, id DESC
+  `;
+}
+
+export async function listExperimentosUI() {
+  const db = sql();
+  return db`
+    SELECT id, hypothesis_id, config, estado, created_at, desarrollo_ok, intentos_develop_fallidos
+    FROM aqr_experiments ORDER BY created_at DESC, id DESC
+  `;
+}
+
+export async function listResultadosUI() {
+  const db = sql();
+  return db`
+    SELECT b.id, b.experiment_id, b.metricas, b.veredicto, b.clasificacion, b.clasificacion_razon,
+           b.proveedor, b.created_at,
+           EXISTS (SELECT 1 FROM aqr_backtest_series s WHERE s.backtest_result_id = b.id) AS tiene_series
+    FROM aqr_backtest_results b ORDER BY b.created_at DESC, b.id DESC
+  `;
+}
+
+export async function listEvaluacionesPolicyUI() {
+  const db = sql();
+  return db`
+    SELECT id, backtest_result_id, hypothesis_id, perfil, policy_version, estado, parametros,
+           explicacion, recomendacion, created_at
+    FROM aqr_policy_evaluations ORDER BY created_at DESC, id DESC
+  `;
+}
+
+export async function listSeriesBacktest(resultadoIds) {
+  if (!resultadoIds.length) return [];
+  const db = sql();
+  return db`SELECT backtest_result_id, series FROM aqr_backtest_series WHERE backtest_result_id IN ${db(resultadoIds)}`;
+}
+
+/** Everything extra the detail page of one hypothesis needs. */
+export async function obtenerDetalleUI(hipotesisId, sourceId) {
+  const db = sql();
+  const [codigos, intentos, notas, trabajos, confirmaciones, fuente] = await Promise.all([
+    db`
+      SELECT id, codigo_senal, codigo_comparacion, desarrollo_ok, desarrollo_error, dataset_hash
+      FROM aqr_experiments WHERE hypothesis_id = ${hipotesisId}
+    `,
+    db`
+      SELECT id, experiment_id, tipo_falla, detalle, created_at, resuelto_at
+      FROM aqr_intentos WHERE hypothesis_id = ${hipotesisId} ORDER BY created_at DESC LIMIT 50
+    `,
+    db`
+      SELECT id, tipo, contenido, created_at
+      FROM aqr_learning_records WHERE hypothesis_id = ${hipotesisId} ORDER BY created_at DESC LIMIT 50
+    `,
+    db`
+      SELECT j.id, j.experiment_id, j.tipo, j.proveedor, j.estado, j.duracion_ms, j.costo_usd, j.error, j.created_at
+      FROM aqr_compute_jobs j JOIN aqr_experiments e ON e.id = j.experiment_id
+      WHERE e.hypothesis_id = ${hipotesisId} ORDER BY j.created_at DESC LIMIT 50
+    `,
+    db`
+      SELECT o.id, o.experiment_id, o.periodo_desde, o.periodo_hasta, o.veredicto, o.error, o.created_at
+      FROM aqr_oos_confirmations o JOIN aqr_experiments e ON e.id = o.experiment_id
+      WHERE e.hypothesis_id = ${hipotesisId} ORDER BY o.created_at DESC
+    `,
+    sourceId
+      ? db`SELECT id, titulo, url, tipo, licencia FROM aqr_research_sources WHERE id = ${sourceId} AND COALESCE(licencia, '') NOT LIKE 'Buzón%'`
+      : Promise.resolve([]),
+  ]);
+  return { codigos, intentos, notas, trabajos, confirmaciones, fuente: fuente[0] || null };
+}

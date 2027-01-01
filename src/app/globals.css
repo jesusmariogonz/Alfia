@@ -21,6 +21,10 @@
 
   /* Premium / créditos */
   --gold: #f5bd4f;
+
+  /* Used by the AQR lab (overridden inside .aqr) */
+  --primary: #8275ff;
+  --accent: #39c6f0;
 }
 
 @keyframes ticker-scroll {
@@ -52,6 +56,8 @@
   --color-data-up: var(--data-up);
   --color-data-down: var(--data-down);
   --color-gold: var(--gold);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -138,3 +144,84 @@ body {
 }
 
 body { overflow-wrap: break-word; }
+
+/* ------------------------------------------------------------------
+   Autonomous Quantum Research: its own palette, scoped to .aqr so the
+   rest of Alfia keeps its identity.
+   ------------------------------------------------------------------ */
+.aqr {
+  --bg: #080b14;
+  --surface: #101625;
+  --surface-2: #151e30;
+  --border: #222c44;
+  --text: #f3f5fa;
+  --text-muted: #8994a8;
+  --primary: #8275ff;
+  --accent: #39c6f0;
+  --green: #8275ff;
+  --green-bright: #9d93ff;
+  --data-up: #20c997;
+  --data-down: #f06472;
+  --gold: #f5b942;
+
+  /* Chart series, checked for colour-blind separation on --surface-2. */
+  --series-1: #8275ff;
+  --series-2: #1fa8d8;
+  --series-3: #c9861f;
+  --series-4: #d15c97;
+
+  min-height: 100vh;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: radial-gradient(52rem 30rem at 70% -12rem, rgb(130 117 255 / 0.13), transparent 70%);
+  background-repeat: no-repeat;
+  color-scheme: dark;
+}
+
+.aqr .panel {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.aqr a.panel {
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.aqr a.panel:hover {
+  border-color: rgb(130 117 255 / 0.6);
+  transform: translateY(-1px);
+}
+
+.aqr :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@keyframes aqr-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.aqr-enter {
+  animation: aqr-in 280ms ease both;
+}
+
+@keyframes aqr-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.aqr-live {
+  animation: aqr-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aqr-enter,
+  .aqr-live {
+    animation: none;
+  }
+}
