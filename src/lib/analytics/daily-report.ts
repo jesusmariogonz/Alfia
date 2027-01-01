@@ -4,7 +4,7 @@ import { computeRiskMetrics } from "./metrics";
 import { computeAlfiaScore, scoreLabel } from "./score";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { NewsItem } from "@/types/database";
-import type { Locale } from "@/i18n/dictionaries";
+import { translate, type Locale } from "@/i18n/dictionaries";
 
 const INDEX_SYMBOLS = ["SPY", "QQQ"];
 const BOND_SYMBOL = "TLT";
@@ -198,10 +198,12 @@ export async function computeDailyReport(locale: Locale = "es"): Promise<DailyRe
   const leadSector = sectors[0];
   const laggingSector = sectors[sectors.length - 1];
   if (leadSector && laggingSector && leadSector.sector !== laggingSector.sector) {
+    const leadSectorName = translate(locale, `sector.${leadSector.sector}`);
+    const laggingSectorName = translate(locale, `sector.${laggingSector.sector}`);
     narrative.push(
       en
-        ? `${leadSector.sector} led the day (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% average), while ${laggingSector.sector} lagged (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`
-        : `${leadSector.sector} lideró el día (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% promedio), mientras que ${laggingSector.sector} quedó rezagado (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`,
+        ? `${leadSectorName} led the day (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% average), while ${laggingSectorName} lagged (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`
+        : `${leadSectorName} lideró el día (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% promedio), mientras que ${laggingSectorName} quedó rezagado (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`,
     );
   }
   const spy = indices.find((i) => i.symbol === "SPY");

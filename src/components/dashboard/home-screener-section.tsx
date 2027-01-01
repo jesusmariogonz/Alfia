@@ -24,7 +24,7 @@ export async function HomeScreenerSection() {
       return {
         symbol: asset.symbol,
         name: asset.name,
-        sector: asset.sector,
+        sector: t(`sector.${asset.sector}`),
         assetClass: asset.assetClass,
         price: last,
         changePct: last / prev - 1,
