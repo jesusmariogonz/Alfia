@@ -37,6 +37,7 @@ import {
   listLearningRecords,
   listFilasMemoria,
   listValidadasConResultado,
+  obtenerUltimaSesion,
   registrarEvaluacionPolicy,
 } from "@/lib/aqr/db";
 import { planReevaluacion } from "@/lib/aqr/engine/reevaluarValidadas";
@@ -98,6 +99,11 @@ export async function GET(request) {
       };
     });
     return NextResponse.json({ resumen });
+  }
+
+  // Paso en el que va el último ciclo, para el seguimiento en pantalla.
+  if (new URL(request.url).searchParams.get("ultimaSesion")) {
+    return NextResponse.json({ sesion: await obtenerUltimaSesion() });
   }
 
   // Memoria estadística (una fila por hipótesis, tasas por familia,

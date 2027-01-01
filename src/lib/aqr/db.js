@@ -1423,6 +1423,19 @@ export async function listSeriesBacktest(resultadoIds) {
   return db`SELECT backtest_result_id, series FROM aqr_backtest_series WHERE backtest_result_id IN ${db(resultadoIds)}`;
 }
 
+/** The most recent research cycle and the step it recorded last. A session
+ *  still open after 6 minutes was cut off (same rule as
+ *  limpiarSesionesAbandonadas). Read only. */
+export async function obtenerUltimaSesion() {
+  const db = sql();
+  const rows = await db`
+    SELECT id, estado, etapa_actual, notas, started_at, finished_at,
+           (estado = 'EN_CURSO' AND started_at < now() - interval '6 minutes') AS abandonada
+    FROM aqr_research_sessions ORDER BY id DESC LIMIT 1
+  `;
+  return rows[0] || null;
+}
+
 /** Each VALIDATED hypothesis with its latest real backtest, for the
  *  re-evaluation under the current policy (engine/reevaluarValidadas.js). */
 export async function listValidadasConResultado() {

@@ -8,6 +8,7 @@
    sessionStorage, never hardcoded. */
 
 import { RecheckValidated } from "@/components/aqr/recheck-validated";
+import { CycleProgress } from "@/components/aqr/cycle-progress";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -47,6 +48,7 @@ type ControlData = {
 type CycleResult = {
   ok?: boolean;
   saltado?: boolean;
+  cortado?: boolean;
   razon?: string;
   error?: string;
   etapas?: Record<
@@ -108,6 +110,7 @@ export default function AqrControlPage() {
   const [saving, setSaving] = useState(false);
   const [runningCycle, setRunningCycle] = useState(false);
   const [cycleResult, setCycleResult] = useState<CycleResult | null>(null);
+  const [cycleBusy, setCycleBusy] = useState(false);
 
   const [hypothesis, setHypothesis] = useState({ texto: "", url: "" });
   const [evaluating, setEvaluating] = useState(false);
@@ -173,8 +176,10 @@ export default function AqrControlPage() {
       const json = await res.json().catch(() => null);
       setCycleResult(json || { ok: false, error: `The API responded ${res.status}.` });
       await load(secret);
-    } catch (e) {
-      setCycleResult({ ok: false, error: e instanceof Error ? e.message : "Could not run the cycle." });
+    } catch {
+      // The request was cut off (phone asleep, network change). The server
+      // keeps going, and CycleProgress shows where it is.
+      setCycleResult({ ok: false, cortado: true });
     } finally {
       setRunningCycle(false);
     }
@@ -340,20 +345,29 @@ export default function AqrControlPage() {
               Runs DISCOVER → HYPOTHESIZE → DESIGN → EXPERIMENT → DECIDE once, right now.
             </p>
             <button
-              disabled={runningCycle || c.pausado}
+              disabled={runningCycle || cycleBusy || c.pausado}
               onClick={() => {
                 if (window.confirm("Run one research cycle now? It spends AI and compute budget and adds to the research record.")) runCycle();
               }}
               className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-bg hover:opacity-90 disabled:opacity-50"
             >
-              {runningCycle ? "Running…" : "Run research cycle"}
+              {runningCycle || cycleBusy ? "Running…" : "Run research cycle"}
             </button>
             {c.pausado && (
               <p className="mt-2 text-sm text-gold">Resume autonomous research above before running a cycle.</p>
             )}
+            <CycleProgress secret={secret} starting={runningCycle} onBusyChange={setCycleBusy} />
+
             {cycleResult && (
               <div className="mt-4 rounded-lg border border-border bg-surface p-4">
                 {cycleResult.saltado && <p className="text-sm text-gold">Cycle skipped: {cycleResult.razon}</p>}
+                {cycleResult.cortado && (
+                  <p className="text-sm text-gold">
+                    {cycleBusy
+                      ? "The connection dropped. The cycle continues on the server; the steps above show its progress."
+                      : "The connection dropped during the cycle. The status above is what the server recorded."}
+                  </p>
+                )}
                 {cycleResult.error && !cycleResult.saltado && (
                   <p className="text-sm text-data-down">Error: {cycleResult.error}</p>
                 )}
