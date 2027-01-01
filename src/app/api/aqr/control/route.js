@@ -103,23 +103,6 @@ export async function GET(request) {
     return NextResponse.json(construirMemoria(await listFilasMemoria()));
   }
 
-  // Diagnóstico de solo lectura -- metricas crudas de una hipótesis por
-  // código, para depurar por qué memoria.js la marca como no informativa
-  // pese a estar VALIDATED (ver AQR-056/078/079/080/082, 2027-01-01).
-  const codigoMetricasCrudas = new URL(request.url).searchParams.get("metricasCrudasDe");
-  if (codigoMetricasCrudas) {
-    const filas = await listFilasMemoria();
-    const encontradas = filas.filter((f) => f.codigo === codigoMetricasCrudas);
-    return NextResponse.json({
-      codigo: codigoMetricasCrudas,
-      corridas: encontradas.map((f) => ({
-        experimentId: f.experiment_id, resultadoId: f.resultado_id,
-        veredicto: f.veredicto, clasificacion: f.clasificacion,
-        createdAt: f.created_at, metricas: f.metricas,
-      })),
-    });
-  }
-
   // Diagnóstico de solo lectura -- sondea directo a Modal el estado de
   // un job por su jobId del proveedor (no el id interno de
   // aqr.compute_jobs). Necesario porque ese jobId nunca se persiste: si
