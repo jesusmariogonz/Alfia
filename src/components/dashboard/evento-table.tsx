@@ -37,7 +37,7 @@ export async function EventoTable({ filas }: { filas: EventoCalendario[] }) {
           <tr key={i} className="border-b border-border/60 align-top">
             <td className="whitespace-nowrap py-1.5 pr-3 text-text-muted">
               {fechaCorta(f.fecha, locale)}
-              {f.hora ? ` · ${f.hora}` : ""}
+              {f.hora && <span className="block text-xs">{f.hora}</span>}
             </td>
             <td className="py-1.5 pr-3 text-text">{f.evento}</td>
             <td className="py-1.5">

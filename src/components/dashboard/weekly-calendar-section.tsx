@@ -1,4 +1,4 @@
-import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { EventoTable } from "@/components/dashboard/evento-table";
 import type { PulsoWeeklyContenido, EventoCalendario } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
@@ -24,10 +24,9 @@ export async function WeeklyCalendarSection() {
   const reporte = await getUltimoPulsoReport("weekly_outlook");
   if (!reporte) return null;
 
-  const contenido = reporte.contenido as PulsoWeeklyContenido;
-  if (!contenido.calendarioEconomico && !contenido.calendarioResultados) return null;
-
   const locale = await getServerLocale();
+  const contenido = (await getContenidoLocalizado(reporte, locale)) as PulsoWeeklyContenido;
+  if (!contenido.calendarioEconomico && !contenido.calendarioResultados) return null;
   const t = await getServerT();
 
   return (
