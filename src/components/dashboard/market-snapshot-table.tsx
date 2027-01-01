@@ -1,4 +1,5 @@
 import { fetchMarketSnapshot, esInvertido, type FilaSnapshot } from "@/lib/mercados/snapshot";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 function signoDeCambio(cambio: string): number | null {
   if (cambio.trim().startsWith("-")) return -1;
@@ -14,6 +15,8 @@ function claseColor(activo: string, cambio: string): string {
 }
 
 export async function MarketSnapshotTable() {
+  const locale = await getServerLocale();
+  const t = await getServerT();
   let filas: FilaSnapshot[] = [];
   try {
     filas = await fetchMarketSnapshot();
@@ -24,21 +27,21 @@ export async function MarketSnapshotTable() {
   return (
     <div className="p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-medium text-text">Market Snapshot</p>
+        <p className="text-sm font-medium text-text">{t("snapshot.title")}</p>
         <p className="text-xs text-text-muted">
-          Actualizado: {new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}
+          {t("home.updated")}: {new Date().toLocaleTimeString(locale === "en" ? "en-US" : "es", { hour: "2-digit", minute: "2-digit" })}
         </p>
       </div>
 
       {filas.length === 0 ? (
-        <p className="mt-3 text-sm text-text-muted">No se pudo obtener el snapshot en este momento.</p>
+        <p className="mt-3 text-sm text-text-muted">{t("snapshot.empty")}</p>
       ) : (
         <table className="mt-3 w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs text-text-muted">
-              <th className="py-2 font-normal">Activo</th>
-              <th className="py-2 font-normal">Nivel</th>
-              <th className="py-2 font-normal">Cambio</th>
+              <th className="py-2 font-normal">{t("snapshot.asset")}</th>
+              <th className="py-2 font-normal">{t("snapshot.level")}</th>
+              <th className="py-2 font-normal">{t("snapshot.change")}</th>
             </tr>
           </thead>
           <tbody>

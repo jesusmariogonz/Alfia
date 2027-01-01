@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/provider";
 
 export function BullishBearishPoll({
   initialVote,
@@ -17,6 +18,7 @@ export function BullishBearishPoll({
   const [bearish, setBearish] = useState(initialBearish);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const t = useT();
 
   const total = bullish + bearish;
   const bullishPct = total > 0 ? Math.round((bullish / total) * 100) : 50;
@@ -46,10 +48,8 @@ export function BullishBearishPoll({
 
   return (
     <div className="p-6">
-      <p className="text-sm font-medium text-text">¿Bullish o bearish para mañana?</p>
-      <p className="mt-1 text-xs text-text-muted">
-        La opinión de la comunidad de Alfia — no es una señal ni una recomendación.
-      </p>
+      <p className="text-sm font-medium text-text">{t("poll.question")}</p>
+      <p className="mt-1 text-xs text-text-muted">{t("poll.subtitle")}</p>
 
       <div className="mt-4 flex gap-3">
         <button
@@ -62,7 +62,7 @@ export function BullishBearishPoll({
               : "border-border text-text-muted hover:text-text"
           }`}
         >
-          Bullish
+          {t("poll.bullish")}
         </button>
         <button
           type="button"
@@ -74,7 +74,7 @@ export function BullishBearishPoll({
               : "border-border text-text-muted hover:text-text"
           }`}
         >
-          Bearish
+          {t("poll.bearish")}
         </button>
       </div>
 

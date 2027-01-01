@@ -1,42 +1,21 @@
 import Link from "next/link";
 import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
 import type { MarketRegimeScorecard } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
-const CONCEPTOS: Record<
+function conceptos(t: (key: string) => string): Record<
   keyof MarketRegimeScorecard,
   { etiqueta: string; explicacion: string }
-> = {
-  trend: {
-    etiqueta: "Trend",
-    explicacion:
-      "La dirección predominante de los precios en el marco de tiempo vigente. Se mide comparando el precio contra sus medias móviles (ej. de 50 y 200 días) y la pendiente de esas medias.",
-  },
-  breadth: {
-    etiqueta: "Breadth",
-    explicacion:
-      "Qué tan generalizado está un movimiento del mercado, no solo qué tan grande. Se mide con la proporción de activos que suben contra los que bajan — un rally con amplitud débil depende de pocos activos y es más frágil.",
-  },
-  momentum: {
-    etiqueta: "Momentum",
-    explicacion:
-      "La velocidad y aceleración del movimiento reciente de precios, no solo su dirección — si un movimiento se está acelerando, desacelerando o revirtiendo.",
-  },
-  volatility: {
-    etiqueta: "Volatility",
-    explicacion:
-      "Qué tan grandes son las oscilaciones de precio, esperadas o recientes. Se mide típicamente con el VIX (la volatilidad implícita que el mercado de opciones está pagando).",
-  },
-  rates: {
-    etiqueta: "Rates",
-    explicacion:
-      "La dirección de las tasas de interés de referencia. Se mide con el nivel y la pendiente de los rendimientos de bonos del Tesoro de EU — rendimientos al alza generalmente reflejan expectativas de tasas más altas o más inflación.",
-  },
-  usd: {
-    etiqueta: "USD",
-    explicacion:
-      "La fortaleza del dólar estadounidense frente a otras divisas principales, medida con el índice DXY — un DXY al alza significa un dólar más fuerte en términos relativos.",
-  },
-};
+> {
+  return {
+    trend: { etiqueta: t("regime.trend.label"), explicacion: t("regime.trend.desc") },
+    breadth: { etiqueta: t("regime.breadth.label"), explicacion: t("regime.breadth.desc") },
+    momentum: { etiqueta: t("regime.momentum.label"), explicacion: t("regime.momentum.desc") },
+    volatility: { etiqueta: t("regime.volatility.label"), explicacion: t("regime.volatility.desc") },
+    rates: { etiqueta: t("regime.rates.label"), explicacion: t("regime.rates.desc") },
+    usd: { etiqueta: t("regime.usd.label"), explicacion: t("regime.usd.desc") },
+  };
+}
 
 const COLOR_SIMBOLO: Record<string, string> = {
   "↑": "text-data-up",
@@ -46,14 +25,15 @@ const COLOR_SIMBOLO: Record<string, string> = {
 
 export async function MarketRegimeSection() {
   const report = await getUltimoMarketRegimeReport();
+  const locale = await getServerLocale();
+  const t = await getServerT();
+  const CONCEPTOS = conceptos(t);
 
   if (!report) {
     return (
       <section>
-        <h2 className="font-display text-lg font-medium text-text">Market Regime</h2>
-        <p className="mt-3 text-sm text-text-muted">
-          Todavía no se ha publicado el análisis de hoy. Vuelve más tarde.
-        </p>
+        <h2 className="font-display text-lg font-medium text-text">{t("regime.title")}</h2>
+        <p className="mt-3 text-sm text-text-muted">{t("regime.empty")}</p>
       </section>
     );
   }
@@ -66,9 +46,9 @@ export async function MarketRegimeSection() {
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">Qué importó hoy</h2>
+        <h2 className="font-display text-lg font-medium text-text">{t("regime.whatMattered")}</h2>
         <p className="text-xs text-text-muted">
-          {new Date(report.report_date).toLocaleDateString("es-MX", {
+          {new Date(report.report_date).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
             day: "numeric",
             month: "long",
             year: "numeric",
@@ -82,7 +62,7 @@ export async function MarketRegimeSection() {
       </div>
 
       <h3 className="mt-6 font-display text-sm font-medium uppercase tracking-wide text-text-muted">
-        Market Regime
+        {t("regime.marketRegime")}
       </h3>
       <div className="mt-3 flex flex-wrap gap-2">
         {dimensiones.map(([clave, dim]) => (
@@ -93,7 +73,7 @@ export async function MarketRegimeSection() {
             </summary>
             <div className="mt-2 max-w-xs text-xs leading-relaxed text-text-muted">
               <p>{CONCEPTOS[clave].explicacion}</p>
-              {dim.nota && <p className="mt-1 text-text">Hoy: {dim.nota}</p>}
+              {dim.nota && <p className="mt-1 text-text">{t("regime.today")}: {dim.nota}</p>}
             </div>
           </details>
         ))}
@@ -102,13 +82,13 @@ export async function MarketRegimeSection() {
       {(report.swing || report.position || report.long_term) && (
         <div className="mt-8">
           <h3 className="font-display text-sm font-medium uppercase tracking-wide text-text-muted">
-            The Three Horizons
+            {t("regime.threeHorizons")}
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
-              { nombre: "Swing", span: "Días → Semanas", cuerpo: report.swing, href: "/swing" },
-              { nombre: "Position", span: "Semanas → Meses", cuerpo: report.position, href: "/position" },
-              { nombre: "Long Term", span: "Meses → Años", cuerpo: report.long_term, href: "/long-term" },
+              { nombre: t("horizon.swing.label"), span: t("horizon.swing.desc"), cuerpo: report.swing, href: "/swing" },
+              { nombre: t("horizon.position.label"), span: t("horizon.position.desc"), cuerpo: report.position, href: "/position" },
+              { nombre: t("horizon.longTerm.label"), span: t("horizon.longTerm.desc"), cuerpo: report.long_term, href: "/long-term" },
             ].map((h) => (
               <div key={h.nombre} className="flex flex-col rounded-lg border border-border p-4">
                 <p className="font-display text-sm font-medium text-text">{h.nombre}</p>
@@ -116,13 +96,13 @@ export async function MarketRegimeSection() {
                 {h.cuerpo ? (
                   <p className="mt-2 text-xs leading-relaxed text-text-muted">{h.cuerpo}</p>
                 ) : (
-                  <p className="mt-2 text-xs text-text-muted">Próximamente.</p>
+                  <p className="mt-2 text-xs text-text-muted">{t("regime.comingSoon")}</p>
                 )}
                 <Link
                   href={h.href}
                   className="mt-3 pt-1 text-xs font-medium text-green-bright hover:underline"
                 >
-                  Ver {h.nombre} completo →
+                  {t("regime.viewFull").replace("{horizon}", h.nombre)}
                 </Link>
               </div>
             ))}

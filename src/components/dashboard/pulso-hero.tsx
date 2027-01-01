@@ -1,21 +1,25 @@
 import Link from "next/link";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
-const HORIZONTES = [
-  { label: "Swing", desc: "Días → semanas", href: "/swing" },
-  { label: "Position", desc: "Semanas → meses", href: "/position" },
-  { label: "Long Term", desc: "Meses → años", href: "/long-term" },
-];
+export async function PulsoHero() {
+  const locale = await getServerLocale();
+  const t = await getServerT();
 
-const PERIODICAS = [
-  { label: "Weekly Outlook", href: "/weekly-outlook" },
-  { label: "Weekly Review", href: "/weekly-review" },
-  { label: "Monthly Review", href: "/monthly-review" },
-  { label: "Lo más importante de la semana", href: "/economia-semanal" },
-  { label: "Lo que se espera", href: "/lo-que-se-espera" },
-];
+  const HORIZONTES = [
+    { label: t("horizon.swing.label"), desc: t("horizon.swing.desc"), href: "/swing" },
+    { label: t("horizon.position.label"), desc: t("horizon.position.desc"), href: "/position" },
+    { label: t("horizon.longTerm.label"), desc: t("horizon.longTerm.desc"), href: "/long-term" },
+  ];
 
-export function PulsoHero() {
-  const fecha = new Intl.DateTimeFormat("es-MX", {
+  const PERIODICAS = [
+    { label: t("periodic.weeklyOutlook"), href: "/weekly-outlook" },
+    { label: t("periodic.weeklyReview"), href: "/weekly-review" },
+    { label: t("periodic.monthlyReview"), href: "/monthly-review" },
+    { label: t("periodic.economiaSemanal"), href: "/economia-semanal" },
+    { label: t("periodic.loQueSeEspera"), href: "/lo-que-se-espera" },
+  ];
+
+  const fecha = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -24,15 +28,13 @@ export function PulsoHero() {
   return (
     <div className="flex flex-col items-center gap-6 border-b border-border pb-10 text-center">
       <span className="font-data text-xs uppercase tracking-widest text-text-muted">
-        Market Pulse · {fecha}
+        {t("home.marketPulse")} · {fecha}
       </span>
       <h1 className="max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-text md:text-5xl">
-        Qué pasó. Qué cambió. <span className="text-green-bright">Qué importa.</span>
+        {t("home.heroTitle1")} <span className="text-green-bright">{t("home.heroTitle2")}</span>
       </h1>
       <p className="max-w-xl text-sm leading-relaxed text-text-muted">
-        El sistema de inteligencia de mercados de Alfia — sin predicciones ni
-        recomendaciones de compra/venta. Solo lo que necesitas para construir
-        tu propio criterio, en tres horizontes: Swing, Position y Long Term.
+        {t("home.heroDesc")}
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -50,7 +52,7 @@ export function PulsoHero() {
           href="/screener"
           className="rounded-full bg-green-bright px-4 py-2 text-xs font-medium text-bg hover:opacity-90"
         >
-          Screener →
+          {t("home.screenerArrow")}
         </Link>
       </div>
 

@@ -15,6 +15,7 @@ import { HomeScreenerSection } from "@/components/dashboard/home-screener-sectio
 import { PulsoCards } from "@/components/dashboard/pulso-cards";
 import { WeeklyCalendarSection } from "@/components/dashboard/weekly-calendar-section";
 import type { Profile, SentimentVote } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 type QuickLink = {
   href: string;
@@ -25,12 +26,14 @@ type QuickLink = {
   proOnly?: boolean;
 };
 
-const QUICK_LINKS: QuickLink[] = [
-  { href: "/portafolio", label: "Mi Portafolio", description: "Tus posiciones, riesgo y correlación reunidos", requiresAuth: true, plusOnly: true },
-  { href: "/screener", label: "Screener", description: "Filtra activos por retorno y riesgo" },
-  { href: "/watchlist", label: "Watchlist", description: "Sigue tus activos favoritos", requiresAuth: true },
-  { href: "/chat", label: "Chat de inversión", description: "Pregunta y corre análisis a demanda", requiresAuth: true, proOnly: true },
-];
+function quickLinksFor(t: (key: string) => string): QuickLink[] {
+  return [
+    { href: "/portafolio", label: t("quickLink.portafolio.label"), description: t("quickLink.portafolio.desc"), requiresAuth: true, plusOnly: true },
+    { href: "/screener", label: t("quickLink.screener.label"), description: t("quickLink.screener.desc") },
+    { href: "/watchlist", label: t("quickLink.watchlist.label"), description: t("quickLink.watchlist.desc"), requiresAuth: true },
+    { href: "/chat", label: t("quickLink.chat.label"), description: t("quickLink.chat.desc"), requiresAuth: true, proOnly: true },
+  ];
+}
 
 /**
  * Pulso de mercado -- el contenido real de Alfia (sentimiento, riesgo,
@@ -40,6 +43,9 @@ const QUICK_LINKS: QuickLink[] = [
  */
 export async function DashboardContent() {
   const supabase = await createClient();
+  const locale = await getServerLocale();
+  const t = await getServerT();
+  const QUICK_LINKS = quickLinksFor(t);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -63,7 +69,7 @@ export async function DashboardContent() {
     return true;
   });
 
-  const today = new Intl.DateTimeFormat("es", {
+  const today = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -107,10 +113,10 @@ export async function DashboardContent() {
           <div className="p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-lg font-medium text-text">
-                Resumen del mercado
+                {t("home.marketSummary")}
               </h2>
               <p className="text-xs text-text-muted">
-                Actualizado: {new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}
+                {t("home.updated")}: {new Date().toLocaleTimeString(locale === "en" ? "en-US" : "es", { hour: "2-digit", minute: "2-digit" })}
               </p>
             </div>
             <ol className="mt-3 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
@@ -122,7 +128,7 @@ export async function DashboardContent() {
             {report.featured && (
               <div className="mt-4 border-t border-border pt-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-gold">
-                  En detalle: {report.featured.symbol}
+                  {t("home.inDetail")}: {report.featured.symbol}
                 </p>
                 <div className="mt-2 flex flex-col gap-1.5">
                   {report.featured.detail.map((line, i) => (
@@ -138,7 +144,7 @@ export async function DashboardContent() {
               href="/reporte"
               className="mt-4 inline-block text-sm font-medium text-green-bright hover:underline"
             >
-              Ver reporte completo →
+              {t("home.viewFullReport")}
             </Link>
             <Disclaimer className="mt-4" />
           </div>
@@ -152,7 +158,7 @@ export async function DashboardContent() {
       <WeeklyCalendarSection />
 
       <section>
-        <h2 className="font-display text-lg font-medium text-text">Analíticos</h2>
+        <h2 className="font-display text-lg font-medium text-text">{t("home.analytics")}</h2>
         <div className="mt-4 divide-y divide-border border-y border-border">
           {quickLinks.map((link) => (
             <Link
@@ -173,7 +179,7 @@ export async function DashboardContent() {
 
       <section>
         <h2 className="font-display text-lg font-medium text-text">
-          Noticias con sentimiento
+          {t("home.newsWithSentiment")}
         </h2>
         <div className="mt-4">
           <NewsFeed limit={isFree ? 1 : undefined} hero />

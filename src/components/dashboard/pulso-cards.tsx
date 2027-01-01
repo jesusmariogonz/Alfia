@@ -3,6 +3,8 @@ import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
 import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
 import { proximaCorrida, formatProximaCorrida, type PulsoTipoSchedule } from "@/lib/analytics/pulso-schedule";
 import type { PulsoReportTipo } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
+import type { Locale } from "@/i18n/dictionaries";
 
 type TarjetaDef = {
   scheduleTipo: PulsoTipoSchedule;
@@ -12,14 +14,16 @@ type TarjetaDef = {
   reporteTipo?: PulsoReportTipo;
 };
 
-const TARJETAS: TarjetaDef[] = [
-  { scheduleTipo: "market_regime", etiqueta: "Daily", cuando: "Lun-Vie · 7:24", href: "/" },
-  { scheduleTipo: "weekly_review", etiqueta: "Weekly Review", cuando: "Viernes · 16:00", href: "/weekly-review", reporteTipo: "weekly_review" },
-  { scheduleTipo: "weekly_outlook", etiqueta: "Weekly Outlook", cuando: "Domingo · 12:00", href: "/weekly-outlook", reporteTipo: "weekly_outlook" },
-  { scheduleTipo: "monthly_review", etiqueta: "Monthly Review", cuando: "Día 1 de mes · 7:00", href: "/monthly-review", reporteTipo: "monthly_review" },
-  { scheduleTipo: "economia_semanal", etiqueta: "Economía semanal", cuando: "Viernes · 13:45", href: "/economia-semanal", reporteTipo: "economia_semanal" },
-  { scheduleTipo: "lo_que_se_espera", etiqueta: "Lo que se espera", cuando: "Domingo · 18:00", href: "/lo-que-se-espera", reporteTipo: "lo_que_se_espera" },
-];
+function tarjetas(t: (key: string) => string): TarjetaDef[] {
+  return [
+    { scheduleTipo: "market_regime", etiqueta: t("pulsoCards.daily"), cuando: "Lun-Vie · 7:24", href: "/" },
+    { scheduleTipo: "weekly_review", etiqueta: t("periodic.weeklyReview"), cuando: "Viernes · 16:00", href: "/weekly-review", reporteTipo: "weekly_review" },
+    { scheduleTipo: "weekly_outlook", etiqueta: t("periodic.weeklyOutlook"), cuando: "Domingo · 12:00", href: "/weekly-outlook", reporteTipo: "weekly_outlook" },
+    { scheduleTipo: "monthly_review", etiqueta: t("periodic.monthlyReview"), cuando: "Día 1 de mes · 7:00", href: "/monthly-review", reporteTipo: "monthly_review" },
+    { scheduleTipo: "economia_semanal", etiqueta: t("pulsoCards.economiaSemanal"), cuando: "Viernes · 13:45", href: "/economia-semanal", reporteTipo: "economia_semanal" },
+    { scheduleTipo: "lo_que_se_espera", etiqueta: t("pulsoCards.loQueSeEspera"), cuando: "Domingo · 18:00", href: "/lo-que-se-espera", reporteTipo: "lo_que_se_espera" },
+  ];
+}
 
 function tituloDe(tipo: PulsoTipoSchedule, contenido: Record<string, unknown> | null): string {
   if (!contenido) return "";
@@ -28,7 +32,7 @@ function tituloDe(tipo: PulsoTipoSchedule, contenido: Record<string, unknown> | 
   return r.resumen ?? "";
 }
 
-async function Tarjeta({ def }: { def: TarjetaDef }) {
+async function Tarjeta({ def, locale, t }: { def: TarjetaDef; locale: Locale; t: (key: string) => string }) {
   const proxima = formatProximaCorrida(proximaCorrida(def.scheduleTipo));
 
   let fecha: string | null = null;
@@ -52,8 +56,8 @@ async function Tarjeta({ def }: { def: TarjetaDef }) {
       <div className="flex flex-col gap-1 rounded-lg border border-border p-4">
         <span className="text-xs font-medium uppercase tracking-wide text-gold">{def.etiqueta}</span>
         <span className="text-xs text-text-muted">{def.cuando}</span>
-        <span className="mt-1 text-sm text-text-muted">Próximamente</span>
-        <span className="mt-auto pt-2 text-[11px] text-text-muted">Próxima: {proxima}</span>
+        <span className="mt-1 text-sm text-text-muted">{t("pulsoCards.comingSoon")}</span>
+        <span className="mt-auto pt-2 text-[11px] text-text-muted">{t("pulsoCards.next")}: {proxima}</span>
       </div>
     );
   }
@@ -64,26 +68,30 @@ async function Tarjeta({ def }: { def: TarjetaDef }) {
       <span className="text-xs text-text-muted">{def.cuando}</span>
       {titulo && <p className="mt-1 text-sm leading-snug text-text">{titulo}</p>}
       <span className="text-[11px] text-text-muted">
-        {new Date(`${fecha}T00:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}
+        {new Date(`${fecha}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" })}
       </span>
-      <span className="mt-auto pt-2 text-[11px] text-text-muted">Próxima: {proxima}</span>
+      <span className="mt-auto pt-2 text-[11px] text-text-muted">{t("pulsoCards.next")}: {proxima}</span>
     </Link>
   );
 }
 
 export async function PulsoCards() {
+  const locale = await getServerLocale();
+  const t = await getServerT();
+  const TARJETAS = tarjetas(t);
+
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg font-medium text-text">Pulso de mercado</h2>
+        <h2 className="font-display text-lg font-medium text-text">{t("pulsoCards.title")}</h2>
         <Link href="/notas" className="text-xs font-medium text-green-bright hover:underline">
-          Ver todas las notas →
+          {t("pulsoCards.viewAllNotes")}
         </Link>
       </div>
-      <p className="mt-1 text-sm text-text-muted">Qué pasó. Qué cambió. Qué importa.</p>
+      <p className="mt-1 text-sm text-text-muted">{t("pulsoCards.subtitle")}</p>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TARJETAS.map((def) => (
-          <Tarjeta key={def.scheduleTipo} def={def} />
+          <Tarjeta key={def.scheduleTipo} def={def} locale={locale} t={t} />
         ))}
       </div>
     </section>

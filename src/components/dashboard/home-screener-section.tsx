@@ -4,12 +4,14 @@ import { computeRiskMetrics } from "@/lib/analytics/metrics";
 import { computeAlfiaScore } from "@/lib/analytics/score";
 import { ScreenerClient } from "@/components/analytics/screener-client";
 import type { ScreenerRow } from "@/components/analytics/screener-table";
+import { getServerT } from "@/i18n/server";
 
 const SIMBOLOS_DESTACADOS = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA", "SPY", "QQQ"];
 
 /** Versión compacta del screener para el fondo del home -- Magníficas 7 y
  *  algunos más, con datos reales, igual que en jgonzalez.app/pulso-mercado. */
 export async function HomeScreenerSection() {
+  const t = await getServerT();
   const universe = UNIVERSE.filter((a) => SIMBOLOS_DESTACADOS.includes(a.symbol));
 
   const rows: ScreenerRow[] = await Promise.all(
@@ -40,10 +42,10 @@ export async function HomeScreenerSection() {
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-lg font-medium text-text">
-          Magníficas 7 y más, con datos reales
+          {t("screener.magnificent7")}
         </h2>
         <Link href="/screener" className="text-sm font-medium text-green-bright hover:underline">
-          Ver screener completo →
+          {t("screener.viewFull")}
         </Link>
       </div>
       <div className="mt-4">

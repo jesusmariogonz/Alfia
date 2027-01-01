@@ -1,6 +1,7 @@
 import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
 import { EventoTable } from "@/components/dashboard/evento-table";
 import type { PulsoWeeklyContenido, EventoCalendario } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 function renderBloque(valor: EventoCalendario[] | string) {
   if (typeof valor === "string") {
@@ -26,15 +27,18 @@ export async function WeeklyCalendarSection() {
   const contenido = reporte.contenido as PulsoWeeklyContenido;
   if (!contenido.calendarioEconomico && !contenido.calendarioResultados) return null;
 
+  const locale = await getServerLocale();
+  const t = await getServerT();
+
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-lg font-medium text-text">
-          Calendario económico de la semana
+          {t("calendar.title")}
         </h2>
         <p className="text-xs text-text-muted">
-          Semana del{" "}
-          {new Date(`${reporte.periodo_inicio}T00:00:00Z`).toLocaleDateString("es-MX", {
+          {t("calendar.weekOf")}{" "}
+          {new Date(`${reporte.periodo_inicio}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
             day: "numeric",
             month: "long",
           })}
@@ -44,7 +48,7 @@ export async function WeeklyCalendarSection() {
         {contenido.calendarioEconomico && (
           <div>
             <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              Fed · Banxico · datos económicos
+              {t("calendar.fedData")}
             </h3>
             {renderBloque(contenido.calendarioEconomico)}
           </div>
@@ -52,7 +56,7 @@ export async function WeeklyCalendarSection() {
         {contenido.calendarioResultados && (
           <div>
             <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              Reportes de resultados
+              {t("calendar.earnings")}
             </h3>
             {renderBloque(contenido.calendarioResultados)}
           </div>
