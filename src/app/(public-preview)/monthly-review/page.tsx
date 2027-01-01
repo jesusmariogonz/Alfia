@@ -9,10 +9,10 @@ export default function MonthlyReviewPage() {
       campos={[
         { clave: "resumen", etiqueta: "Resumen" },
         { clave: "marketRegime", etiqueta: "Market Regime" },
-        { clave: "rotacionSectorial", etiqueta: "Rotación sectorial" },
-        { clave: "temasEstructurales", etiqueta: "Temas estructurales" },
+        { clave: "swing", etiqueta: "Swing" },
+        { clave: "position", etiqueta: "Position" },
+        { clave: "longTerm", etiqueta: "Thesis Tracker" },
         { clave: "queCambio", etiqueta: "Qué cambió" },
-        { clave: "mesSiguiente", etiqueta: "El mes que viene" },
         { clave: "fuentesDatos", etiqueta: "Fuentes de datos" },
       ]}
     />

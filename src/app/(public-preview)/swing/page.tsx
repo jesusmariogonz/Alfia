@@ -5,7 +5,11 @@ export default function SwingPage() {
     <HorizonPage
       titulo="Swing"
       descripcion="Horizonte de días a semanas: qué vigilar en el corto plazo, sin predicciones ni recomendaciones de compra/venta."
-      campo="swing"
+      campoDiario="swing"
+      tituloContexto="Market Context"
+      tituloDiario="Today's Setups"
+      tituloRadar="Swing Radar"
+      campoRadar="swing"
     />
   );
 }

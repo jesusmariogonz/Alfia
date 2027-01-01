@@ -178,10 +178,11 @@ export type PulsoWeeklyContenido = {
 export type PulsoMonthlyContenido = {
   resumen: string;
   marketRegime: string;
-  rotacionSectorial: string;
-  temasEstructurales: string;
+  swing: string;
+  position: string;
+  /** Thesis Tracker: tesis anterior, nueva info, qué cambió, evidencia. */
+  longTerm: string;
   queCambio: string;
-  mesSiguiente: string;
   fuentesDatos: string;
 };
 

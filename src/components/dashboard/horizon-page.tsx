@@ -1,17 +1,41 @@
 import Link from "next/link";
 import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
+import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import { HorizonteBloque } from "@/components/dashboard/horizonte-bloque";
+import type { PulsoWeeklyContenido, PulsoMonthlyContenido } from "@/types/database";
 
-export async function HorizonPage({
-  titulo,
-  descripcion,
-  campo,
-}: {
+function fechaLarga(fecha: string) {
+  return new Date(`${fecha}T00:00:00Z`).toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+type HorizonteConfig = {
   titulo: string;
   descripcion: string;
-  campo: "swing" | "position" | "long_term";
-}) {
-  const report = await getUltimoMarketRegimeReport();
-  const texto = report?.[campo];
+  campoDiario: "swing" | "position" | "long_term";
+  /** Swing/Position: bloque extra con la narrativa general del día antes
+   *  del campo específico. Long Term no lo usa (el campoDiario ya ES la
+   *  vista estructural, sin narrativa genérica encima). */
+  tituloContexto?: string;
+  tituloDiario: string;
+  tituloRadar: string;
+  campoRadar: "swing" | "position" | "longTerm";
+  /** Solo Long Term: además del Weekly Outlook, lee el Monthly Review. */
+  tituloMensual?: string;
+};
+
+export async function HorizonPage({ titulo, descripcion, campoDiario, tituloContexto, tituloDiario, tituloRadar, campoRadar, tituloMensual }: HorizonteConfig) {
+  const [regime, weeklyOutlook, monthlyReview] = await Promise.all([
+    getUltimoMarketRegimeReport(),
+    getUltimoPulsoReport("weekly_outlook"),
+    tituloMensual ? getUltimoPulsoReport("monthly_review") : Promise.resolve(null),
+  ]);
+
+  const weeklyContenido = weeklyOutlook?.contenido as PulsoWeeklyContenido | undefined;
+  const monthlyContenido = monthlyReview?.contenido as PulsoMonthlyContenido | undefined;
 
   return (
     <div>
@@ -21,28 +45,36 @@ export async function HorizonPage({
       <h1 className="mt-1 font-display text-2xl font-semibold text-text">{titulo}</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">{descripcion}</p>
 
-      {texto ? (
-        <div className="mt-6 flex flex-col gap-3 text-sm leading-relaxed text-text">
-          {texto.split("\n").filter(Boolean).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          {report && (
-            <p className="mt-4 text-xs text-text-muted">
-              Del análisis del{" "}
-              {new Date(report.report_date).toLocaleDateString("es-MX", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-              .
-            </p>
-          )}
-        </div>
-      ) : (
-        <p className="mt-6 text-sm text-text-muted">
-          Todavía no se ha publicado el análisis de hoy. Vuelve más tarde.
-        </p>
-      )}
+      <div className="mt-6 flex flex-col gap-5">
+        {tituloContexto && (
+          <HorizonteBloque
+            titulo={tituloContexto}
+            fuente={regime ? fechaLarga(regime.report_date) : null}
+            texto={regime?.que_importo_hoy}
+            vacio="Todavía no se ha publicado el Market Regime de hoy para dar contexto."
+          />
+        )}
+        <HorizonteBloque
+          titulo={tituloDiario}
+          fuente={regime ? fechaLarga(regime.report_date) : null}
+          texto={regime?.[campoDiario]}
+          vacio={`Todavía no hay un Market Regime publicado con ${tituloDiario}.`}
+        />
+        <HorizonteBloque
+          titulo={tituloRadar}
+          fuente={weeklyOutlook ? `Semana del ${fechaLarga(weeklyOutlook.periodo_inicio)}` : null}
+          texto={weeklyContenido?.[campoRadar]}
+          vacio={`Todavía no hay un Weekly Outlook publicado con ${tituloRadar}.`}
+        />
+        {tituloMensual && (
+          <HorizonteBloque
+            titulo={tituloMensual}
+            fuente={monthlyReview ? fechaLarga(monthlyReview.periodo_inicio) : null}
+            texto={monthlyContenido?.longTerm}
+            vacio={`Todavía no hay un Monthly Review publicado con ${tituloMensual}.`}
+          />
+        )}
+      </div>
     </div>
   );
 }

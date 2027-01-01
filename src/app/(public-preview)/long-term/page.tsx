@@ -5,7 +5,11 @@ export default function LongTermPage() {
     <HorizonPage
       titulo="Long Term"
       descripcion="Horizonte de meses a años: el panorama de fondo, sin predicciones ni recomendaciones de compra/venta."
-      campo="long_term"
+      campoDiario="long_term"
+      tituloDiario="Structural View"
+      tituloRadar="Themes to Watch"
+      campoRadar="longTerm"
+      tituloMensual="Thesis Changes"
     />
   );
 }

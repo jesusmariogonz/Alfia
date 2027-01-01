@@ -5,7 +5,11 @@ export default function PositionPage() {
     <HorizonPage
       titulo="Position"
       descripcion="Horizonte de semanas a meses: tesis en construcción y catalizadores a vigilar, sin predicciones ni recomendaciones de compra/venta."
-      campo="position"
+      campoDiario="position"
+      tituloContexto="Market Trend"
+      tituloDiario="This Week"
+      tituloRadar="Position Radar"
+      campoRadar="position"
     />
   );
 }
