@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
-import { CAMPOS_POR_TIPO, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
+import { camposPorTipo, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
 import { EventoTable } from "@/components/dashboard/evento-table";
 import type { EventoCalendario, PulsoReportTipo } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 function renderCampo(valor: unknown): React.ReactNode {
   if (Array.isArray(valor)) {
@@ -22,22 +23,23 @@ function renderCampo(valor: unknown): React.ReactNode {
 
 export async function PulsoReportPage({
   titulo,
-  descripcion,
   tipo,
 }: {
   titulo: string;
-  descripcion: string;
   tipo: PulsoReportTipo;
 }) {
+  const locale = await getServerLocale();
+  const t = await getServerT();
+  const descripcion = t(`pulsoReport.${tipo}.descripcion`);
   const reporte = await getUltimoPulsoReport(tipo);
-  const campos = CAMPOS_POR_TIPO[tipo];
+  const campos = camposPorTipo(t)[tipo];
   const clavesTabla = new Set(CAMPOS_TABLA[tipo] ?? []);
 
   return (
     <div>
       <p className="text-xs text-text-muted">
-        <Link href="/" className="hover:underline">Market Pulse</Link> ·{" "}
-        <Link href="/notas" className="hover:underline">Notas</Link> · {titulo}
+        <Link href="/" className="hover:underline">{t("home.marketPulse")}</Link> ·{" "}
+        <Link href="/notas" className="hover:underline">{t("breadcrumb.notas")}</Link> · {titulo}
       </p>
       <h1 className="mt-1 font-display text-2xl font-semibold text-text">{titulo}</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">{descripcion}</p>
@@ -64,21 +66,21 @@ export async function PulsoReportPage({
 
           {reporte.postura && (
             <div>
-              <h2 className="font-display text-sm font-semibold text-text">Postura</h2>
+              <h2 className="font-display text-sm font-semibold text-text">{t("pulsoReport.postura.titulo")}</h2>
               <p className="mt-2 text-sm text-text">{reporte.postura.pregunta}</p>
-              <p className="mt-2 text-sm text-data-up">A favor: {reporte.postura.aFavor}</p>
-              <p className="mt-1 text-sm text-data-down">En contra: {reporte.postura.enContra}</p>
+              <p className="mt-2 text-sm text-data-up">{t("pulsoReport.aFavor")} {reporte.postura.aFavor}</p>
+              <p className="mt-1 text-sm text-data-down">{t("pulsoReport.enContra")} {reporte.postura.enContra}</p>
             </div>
           )}
 
           <p className="text-xs text-text-muted">
-            Periodo {new Date(reporte.periodo_inicio).toLocaleDateString("es-MX")} –{" "}
-            {new Date(reporte.periodo_fin).toLocaleDateString("es-MX")}.
+            {t("pulsoReport.periodo")} {new Date(reporte.periodo_inicio).toLocaleDateString(locale === "en" ? "en-US" : "es-MX")} –{" "}
+            {new Date(reporte.periodo_fin).toLocaleDateString(locale === "en" ? "en-US" : "es-MX")}.
           </p>
         </div>
       ) : (
         <p className="mt-6 text-sm text-text-muted">
-          Todavía no se ha publicado esta pieza. Vuelve más tarde.
+          {t("pulsoReport.vacio")}
         </p>
       )}
     </div>

@@ -44,7 +44,7 @@ function useContador(destino: number, ms = 900): number {
   return v;
 }
 
-function Sparkline({ historial, color }: { historial: { score: number }[]; color: string }) {
+function Sparkline({ historial, color, ariaLabel }: { historial: { score: number }[]; color: string; ariaLabel: string }) {
   if (!historial || historial.length < 3) return null;
   const W = 220;
   const H = 38;
@@ -56,7 +56,7 @@ function Sparkline({ historial, color }: { historial: { score: number }[]; color
   const d = historial.map((h, i) => `${i === 0 ? "M" : "L"} ${xs(i).toFixed(1)} ${ys(h.score).toFixed(1)}`).join(" ");
   const ult = historial[n - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto mt-3 block" role="img" aria-label={`Historial de los últimos ${n} días`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto mt-3 block" role="img" aria-label={ariaLabel}>
       <path d={d} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={xs(n - 1)} cy={ys(ult.score)} r="3" fill={color} />
     </svg>
@@ -76,6 +76,7 @@ export function RiskGauge({
   aviso,
   ultima,
   fechaDatos,
+  labels,
 }: {
   score: number;
   nivel: string;
@@ -89,6 +90,19 @@ export function RiskGauge({
   aviso: string;
   ultima: string;
   fechaDatos: string;
+  labels: {
+    titulo: string;
+    experimental: string;
+    vsAyer: string;
+    ultimosDias: string;
+    ocultarDetalle: string;
+    porQue: string;
+    sinDatos: string;
+    ultimaActualizacion: string;
+    datosAlCierre: string;
+    historial: string;
+    ariaScore: string;
+  };
 }) {
   const [abierto, setAbierto] = useState(false);
   const valor = useContador(score);
@@ -98,13 +112,13 @@ export function RiskGauge({
   return (
     <div className="p-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-text">Riesgo y volatilidad</p>
+        <p className="text-sm font-medium text-text">{labels.titulo}</p>
         <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-text-muted">
-          Experimental
+          {labels.experimental}
         </span>
       </div>
 
-      <svg viewBox="0 0 220 124" className="mx-auto mt-2 w-full max-w-[260px]" role="img" aria-label={`Riesgo de mercado: ${score} de 100, nivel ${nivel}`}>
+      <svg viewBox="0 0 220 124" className="mx-auto mt-2 w-full max-w-[260px]" role="img" aria-label={labels.ariaScore}>
         {NIVELES.map((b, i) => (
           <path key={b.nombre} d={arco(i / 5, (i + 1) / 5)} fill={b.color} opacity="0.92" stroke="var(--surface)" strokeWidth="2" />
         ))}
@@ -120,13 +134,13 @@ export function RiskGauge({
         <span className="font-data text-4xl font-semibold" style={{ color }}>{valor}</span>
         <span className="text-sm font-medium uppercase tracking-wide" style={{ color }}>{nivel}</span>
         <span className={`text-xs ${delta1d > 0 ? "text-data-down" : delta1d < 0 ? "text-data-up" : "text-text-muted"}`}>
-          {delta1d > 0 ? "▲" : delta1d < 0 ? "▼" : "•"} {delta1d > 0 ? "+" : ""}{delta1d} vs. ayer
+          {delta1d > 0 ? "▲" : delta1d < 0 ? "▼" : "•"} {delta1d > 0 ? "+" : ""}{delta1d} {labels.vsAyer}
         </span>
       </div>
 
-      <Sparkline historial={historial} color={color} />
+      <Sparkline historial={historial} color={color} ariaLabel={labels.historial} />
       <p className="mt-1 text-center text-[11px] text-text-muted">
-        últimos {historial.length} días (escala ajustada al rango)
+        {labels.ultimosDias}
       </p>
 
       <div className="mt-3 flex justify-center">
@@ -136,7 +150,7 @@ export function RiskGauge({
           aria-expanded={abierto}
           className="rounded-md border border-border px-3 py-1 text-xs text-text hover:bg-surface-2"
         >
-          {abierto ? "Ocultar detalle" : "¿Por qué?"}
+          {abierto ? labels.ocultarDetalle : labels.porQue}
         </button>
       </div>
 
@@ -159,7 +173,7 @@ export function RiskGauge({
           })}
           {faltantes.length > 0 && (
             <p className="text-xs text-text-muted">
-              Sin datos hoy para: {faltantes.join(", ")}; el puntaje usa los componentes disponibles.
+              {labels.sinDatos}
             </p>
           )}
           <p className="text-xs text-text-muted">{metodo}</p>
@@ -167,8 +181,8 @@ export function RiskGauge({
       )}
 
       <div className="mt-4 flex flex-col gap-0.5 border-t border-border pt-3 text-[11px] text-text-muted">
-        <span>Última actualización: {ultima}</span>
-        <span>Datos al cierre del {fechaDatos}</span>
+        <span>{labels.ultimaActualizacion} {ultima}</span>
+        <span>{labels.datosAlCierre} {fechaDatos}</span>
       </div>
       <p className="mt-2 text-[11px] text-text-muted">{aviso}</p>
     </div>

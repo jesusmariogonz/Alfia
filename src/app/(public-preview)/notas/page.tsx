@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { listarPulsoReports } from "@/lib/analytics/pulso-reports";
 import { NotaCard } from "@/components/dashboard/nota-card";
+import { getServerT } from "@/i18n/server";
 
 export default async function NotasPage() {
-  const reportes = await listarPulsoReports(60);
+  const [reportes, t] = await Promise.all([listarPulsoReports(60), getServerT()]);
 
   return (
     <div>
       <p className="text-xs text-text-muted">
-        <Link href="/" className="hover:underline">Market Pulse</Link> · Notas
+        <Link href="/" className="hover:underline">{t("home.marketPulse")}</Link> · {t("breadcrumb.notas")}
       </p>
-      <h1 className="mt-1 font-display text-2xl font-semibold text-text">Notas</h1>
+      <h1 className="mt-1 font-display text-2xl font-semibold text-text">{t("notas.titulo")}</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">
-        El archivo de Pulso de Mercado: Weekly Outlook, Weekly Review, Monthly Review, Economía
-        semanal y Lo que se espera, todas en un solo lugar.
+        {t("notas.descripcion")}
       </p>
 
       {reportes.length ? (
@@ -23,7 +23,7 @@ export default async function NotasPage() {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-sm text-text-muted">Todavía no se ha publicado ninguna nota.</p>
+        <p className="mt-6 text-sm text-text-muted">{t("notas.vacio")}</p>
       )}
     </div>
   );

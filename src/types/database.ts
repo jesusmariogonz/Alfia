@@ -237,16 +237,17 @@ export type PulsoReport = {
 };
 
 /** Título y descripción corta por tipo, para el archivo de notas. */
-export const PULSO_TIPO_INFO: Record<
-  PulsoReportTipo,
-  { titulo: string; href: string }
-> = {
-  weekly_outlook: { titulo: "Weekly Outlook", href: "/weekly-outlook" },
-  weekly_review: { titulo: "Weekly Review", href: "/weekly-review" },
-  monthly_review: { titulo: "Monthly Review", href: "/monthly-review" },
-  economia_semanal: { titulo: "Lo más importante de esta semana", href: "/economia-semanal" },
-  lo_que_se_espera: { titulo: "Lo que se espera esta semana", href: "/lo-que-se-espera" },
-};
+export function PULSO_TIPO_INFO(
+  t: (key: string) => string,
+): Record<PulsoReportTipo, { titulo: string; href: string }> {
+  return {
+    weekly_outlook: { titulo: "Weekly Outlook", href: "/weekly-outlook" },
+    weekly_review: { titulo: "Weekly Review", href: "/weekly-review" },
+    monthly_review: { titulo: "Monthly Review", href: "/monthly-review" },
+    economia_semanal: { titulo: t("periodic.economiaSemanal"), href: "/economia-semanal" },
+    lo_que_se_espera: { titulo: t("periodic.loQueSeEspera"), href: "/lo-que-se-espera" },
+  };
+}
 
 export type NewsItem = {
   id: string;

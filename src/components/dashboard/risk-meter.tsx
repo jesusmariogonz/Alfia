@@ -1,30 +1,36 @@
 import { calcularMedidor, NIVELES } from "@/lib/analytics/risk-meter";
 import { RiskGauge } from "@/components/dashboard/risk-gauge";
-
-const ETIQUETAS: Record<string, string> = {
-  implicita: "Volatilidad implícita",
-  realizada: "Volatilidad realizada",
-  drawdown: "Caída desde máximos",
-  correlacion: "Correlación entre activos",
-  cola: "Riesgo de cola",
-  estres: "Estrés de mercado",
-};
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 export async function RiskMeter() {
-  const resultado = await calcularMedidor({ dias: 90 });
+  const [resultado, locale, t] = await Promise.all([
+    calcularMedidor({ dias: 90 }),
+    getServerLocale(),
+    getServerT(),
+  ]);
+
+  const ETIQUETAS: Record<string, string> = {
+    implicita: t("riskLabel.implicita"),
+    realizada: t("riskLabel.realizada"),
+    drawdown: t("riskLabel.drawdown"),
+    correlacion: t("riskLabel.correlacion"),
+    cola: t("riskLabel.cola"),
+    estres: t("riskLabel.estres"),
+  };
 
   if (!resultado.ok) {
     return (
       <div className="p-6">
         <p className="text-sm text-text-muted">
-          Medidor de riesgo no disponible por ahora: {resultado.error}
+          {t("riskMeter.noDisponible").replace("{error}", resultado.error)}
         </p>
       </div>
     );
   }
 
   const nivel = NIVELES[resultado.nivelIndice];
-  const ultima = new Date(resultado.calculadoEn).toLocaleString("es-MX", {
+  const dateLocale = locale === "en" ? "en-US" : "es-MX";
+  const ultima = new Date(resultado.calculadoEn).toLocaleString(dateLocale, {
     timeZone: "America/Mexico_City",
     day: "numeric",
     month: "short",
@@ -32,7 +38,7 @@ export async function RiskMeter() {
     minute: "2-digit",
   });
   const fechaDatos = new Date(`${resultado.historial[resultado.historial.length - 1]?.fecha ?? ""}T12:00:00Z`)
-    .toLocaleDateString("es-MX", { timeZone: "UTC", day: "numeric", month: "short" })
+    .toLocaleDateString(dateLocale, { timeZone: "UTC", day: "numeric", month: "short" })
     .replace(".", "");
 
   return (
@@ -49,6 +55,21 @@ export async function RiskMeter() {
       aviso={resultado.aviso}
       ultima={`${ultima} (CDMX)`}
       fechaDatos={fechaDatos}
+      labels={{
+        titulo: t("riskGauge.titulo"),
+        experimental: t("riskGauge.experimental"),
+        vsAyer: t("riskGauge.vsAyer"),
+        ultimosDias: t("riskGauge.ultimosDias").replace("{n}", String(resultado.historial.length)),
+        ocultarDetalle: t("riskGauge.ocultarDetalle"),
+        porQue: t("riskGauge.porQue"),
+        sinDatos: t("riskGauge.sinDatos").replace("{lista}", resultado.faltantes.join(", ")),
+        ultimaActualizacion: t("riskGauge.ultimaActualizacion"),
+        datosAlCierre: t("riskGauge.datosAlCierre"),
+        historial: t("riskGauge.historial").replace("{n}", String(resultado.historial.length)),
+        ariaScore: t("riskGauge.ariaScore")
+          .replace("{score}", String(resultado.score))
+          .replace("{nivel}", nivel.nombre),
+      }}
     />
   );
 }

@@ -1,11 +1,7 @@
 import { PulsoReportPage } from "@/components/dashboard/pulso-report-page";
+import { getServerT } from "@/i18n/server";
 
-export default function EconomiaSemanalPage() {
-  return (
-    <PulsoReportPage
-      titulo="Lo más importante de esta semana"
-      descripcion="La nota semanal de economía: qué pasó y qué significa, con la tensión real detrás del titular oficial."
-      tipo="economia_semanal"
-    />
-  );
+export default async function EconomiaSemanalPage() {
+  const t = await getServerT();
+  return <PulsoReportPage titulo={t("periodic.economiaSemanal")} tipo="economia_semanal" />;
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { NewsItem } from "@/types/database";
+import { useT } from "@/i18n/provider";
 
 const SENTIMENT_TONE: Record<NewsItem["sentiment"], "green" | "neutral"> = {
   positivo: "green",
@@ -16,18 +17,19 @@ const SENTIMENT_TEXT_COLOR: Record<NewsItem["sentiment"], string> = {
   neutral: "text-text-muted",
 };
 
-function relativeTime(iso: string): string {
+function relativeTime(iso: string, t: (key: string) => string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(diffMs / (60 * 60 * 1000));
-  if (hours < 1) return "hace unos minutos";
-  if (hours < 24) return `hace ${hours}h`;
+  if (hours < 1) return t("news.hace.minutos");
+  if (hours < 24) return t("news.hace.horas").replace("{n}", String(hours));
   const days = Math.floor(hours / 24);
-  return `hace ${days}d`;
+  return t("news.hace.dias").replace("{n}", String(days));
 }
 
 const PAGE_SIZE = 10;
 
 export function NewsListPaginated({ items }: { items: NewsItem[] }) {
+  const t = useT();
   const [page, setPage] = useState(1);
   const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const start = (page - 1) * PAGE_SIZE;
@@ -56,7 +58,7 @@ export function NewsListPaginated({ items }: { items: NewsItem[] }) {
               <div className="flex items-start justify-between gap-4">
                 <p className="text-sm font-medium text-text">{item.title}</p>
                 <Badge tone={SENTIMENT_TONE[item.sentiment]}>
-                  <span className={SENTIMENT_TEXT_COLOR[item.sentiment]}>{item.sentiment}</span>
+                  <span className={SENTIMENT_TEXT_COLOR[item.sentiment]}>{t(`news.sentiment.${item.sentiment}`)}</span>
                 </Badge>
               </div>
               {item.summary && (
@@ -65,7 +67,7 @@ export function NewsListPaginated({ items }: { items: NewsItem[] }) {
                 </p>
               )}
               <p className="mt-1 text-xs text-text-muted">
-                {item.source} · {relativeTime(item.published_at)}
+                {item.source} · {relativeTime(item.published_at, t)}
               </p>
             </div>
           </a>
@@ -73,7 +75,7 @@ export function NewsListPaginated({ items }: { items: NewsItem[] }) {
       </div>
 
       {pageCount > 1 && (
-        <nav aria-label="Paginación de noticias" className="mt-6 flex items-center justify-center gap-2">
+        <nav aria-label={t("news.paginacion")} className="mt-6 flex items-center justify-center gap-2">
           {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
             <button
               key={n}

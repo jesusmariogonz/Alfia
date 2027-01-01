@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { NewsListPaginated } from "@/components/dashboard/news-list-paginated";
 import type { NewsItem } from "@/types/database";
+import { getServerT } from "@/i18n/server";
 
 const SENTIMENT_TONE: Record<NewsItem["sentiment"], "green" | "neutral"> = {
   positivo: "green",
@@ -15,16 +16,17 @@ const SENTIMENT_TEXT_COLOR: Record<NewsItem["sentiment"], string> = {
   neutral: "text-text-muted",
 };
 
-function relativeTime(iso: string): string {
+function relativeTime(iso: string, t: (key: string) => string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(diffMs / (60 * 60 * 1000));
-  if (hours < 1) return "hace unos minutos";
-  if (hours < 24) return `hace ${hours}h`;
+  if (hours < 1) return t("news.hace.minutos");
+  if (hours < 24) return t("news.hace.horas").replace("{n}", String(hours));
   const days = Math.floor(hours / 24);
-  return `hace ${days}d`;
+  return t("news.hace.dias").replace("{n}", String(days));
 }
 
 export async function NewsFeed({ limit, hero = false }: { limit?: number; hero?: boolean } = {}) {
+  const t = await getServerT();
   const supabase = await createClient();
   const { data: news } = await supabase
     .from("news_items")
@@ -36,8 +38,7 @@ export async function NewsFeed({ limit, hero = false }: { limit?: number; hero?:
   if (!news || news.length === 0) {
     return (
       <div className="p-6 text-sm text-text-muted">
-        Todavía no hay noticias cargadas — se actualizan automáticamente varias
-        veces al día.
+        {t("news.empty")}
       </div>
     );
   }
@@ -66,7 +67,7 @@ export async function NewsFeed({ limit, hero = false }: { limit?: number; hero?:
               {featured.title}
             </h3>
             <Badge tone={SENTIMENT_TONE[featured.sentiment]}>
-              <span className={SENTIMENT_TEXT_COLOR[featured.sentiment]}>{featured.sentiment}</span>
+              <span className={SENTIMENT_TEXT_COLOR[featured.sentiment]}>{t(`news.sentiment.${featured.sentiment}`)}</span>
             </Badge>
           </div>
           {featured.summary && (
@@ -75,7 +76,7 @@ export async function NewsFeed({ limit, hero = false }: { limit?: number; hero?:
             </p>
           )}
           <p className="mt-2 text-xs text-text-muted">
-            {featured.source} · {relativeTime(featured.published_at)}
+            {featured.source} · {relativeTime(featured.published_at, t)}
           </p>
         </a>
       )}

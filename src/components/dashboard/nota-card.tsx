@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { tituloDeNota, resumenDeNota, hrefDeNota } from "@/lib/analytics/nota-helpers";
 import type { PulsoReport, PulsoReportTipo } from "@/types/database";
+import { getServerLocale, getServerT } from "@/i18n/server";
 
 const GRADIENTE_POR_TIPO: Record<PulsoReportTipo, string> = {
   weekly_outlook: "from-blue-500/30 to-surface-2",
@@ -10,16 +11,16 @@ const GRADIENTE_POR_TIPO: Record<PulsoReportTipo, string> = {
   lo_que_se_espera: "from-cyan-500/30 to-surface-2",
 };
 
-function fechaCorta(fecha: string): string {
-  return new Date(`${fecha}T00:00:00Z`).toLocaleDateString("es-MX", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export function NotaCard({ report }: { report: PulsoReport }) {
+export async function NotaCard({ report }: { report: PulsoReport }) {
+  const [locale, t] = await Promise.all([getServerLocale(), getServerT()]);
   const resumen = resumenDeNota(report);
+
+  const fechaCorta = (fecha: string): string =>
+    new Date(`${fecha}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
 
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-surface">
@@ -31,7 +32,7 @@ export function NotaCard({ report }: { report: PulsoReport }) {
           )}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="font-display text-sm font-semibold text-text">{tituloDeNota(report)}</h3>
+          <h3 className="font-display text-sm font-semibold text-text">{tituloDeNota(report, locale, t)}</h3>
           {resumen && <p className="line-clamp-3 text-sm text-text-muted">{resumen}</p>}
           <span className="mt-auto text-xs text-text-muted">
             {fechaCorta(report.periodo_inicio)} <span className="text-green-bright">→</span>
