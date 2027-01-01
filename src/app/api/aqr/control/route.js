@@ -41,6 +41,7 @@ import {
   registrarEvaluacionPolicy,
 } from "@/lib/aqr/db";
 import { planReevaluacion } from "@/lib/aqr/engine/reevaluarValidadas";
+import { reconciliarJobsHuerfanos } from "@/lib/aqr/engine/ciclo";
 import { resumenDeCiclo } from "@/lib/aqr/engine/resumenCiclo";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
 import { anotarFinDeIntento } from "@/lib/aqr/engine/intentos";
@@ -107,6 +108,10 @@ export async function GET(request) {
     const sesion = await obtenerUltimaSesion();
     const terminada = sesion && sesion.estado !== "EN_CURSO";
     // El saldo se consulta en vivo al terminar: es lo que queda después de ese ciclo.
+    // Un backtest lento termina después del ciclo: se recoge aquí, sin esperar al siguiente.
+    if (terminada) {
+      await reconciliarJobsHuerfanos({ sessionId: sesion.id }).catch((err) => console.error("AQR: no se pudo recoger el backtest", sesion.id, err.message || err));
+    }
     const [resumen, saldo] = terminada ? await Promise.all([resumenDeCiclo(sesion.id), consultarSaldoDeepSeek()]) : [null, null];
     return NextResponse.json({ sesion, resumen, saldoRestanteUsd: saldo?.saldoUsd ?? null });
   }

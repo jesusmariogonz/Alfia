@@ -847,6 +847,19 @@ export async function cerrarJobComputo(id, { estado, duracionMs, costoUsd, error
   `;
 }
 
+/** Cierra un job solo si sigue CORRIENDO. false = otro proceso ya lo tomó,
+ *  así su resultado no se registra dos veces. */
+export async function reclamarJobTerminado(id, { estado, costoUsd, error }) {
+  const db = sql();
+  const filas = await db`
+    UPDATE aqr_compute_jobs
+    SET estado = ${estado}, costo_usd = ${costoUsd ?? 0}, error = ${error ?? null}
+    WHERE id = ${id} AND estado = 'CORRIENDO'
+    RETURNING id
+  `;
+  return filas.length > 0;
+}
+
 /** Guarda el jobId que el proveedor (Modal) devolvió al enviar el job,
  *  junto con el experimento al que pertenece -- se llama justo después de
  *  submitJob(), antes de sondear. Sin esto, un job que siga corriendo más
@@ -868,16 +881,17 @@ export async function registrarJobEnviado(id, { experimentId, jobIdProveedor }) 
  *  hipótesis quedó en EXPERIMENTAL sin que ningún ciclo haya vuelto a
  *  consultar su estado real. reconciliarJobsHuerfanos() los resuelve al
  *  empezar cada ciclo nuevo. */
-export async function obtenerJobsComputoHuerfanos() {
+export async function obtenerJobsComputoHuerfanos(sessionId = null) {
   await ensureAqrSchema();
   const db = sql();
   return db`
-    SELECT cj.id AS job_interno_id, cj.job_id_proveedor, cj.experiment_id,
+    SELECT cj.id AS job_interno_id, cj.job_id_proveedor, cj.experiment_id, cj.session_id,
            e.hypothesis_id, h.codigo AS hipotesis_codigo, h.estado AS hipotesis_estado
     FROM aqr_compute_jobs cj
     JOIN aqr_experiments e ON e.id = cj.experiment_id
     JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
     WHERE cj.estado = 'CORRIENDO' AND cj.proveedor != 'mock' AND cj.job_id_proveedor IS NOT NULL
+      AND (${sessionId}::int IS NULL OR cj.session_id = ${sessionId}::int)
     ORDER BY cj.created_at ASC
   `;
 }
@@ -1446,25 +1460,53 @@ export async function obtenerUltimaSesion() {
   return rows[0] || null;
 }
 
-/** What one cycle produced: the backtest recorded while it ran (cycles do not
- *  overlap), its evaluation and the DECIDE entry. Read only. */
+/** What one cycle produced: its backtest, that backtest's evaluation and the
+ *  DECIDE entry. Read only. The backtest is found through the session's compute
+ *  job, because a slow one is recorded after the cycle has already ended. */
 export async function obtenerResumenSesion(sessionId) {
   const db = sql();
-  const [corrida] = await db`
-    SELECT b.id, b.metricas, h.codigo, h.nombre, h.estado, h.universo, e.config
-    FROM aqr_backtest_results b
-    JOIN aqr_experiments e ON e.id = b.experiment_id
-    JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
-    JOIN aqr_research_sessions s ON s.id = ${sessionId}
-    WHERE b.created_at >= s.started_at AND b.created_at <= COALESCE(s.finished_at, now())
-    ORDER BY b.created_at DESC, b.id DESC LIMIT 1
+  const [job] = await db`
+    SELECT experiment_id, estado, created_at FROM aqr_compute_jobs
+    WHERE session_id = ${sessionId} AND tipo = 'backtest' AND experiment_id IS NOT NULL
+    ORDER BY id DESC LIMIT 1
   `;
+  // Mock jobs carry no experiment; only their results are matched by time.
+  const [corrida] = !job
+    ? await db`
+        SELECT b.id, b.metricas, h.codigo, h.nombre, h.estado, h.universo, e.config
+        FROM aqr_backtest_results b
+        JOIN aqr_experiments e ON e.id = b.experiment_id
+        JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
+        JOIN aqr_research_sessions s ON s.id = ${sessionId}
+        WHERE b.proveedor = 'mock' AND b.created_at >= s.started_at AND b.created_at <= COALESCE(s.finished_at, now())
+        ORDER BY b.created_at DESC, b.id DESC LIMIT 1
+      `
+    : job.estado === "ERROR"
+      ? []
+      : await db`
+          SELECT b.id, b.metricas, h.codigo, h.nombre, h.estado, h.universo, e.config
+          FROM aqr_backtest_results b
+          JOIN aqr_experiments e ON e.id = b.experiment_id
+          JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
+          JOIN aqr_compute_jobs j ON j.experiment_id = b.experiment_id AND b.created_at >= j.created_at
+          WHERE j.session_id = ${sessionId} AND j.experiment_id = ${job.experiment_id}
+          ORDER BY b.created_at ASC, b.id ASC LIMIT 1
+        `;
+  const computoPendiente = Boolean(job && job.estado !== "ERROR" && !corrida);
   // Without a backtest, the session's notes say which hypothesis it worked on.
-  const [anotada] = corrida ? [] : await db`
-    SELECT h.codigo, h.nombre, h.estado, h.universo
-    FROM aqr_learning_records l JOIN aqr_hypotheses h ON h.id = l.hypothesis_id
-    WHERE l.session_id = ${sessionId} ORDER BY l.id DESC LIMIT 1
-  `;
+  const [anotada] = corrida
+    ? []
+    : job
+      ? await db`
+          SELECT h.codigo, h.nombre, h.estado, h.universo
+          FROM aqr_experiments e JOIN aqr_hypotheses h ON h.id = e.hypothesis_id
+          WHERE e.id = ${job.experiment_id}
+        `
+      : await db`
+          SELECT h.codigo, h.nombre, h.estado, h.universo
+          FROM aqr_learning_records l JOIN aqr_hypotheses h ON h.id = l.hypothesis_id
+          WHERE l.session_id = ${sessionId} ORDER BY l.id DESC LIMIT 1
+        `;
   const [evaluacion] = corrida
     ? await db`SELECT estado, perfil, parametros FROM aqr_policy_evaluations
                WHERE backtest_result_id = ${corrida.id} ORDER BY created_at DESC, id DESC LIMIT 1`
@@ -1475,7 +1517,7 @@ export async function obtenerResumenSesion(sessionId) {
   const [decision] = await db`
     SELECT siguiente_paso, razon FROM aqr_research_decisions WHERE session_id = ${sessionId} ORDER BY id DESC LIMIT 1
   `;
-  return { corrida: corrida || null, anotada: anotada || null, evaluacion: evaluacion || null, errorComputo: fallo?.error || null, decision: decision || null };
+  return { computoPendiente, corrida: corrida || null, anotada: anotada || null, evaluacion: evaluacion || null, errorComputo: fallo?.error || null, decision: decision || null };
 }
 
 /** Each VALIDATED hypothesis with its latest real backtest, for the

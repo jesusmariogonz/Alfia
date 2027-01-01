@@ -9,6 +9,7 @@ export type Summary = {
   evaluacion: { estado: string; perfil: string; parametros: Record<string, number> } | null;
   errorComputo: string | null;
   decision: { siguiente_paso: string; razon: string } | null;
+  computoPendiente?: boolean;
 };
 
 const VERDICT: Record<string, { label: string; meaning: string; next: string; tone: string }> = {
@@ -42,11 +43,13 @@ export function CycleSummary({ data }: { data: Summary }) {
     <div className="mt-4 flex flex-col gap-3">
       <div>
         <p className={`font-display text-2xl font-semibold ${verdict?.tone ?? "text-gold"}`}>
-          {verdict?.label ?? (h ? "No result" : "Nothing was tested")}
+          {verdict?.label ?? (data.computoPendiente ? "Still computing" : h ? "No result" : "Nothing was tested")}
         </p>
         <p className="mt-1 text-sm text-text">
           {verdict?.meaning ??
-            (data.errorComputo
+            (data.computoPendiente
+              ? "The backtest is still running on Modal. The result will appear here on its own."
+              : data.errorComputo
               ? "The backtest did not run because of a technical failure. It says nothing about the idea."
               : h
                 ? "The backtest produced no measurements, so there is no verdict on the idea."

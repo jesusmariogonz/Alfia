@@ -7,7 +7,7 @@ import { normalizarFrecuencia } from "./heuristicasFeatures";
 import { asJson } from "../json";
 
 export async function resumenDeCiclo(sessionId) {
-  const { corrida, anotada, evaluacion, errorComputo, decision } = await obtenerResumenSesion(sessionId);
+  const { computoPendiente, corrida, anotada, evaluacion, errorComputo, decision } = await obtenerResumenSesion(sessionId);
   const config = corrida ? asJson(corrida.config) : null;
   let metricas = corrida ? asJson(corrida.metricas) : null;
   if (metricas && typeof metricas !== "object") metricas = null;
@@ -24,5 +24,6 @@ export async function resumenDeCiclo(sessionId) {
     evaluacion: evaluacion ? { ...evaluacion, parametros: asJson(evaluacion.parametros) } : null,
     errorComputo,
     decision,
+    computoPendiente,
   };
 }

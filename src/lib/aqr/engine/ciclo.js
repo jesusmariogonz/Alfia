@@ -55,7 +55,7 @@ import {
   crearJobComputo,
   cerrarJobComputo,
   registrarJobEnviado,
-  obtenerJobsComputoHuerfanos,
+  obtenerJobsComputoHuerfanos, reclamarJobTerminado,
   obtenerExperimentoCompletoPorId,
   obtenerHipotesisPorId,
   registrarResultado,
@@ -483,8 +483,8 @@ async function correrDesignDevelopExperimentValidate({ sessionId, hipotesis, eta
  *  para que ninguna hipótesis necesite una intervención manual
  *  (equivalente a lo que la acción admin cerrarJobPendienteId ya hacía a
  *  mano) para volver al backlog. */
-export async function reconciliarJobsHuerfanos() {
-  const huerfanos = await obtenerJobsComputoHuerfanos();
+export async function reconciliarJobsHuerfanos({ sessionId = null } = {}) {
+  const huerfanos = await obtenerJobsComputoHuerfanos(sessionId);
   if (!huerfanos.length) return { revisados: 0 };
   const provider = getComputeProvider();
   let revisados = 0;
@@ -506,8 +506,8 @@ export async function reconciliarJobsHuerfanos() {
     }
     const estado = await provider.getJobStatus(job.job_id_proveedor);
     if (estado.estado === "CORRIENDO") continue; // de verdad sigue corriendo, nada que hacer
+    if (!(await reclamarJobTerminado(job.job_interno_id, { estado: estado.estado, costoUsd: estado.costoUsd || 0, error: estado.error }))) continue;
     revisados += 1;
-    await cerrarJobComputo(job.job_interno_id, { estado: estado.estado, costoUsd: estado.costoUsd || 0, error: estado.error });
     const experimento = await obtenerExperimentoCompletoPorId(job.experiment_id);
     const hipotesis = await obtenerHipotesisPorId(job.hypothesis_id);
     if (estado.estado !== "COMPLETADO") {

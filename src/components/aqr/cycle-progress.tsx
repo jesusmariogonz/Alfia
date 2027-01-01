@@ -15,6 +15,7 @@ type Session = {
 
 const STEPS = ["DISCOVER", "HYPOTHESIZE", "DESIGN", "DEVELOP", "EXPERIMENT", "VALIDATE", "DECIDE", "LEARN"];
 const POLL_MS = 3000;
+const PENDING_POLL_MS = 15000;
 
 const duration = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -30,7 +31,8 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
   const [summary, setSummary] = useState<Summary | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const active = session?.estado === "EN_CURSO" && !session.abandonada;
-  const watching = starting || active;
+  // A slow backtest keeps computing after its cycle ends; check on it less often.
+  const pollMs = starting || active ? POLL_MS : summary?.computoPendiente ? PENDING_POLL_MS : null;
 
   useEffect(() => {
     let alive = true;
@@ -49,14 +51,14 @@ export function CycleProgress({ secret, starting, onBusyChange }: { secret: stri
       }
     }
     poll();
-    const timer = watching ? setInterval(poll, POLL_MS) : null;
+    const timer = pollMs ? setInterval(poll, pollMs) : null;
     document.addEventListener("visibilitychange", poll);
     return () => {
       alive = false;
       if (timer) clearInterval(timer);
       document.removeEventListener("visibilitychange", poll);
     };
-  }, [secret, watching]);
+  }, [secret, pollMs]);
 
   useEffect(() => onBusyChange(active), [active, onBusyChange]);
 
