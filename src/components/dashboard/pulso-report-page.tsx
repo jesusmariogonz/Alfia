@@ -52,7 +52,7 @@ export async function PulsoReportPage({
               <div key={clave}>
                 {etiqueta && <h2 className="font-display text-sm font-semibold text-text">{etiqueta}</h2>}
                 <div className="mt-2 flex flex-col gap-2 text-sm leading-relaxed text-text">
-                  {clavesTabla.has(clave) ? (
+                  {clavesTabla.has(clave) && Array.isArray(valor) ? (
                     <EventoTable filas={valor as EventoCalendario[]} />
                   ) : (
                     renderCampo(valor)
