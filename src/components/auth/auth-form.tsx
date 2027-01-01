@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/provider";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -12,6 +13,8 @@ type AuthFormProps = {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
+  const en = useLocale() === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,11 +39,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       });
       setLoading(false);
       if (error) {
-        setError(traducirError(error.message));
+        setError(en ? error.message : traducirError(error.message));
         return;
       }
       setNotice(
-        "Cuenta creada. Revisa tu correo para confirmar tu dirección antes de iniciar sesión.",
+        l("Cuenta creada. Revisa tu correo para confirmar tu dirección antes de iniciar sesión.", "Account created. Check your email to confirm your address before signing in."),
       );
       return;
     }
@@ -48,7 +51,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      setError(traducirError(error.message));
+      setError(en ? error.message : traducirError(error.message));
       return;
     }
     router.refresh();
@@ -59,7 +62,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="text-sm text-text-muted">
-          Correo electrónico
+          {l("Correo electrónico", "Email")}
         </label>
         <input
           id="email"
@@ -69,12 +72,12 @@ export function AuthForm({ mode }: AuthFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted focus:border-green-bright focus:outline-none"
-          placeholder="tu@correo.com"
+          placeholder={l("tu@correo.com", "you@email.com")}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="password" className="text-sm text-text-muted">
-          Contraseña
+          {l("Contraseña", "Password")}
         </label>
         <input
           id="password"
@@ -85,7 +88,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted focus:border-green-bright focus:outline-none"
-          placeholder="Mínimo 8 caracteres"
+          placeholder={l("Mínimo 8 caracteres", "At least 8 characters")}
         />
       </div>
 
@@ -102,25 +105,25 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       <Button type="submit" disabled={loading} className="mt-1 w-full py-2.5">
         {loading
-          ? "Un momento…"
+          ? l("Un momento…", "One moment…")
           : mode === "login"
-            ? "Iniciar sesión"
-            : "Crear cuenta"}
+            ? l("Iniciar sesión", "Sign in")
+            : l("Crear cuenta", "Create account")}
       </Button>
 
       <p className="text-center text-sm text-text-muted">
         {mode === "login" ? (
           <>
-            ¿No tienes cuenta?{" "}
+            {l("¿No tienes cuenta?", "No account yet?")}{" "}
             <Link href="/registro" className="text-green-bright hover:underline">
-              Regístrate gratis
+              {l("Regístrate gratis", "Sign up free")}
             </Link>
           </>
         ) : (
           <>
-            ¿Ya tienes cuenta?{" "}
+            {l("¿Ya tienes cuenta?", "Already have an account?")}{" "}
             <Link href="/login" className="text-green-bright hover:underline">
-              Inicia sesión
+              {l("Inicia sesión", "Sign in")}
             </Link>
           </>
         )}

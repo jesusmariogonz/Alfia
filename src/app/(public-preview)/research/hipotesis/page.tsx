@@ -66,7 +66,7 @@ export default async function HipotesisPage() {
             </p>
           ) : (
             <div className="mt-6 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="tabla-apilada w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-text-muted">
                   <tr>
                     <th className="py-2 pr-4">Código</th>
@@ -79,11 +79,11 @@ export default async function HipotesisPage() {
                 <tbody className="divide-y divide-border">
                   {hipotesis.map((h) => (
                     <tr key={h.id}>
-                      <td className="py-2 pr-4 font-data text-xs text-text-muted">{h.codigo}</td>
-                      <td className="py-2 pr-4 text-text">{h.nombre}</td>
-                      <td className="py-2 pr-4 text-text-muted">{h.universo || "—"}</td>
-                      <td className="py-2 pr-4 text-text-muted">{h.horizonte || "—"}</td>
-                      <td className={`py-2 text-xs font-semibold ${COLOR_ESTADO[h.estado] ?? "text-text-muted"}`}>
+                      <td data-label="Código" className="py-2 pr-4 font-data text-xs text-text-muted">{h.codigo}</td>
+                      <td data-label="Nombre" className="py-2 pr-4 text-text">{h.nombre}</td>
+                      <td data-label="Universo" className="py-2 pr-4 text-text-muted">{h.universo || "—"}</td>
+                      <td data-label="Horizonte" className="py-2 pr-4 text-text-muted">{h.horizonte || "—"}</td>
+                      <td data-label="Estado" className={`py-2 text-xs font-semibold ${COLOR_ESTADO[h.estado] ?? "text-text-muted"}`}>
                         {h.estado}
                       </td>
                     </tr>

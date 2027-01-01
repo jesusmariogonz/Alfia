@@ -37,36 +37,36 @@ export default async function ResearchPage() {
         qué pasó.
       </p>
 
-      <div className="mt-3 flex flex-col gap-2">
-        <Link href="/research/bitacora" className="text-sm font-medium text-green-bright hover:underline">
-          Ver bitácora de decisiones (ADR) del motor de trading →
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/research/bitacora" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Bitácora de decisiones (ADR) del motor de trading
         </Link>
-        <Link href="/research/resumen-semanal" className="text-sm font-medium text-green-bright hover:underline">
-          Ver resumen semanal de trading →
+        <Link href="/research/resumen-semanal" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Resumen semanal de trading
         </Link>
-        <Link href="/research/papers" className="text-sm font-medium text-green-bright hover:underline">
-          Ver papers de AQR →
+        <Link href="/research/papers" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Papers de AQR
         </Link>
-        <Link href="/research/hipotesis" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Hypothesis Lab →
+        <Link href="/research/hipotesis" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Hypothesis Lab
         </Link>
-        <Link href="/research/experimentos" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Experiment Lab →
+        <Link href="/research/experimentos" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Experiment Lab
         </Link>
-        <Link href="/research/modelos" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Model Intelligence →
+        <Link href="/research/modelos" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Model Intelligence
         </Link>
-        <Link href="/research/explorador" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Research Explorer →
+        <Link href="/research/explorador" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Research Explorer
         </Link>
-        <Link href="/research/conocimiento" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Knowledge Base →
+        <Link href="/research/conocimiento" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Knowledge Base
         </Link>
-        <Link href="/research/paper-trading" className="text-sm font-medium text-green-bright hover:underline">
-          Ver Paper Trading →
+        <Link href="/research/paper-trading" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          Paper Trading
         </Link>
-        <Link href="/research/control" className="text-sm font-medium text-green-bright hover:underline">
-          Ver AQR Control Center →
+        <Link href="/research/control" className="rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-green-bright transition-colors hover:border-green-bright">
+          AQR Control Center
         </Link>
       </div>
 

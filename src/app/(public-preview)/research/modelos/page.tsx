@@ -75,7 +75,7 @@ export default async function ModelosPage() {
               </p>
 
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="tabla-apilada w-full text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide text-text-muted">
                     <tr>
                       <th className="py-2 pr-4">Familia</th>
@@ -87,10 +87,10 @@ export default async function ModelosPage() {
                   <tbody className="divide-y divide-border">
                     {memoria.familias.map((f) => (
                       <tr key={String(f.familia)}>
-                        <td className="py-2 pr-4 text-text">{String(f.familia)}</td>
-                        <td className="py-2 pr-4 text-text-muted">{f.exitos} / {f.n}</td>
-                        <td className="py-2 pr-4 text-text-muted">{pct(f.bajo)}–{pct(f.alto)}</td>
-                        <td className="py-2 text-text-muted">{pct(f.tasaAjustada)}</td>
+                        <td data-label="Familia" className="py-2 pr-4 text-text">{String(f.familia)}</td>
+                        <td data-label="Éxitos / n" className="py-2 pr-4 text-text-muted">{f.exitos} / {f.n}</td>
+                        <td data-label="Intervalo 95%" className="py-2 pr-4 text-text-muted">{pct(f.bajo)}–{pct(f.alto)}</td>
+                        <td data-label="Tasa ajustada" className="py-2 text-text-muted">{pct(f.tasaAjustada)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -112,7 +112,7 @@ export default async function ModelosPage() {
               </p>
             ) : (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="tabla-apilada w-full text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide text-text-muted">
                     <tr>
                       <th className="py-2 pr-4">Nombre</th>
@@ -125,11 +125,11 @@ export default async function ModelosPage() {
                   <tbody className="divide-y divide-border">
                     {versiones.map((v) => (
                       <tr key={v.id}>
-                        <td className="py-2 pr-4 text-text">{v.nombre}</td>
-                        <td className="py-2 pr-4 text-text-muted">{v.arquitectura}</td>
-                        <td className="py-2 pr-4 text-text-muted">{v.estado}</td>
-                        <td className="py-2 pr-4 font-data text-xs text-text-muted">{JSON.stringify(v.metricas_oos)}</td>
-                        <td className="py-2 text-text-muted">{new Date(v.created_at).toLocaleString("es-MX")}</td>
+                        <td data-label="Nombre" className="py-2 pr-4 text-text">{v.nombre}</td>
+                        <td data-label="Arquitectura" className="py-2 pr-4 text-text-muted">{v.arquitectura}</td>
+                        <td data-label="Estado" className="py-2 pr-4 text-text-muted">{v.estado}</td>
+                        <td data-label="Métricas OOS" className="py-2 pr-4 font-data text-xs text-text-muted">{JSON.stringify(v.metricas_oos)}</td>
+                        <td data-label="Creado" className="py-2 text-text-muted">{new Date(v.created_at).toLocaleString("es-MX")}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -144,7 +144,7 @@ export default async function ModelosPage() {
               <p className="mt-2 text-sm text-text-muted">Sin corridas todavía.</p>
             ) : (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="tabla-apilada w-full text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide text-text-muted">
                     <tr>
                       <th className="py-2 pr-4">Estado</th>
@@ -156,12 +156,12 @@ export default async function ModelosPage() {
                   <tbody className="divide-y divide-border">
                     {corridas.map((c) => (
                       <tr key={c.id}>
-                        <td className="py-2 pr-4 text-text">{c.estado}</td>
-                        <td className="py-2 pr-4 text-text-muted">
+                        <td data-label="Estado" className="py-2 pr-4 text-text">{c.estado}</td>
+                        <td data-label="Proveedor" className="py-2 pr-4 text-text-muted">
                           {c.proveedor === "mock" ? <span className="text-gold">SIMULADO</span> : c.proveedor}
                         </td>
-                        <td className="py-2 pr-4 text-text-muted">${Number(c.costo_usd || 0).toFixed(2)}</td>
-                        <td className="py-2 text-text-muted">{new Date(c.created_at).toLocaleString("es-MX")}</td>
+                        <td data-label="Costo" className="py-2 pr-4 text-text-muted">${Number(c.costo_usd || 0).toFixed(2)}</td>
+                        <td data-label="Cuándo" className="py-2 text-text-muted">{new Date(c.created_at).toLocaleString("es-MX")}</td>
                       </tr>
                     ))}
                   </tbody>

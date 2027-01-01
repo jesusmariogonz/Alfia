@@ -1,3 +1,4 @@
+import { renderCampo } from "@/components/dashboard/rich-text";
 import { getServerT } from "@/i18n/server";
 
 /** Bloque reutilizable de una pieza de horizonte (/swing, /position,
@@ -23,9 +24,7 @@ export async function HorizonteBloque({
       </div>
       {texto ? (
         <div className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-text">
-          {texto.split("\n").filter(Boolean).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          {renderCampo(texto)}
         </div>
       ) : (
         <p className="mt-3 text-sm text-text-muted">{vacio}</p>

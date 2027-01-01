@@ -24,6 +24,13 @@ export function computeSignal({
   return "Vigilar";
 }
 
+export const SIGNAL_EN: Record<Signal, string> = {
+  "Comprar más": "Buy more",
+  Mantener: "Hold",
+  Vigilar: "Watch",
+  Vender: "Sell",
+};
+
 export function signalTone(signal: Signal): string {
   if (signal === "Comprar más") return "text-data-up";
   if (signal === "Mantener") return "text-data-up";

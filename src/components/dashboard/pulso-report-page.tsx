@@ -2,24 +2,9 @@ import Link from "next/link";
 import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { camposPorTipo, CAMPOS_TABLA } from "@/lib/analytics/pulso-campos";
 import { EventoTable } from "@/components/dashboard/evento-table";
+import { renderCampo } from "@/components/dashboard/rich-text";
 import type { EventoCalendario, PulsoReportTipo } from "@/types/database";
 import { getServerLocale, getServerT } from "@/i18n/server";
-
-function renderCampo(valor: unknown): React.ReactNode {
-  if (Array.isArray(valor)) {
-    return (
-      <ul className="list-disc space-y-1 pl-5">
-        {valor.map((item, i) => (
-          <li key={i}>{String(item)}</li>
-        ))}
-      </ul>
-    );
-  }
-  return String(valor)
-    .split("\n")
-    .filter(Boolean)
-    .map((p, i) => <p key={i}>{p}</p>);
-}
 
 export async function PulsoReportPage({
   titulo,

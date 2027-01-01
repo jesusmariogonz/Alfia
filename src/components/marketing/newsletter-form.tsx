@@ -2,8 +2,10 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/i18n/provider";
 
 export function NewsletterForm() {
+  const en = useLocale() === "en";
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
 
@@ -26,7 +28,7 @@ export function NewsletterForm() {
   if (status === "ok") {
     return (
       <p className="text-sm text-green-bright">
-        Listo, te llegará el resumen semanal a {email || "tu correo"}.
+        {en ? "Done, the weekly summary is on its way." : "Listo, te llegará el resumen semanal."}
       </p>
     );
   }
@@ -38,14 +40,14 @@ export function NewsletterForm() {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="tu@correo.com"
+        placeholder={en ? "you@email.com" : "tu@correo.com"}
         className="flex-1 rounded-lg border border-border bg-surface-2 px-3.5 py-2 text-sm text-text placeholder:text-text-muted focus:border-green-bright focus:outline-none"
       />
       <Button type="submit" variant="secondary" disabled={status === "loading"}>
-        {status === "loading" ? "Enviando…" : "Suscribirme"}
+        {status === "loading" ? (en ? "Sending…" : "Enviando…") : en ? "Subscribe" : "Suscribirme"}
       </Button>
       {status === "error" && (
-        <p className="text-xs text-data-down sm:hidden">No se pudo suscribir, intenta de nuevo.</p>
+        <p className="text-xs text-data-down sm:hidden">{en ? "Could not subscribe, try again." : "No se pudo suscribir, intenta de nuevo."}</p>
       )}
     </form>
   );

@@ -1,3 +1,4 @@
+import { renderCampo } from "@/components/dashboard/rich-text";
 import { getUltimoPulsoReport, getContenidoLocalizado } from "@/lib/analytics/pulso-reports";
 import { EventoTable } from "@/components/dashboard/evento-table";
 import type { PulsoWeeklyContenido, EventoCalendario } from "@/types/database";
@@ -8,9 +9,7 @@ function renderBloque(valor: EventoCalendario[] | string) {
     // Compatibilidad con piezas publicadas antes de que esto fuera tabla.
     return (
       <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
-        {valor.split("\n").filter(Boolean).map((l, i) => (
-          <p key={i}>{l}</p>
-        ))}
+        {renderCampo(valor)}
       </div>
     );
   }

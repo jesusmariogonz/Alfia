@@ -1,9 +1,12 @@
 "use client";
 
+import { useLocale } from "@/i18n/provider";
 import { useState } from "react";
 import { InfoModal } from "@/components/ui/info-modal";
 
 export function PositionSizeCalculator({ currentPrice }: { currentPrice: number }) {
+  const en = useLocale() === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const [capital, setCapital] = useState(10000);
   const [riskPct, setRiskPct] = useState(1);
   const [entry, setEntry] = useState(currentPrice);
@@ -19,18 +22,15 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
   return (
     <div className="p-5">
       <div className="flex items-center gap-2">
-        <p className="text-sm font-medium text-text">Calculadora de posición</p>
-        <InfoModal title="¿Cómo se calcula?">
-          Define cuántas acciones comprar para arriesgar solo un % fijo de tu
-          capital si el precio llega a tu stop-loss. Fórmula: acciones = (capital ×
-          % de riesgo) ÷ |precio de entrada − precio de stop|. No considera
-          comisiones ni slippage.
+        <p className="text-sm font-medium text-text">{l("Calculadora de posición", "Position calculator")}</p>
+        <InfoModal title={l("¿Cómo se calcula?", "How is it calculated?")}>
+          {l("Define cuántas acciones comprar para arriesgar solo un % fijo de tu capital si el precio llega a tu stop-loss. Fórmula: acciones = (capital × % de riesgo) ÷ |precio de entrada − precio de stop|. No considera comisiones ni slippage.", "How many shares to buy so you risk only a fixed % of capital if price hits your stop. shares = (capital × risk %) ÷ |entry − stop|. Ignores fees and slippage.")}
         </InfoModal>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Capital total ($)</span>
+          <span className="text-xs text-text-muted">{l("Capital total ($)", "Total capital ($)")}</span>
           <input
             type="number"
             value={capital}
@@ -39,7 +39,7 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">% de riesgo por operación</span>
+          <span className="text-xs text-text-muted">{l("% de riesgo por operación", "% risk per trade")}</span>
           <input
             type="number"
             step="0.1"
@@ -49,7 +49,7 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Precio de entrada ($)</span>
+          <span className="text-xs text-text-muted">{l("Precio de entrada ($)", "Entry price ($)")}</span>
           <input
             type="number"
             step="0.01"
@@ -59,7 +59,7 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Precio de stop-loss ($)</span>
+          <span className="text-xs text-text-muted">{l("Precio de stop-loss ($)", "Stop-loss price ($)")}</span>
           <input
             type="number"
             step="0.01"
@@ -72,28 +72,28 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
 
       {invalid ? (
         <p className="mt-4 text-xs text-data-down">
-          El precio de entrada y el de stop-loss no pueden ser iguales.
+          {l("El precio de entrada y el de stop-loss no pueden ser iguales.", "Entry and stop-loss prices cannot be equal.")}
         </p>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-4">
           <div>
-            <p className="text-xs text-text-muted">Acciones a comprar</p>
+            <p className="text-xs text-text-muted">{l("Acciones a comprar", "Shares to buy")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-text">{shares.toLocaleString("es")}</p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">Monto en riesgo</p>
+            <p className="text-xs text-text-muted">{l("Monto en riesgo", "Amount at risk")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-data-down">
               ${riskAmount.toLocaleString("es", { maximumFractionDigits: 0 })}
             </p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">Valor de la posición</p>
+            <p className="text-xs text-text-muted">{l("Valor de la posición", "Position value")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-text">
               ${positionValue.toLocaleString("es", { maximumFractionDigits: 0 })}
             </p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">% del capital</p>
+            <p className="text-xs text-text-muted">{l("% del capital", "% of capital")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-text">{pctOfCapital.toFixed(1)}%</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/provider";
 import { useId, useRef, useState } from "react";
 import type { Candle } from "@/lib/market-data";
 
@@ -30,11 +31,11 @@ function gridValues(min: number, max: number, steps = 4): number[] {
   return Array.from({ length: steps + 1 }, (_, i) => min + (range * i) / steps);
 }
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: string): string {
   if (dateStr.includes("T")) {
-    return new Date(dateStr).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+    return new Date(dateStr).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("es", { day: "numeric", month: "short" });
+  return new Date(dateStr + "T00:00:00").toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
 /** Índice del punto más cercano a una posición X del mouse/touch dentro del SVG. */
@@ -90,6 +91,8 @@ export function NormalizedLineChart({
   valueMode?: "percent" | "price";
   scale?: "linear" | "log";
 }) {
+  const en = useLocale() === "en";
+  const numberLocale = en ? "en-US" : "es-MX";
   const width = 800;
   const padding = 8;
   const gradientId = useId();
@@ -98,7 +101,7 @@ export function NormalizedLineChart({
   const { svgRef, index: hoverIndex, setIndex, leftPct, ...hoverHandlers } = useHoverIndex(width, padding, pointCount);
 
   if (usable.length === 0) {
-    return <p className="text-sm text-text-muted">No hay suficientes datos para graficar.</p>;
+    return <p className="text-sm text-text-muted">{en ? "Not enough data to chart." : "No hay suficientes datos para graficar."}</p>;
   }
 
   const usePriceMode = valueMode === "price" && usable.length === 1;
@@ -111,8 +114,9 @@ export function NormalizedLineChart({
   });
 
   const allValues = normalizedSeries.flat();
-  const min = Math.min(...allValues, 0);
-  const max = Math.max(...allValues, 0);
+  // En precio el eje se ajusta a los datos; en % el 0 es la referencia.
+  const min = usePriceMode ? Math.min(...allValues) : Math.min(...allValues, 0);
+  const max = usePriceMode ? Math.max(...allValues) : Math.max(...allValues, 0);
   const range = max - min || 1;
 
   const xAt = (i: number, count: number) => padding + (i / (count - 1)) * (width - padding * 2);
@@ -225,12 +229,12 @@ export function NormalizedLineChart({
           className="pointer-events-none absolute top-2 z-10 w-max max-w-[min(88vw,320px)] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-lg"
           style={{ left: `${leftPct}%` }}
         >
-          <p className="font-data text-text-muted">{formatDate(usable[0].candles[hoverIndex].date)}</p>
+          <p className="font-data text-text-muted">{formatDate(usable[0].candles[hoverIndex].date, numberLocale)}</p>
           <div className="mt-1 flex flex-col gap-1">
             {usable.map((s, i) => (
               <span key={s.symbol} className="flex items-center gap-1.5 font-data">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: SERIES_COLORS[i % SERIES_COLORS.length] }} />
-                {s.symbol}: ${s.candles[hoverIndex].close.toLocaleString("es")}
+                {s.symbol}: ${s.candles[hoverIndex].close.toLocaleString(numberLocale)}
                 {!usePriceMode && (
                   <>
                     {" "}({normalizedSeries[i][hoverIndex] >= 0 ? "+" : ""}
@@ -246,7 +250,7 @@ export function NormalizedLineChart({
       <div className="flex w-12 shrink-0 flex-col justify-between py-0.5 text-right font-data text-[10px] leading-none text-text-muted">
         {[...gridLines].reverse().map((v, i) => (
           <span key={i}>
-            {usePriceMode ? `$${v.toLocaleString("es", { maximumFractionDigits: 0 })}` : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`}
+            {usePriceMode ? `$${v.toLocaleString(numberLocale, { maximumFractionDigits: 0 })}` : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`}
           </span>
         ))}
       </div>
@@ -254,9 +258,9 @@ export function NormalizedLineChart({
 
       {dateTicks.length > 1 && (
         <div className="mt-1.5 flex justify-between text-[10px] text-text-muted">
-          <span>{formatDate(dateTicks[0].date)}</span>
-          <span>{formatDate(dateTicks[Math.floor(dateTicks.length / 2)].date)}</span>
-          <span>{formatDate(dateTicks[dateTicks.length - 1].date)}</span>
+          <span>{formatDate(dateTicks[0].date, numberLocale)}</span>
+          <span>{formatDate(dateTicks[Math.floor(dateTicks.length / 2)].date, numberLocale)}</span>
+          <span>{formatDate(dateTicks[dateTicks.length - 1].date, numberLocale)}</span>
         </div>
       )}
 
@@ -297,12 +301,14 @@ export function CandlestickChart({
   overlays?: ("sma20" | "sma50")[];
   height?: number;
 }) {
+  const en = useLocale() === "en";
+  const numberLocale = en ? "en-US" : "es-MX";
   const width = 800;
   const padding = 8;
   const { svgRef, index: hoverIndex, setIndex, leftPct, ...hoverHandlers } = useHoverIndex(width, padding, candles.length);
 
   if (candles.length < 2) {
-    return <p className="text-sm text-text-muted">No hay suficientes datos para graficar.</p>;
+    return <p className="text-sm text-text-muted">{en ? "Not enough data to chart." : "No hay suficientes datos para graficar."}</p>;
   }
 
   const highs = candles.map((c) => c.high);
@@ -389,28 +395,28 @@ export function CandlestickChart({
           className="pointer-events-none absolute top-2 z-10 w-max max-w-[min(88vw,320px)] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-lg"
           style={{ left: `${leftPct}%` }}
         >
-          <p className="font-data text-text-muted">{formatDate(hovered.date)}</p>
+          <p className="font-data text-text-muted">{formatDate(hovered.date, numberLocale)}</p>
           <div className="mt-1 flex flex-col gap-1 font-data">
-            <span>Apertura: ${hovered.open.toLocaleString("es")}</span>
-            <span>Cierre: ${hovered.close.toLocaleString("es")}</span>
-            <span>Máximo: ${hovered.high.toLocaleString("es")}</span>
-            <span>Mínimo: ${hovered.low.toLocaleString("es")}</span>
+            <span>{en ? "Open" : "Apertura"}: ${hovered.open.toLocaleString(numberLocale)}</span>
+            <span>{en ? "Close" : "Cierre"}: ${hovered.close.toLocaleString(numberLocale)}</span>
+            <span>{en ? "High" : "Máximo"}: ${hovered.high.toLocaleString(numberLocale)}</span>
+            <span>{en ? "Low" : "Mínimo"}: ${hovered.low.toLocaleString(numberLocale)}</span>
           </div>
         </div>
       )}
       </div>
       <div className="flex w-14 shrink-0 flex-col justify-between py-0.5 text-right font-data text-[10px] leading-none text-text-muted">
         {[...gridLines].reverse().map((v, i) => (
-          <span key={i}>${v.toLocaleString("es", { maximumFractionDigits: 0 })}</span>
+          <span key={i}>${v.toLocaleString(numberLocale, { maximumFractionDigits: 0 })}</span>
         ))}
       </div>
       </div>
 
       {candles.length > 1 && (
         <div className="mt-1.5 flex justify-between text-[10px] text-text-muted">
-          <span>{formatDate(candles[0].date)}</span>
-          <span>{formatDate(candles[Math.floor(candles.length / 2)].date)}</span>
-          <span>{formatDate(candles[candles.length - 1].date)}</span>
+          <span>{formatDate(candles[0].date, numberLocale)}</span>
+          <span>{formatDate(candles[Math.floor(candles.length / 2)].date, numberLocale)}</span>
+          <span>{formatDate(candles[candles.length - 1].date, numberLocale)}</span>
         </div>
       )}
 

@@ -115,3 +115,26 @@ body {
   background: var(--green-bright);
   color: var(--bg);
 }
+
+/* Tablas anchas: en celular cada fila se vuelve una tarjeta apilada, con el
+   nombre de la columna (data-label) encima de cada valor. */
+@media (max-width: 767px) {
+  .tabla-apilada thead { display: none; }
+  .tabla-apilada,
+  .tabla-apilada tbody,
+  .tabla-apilada tr,
+  .tabla-apilada td { display: block; width: 100%; }
+  .tabla-apilada tr { padding: 0.75rem 0; }
+  .tabla-apilada td { padding: 0.15rem 0; overflow-wrap: anywhere; }
+  .tabla-apilada td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+}
+
+body { overflow-wrap: break-word; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/provider";
 import { useMemo, useState } from "react";
 import { NormalizedLineChart, CandlestickChart } from "@/components/analytics/price-chart";
 import { InfoModal } from "@/components/ui/info-modal";
@@ -44,6 +45,8 @@ export function ScreenerComparisonPanel({
   selected: Set<string>;
   plan: Plan;
 }) {
+  const en = useLocale() === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const [timeframe, setTimeframe] = useState<(typeof TIMEFRAMES)[number]["days"]>(252);
   const [mode, setMode] = useState<"linea" | "velas">("linea");
   const [overlays, setOverlays] = useState<{ sma20: boolean; sma50: boolean }>({
@@ -60,8 +63,7 @@ export function ScreenerComparisonPanel({
     return (
       <div className="mt-6 rounded-xl border border-dashed border-border bg-surface p-10 text-center">
         <p className="text-sm text-text-muted">
-          Selecciona uno o más activos de la lista (columna &ldquo;Comparar&rdquo;) para
-          ver su gráfica aquí.
+          {l("Selecciona uno o más activos de la lista (columna &ldquo;Comparar&rdquo;) para ver su gráfica aquí.", "Select one or more assets with their checkbox to chart them here.")}
         </p>
       </div>
     );
@@ -112,7 +114,7 @@ export function ScreenerComparisonPanel({
                     mode === m ? "bg-surface-2 text-text" : "text-text-muted"
                   }`}
                 >
-                  {m === "linea" ? "Línea" : "Velas"}
+                  {m === "linea" ? l("Línea", "Line") : l("Velas", "Candles")}
                 </button>
               ))}
             </div>
@@ -127,7 +129,7 @@ export function ScreenerComparisonPanel({
                   onChange={(e) => setOverlays((o) => ({ ...o, sma20: e.target.checked }))}
                   className="accent-green-bright"
                 />
-                Media 20d
+                {l("Media 20d", "20d average")}
               </label>
               <label className="flex items-center gap-1.5">
                 <input
@@ -136,18 +138,18 @@ export function ScreenerComparisonPanel({
                   onChange={(e) => setOverlays((o) => ({ ...o, sma50: e.target.checked }))}
                   className="accent-green-bright"
                 />
-                Media 50d
+                {l("Media 50d", "50d average")}
               </label>
             </div>
           ) : (
-            <span className="text-xs text-text-muted">Media móvil de 20 días incluida</span>
+            <span className="text-xs text-text-muted">{l("Media móvil de 20 días incluida", "20-day moving average included")}</span>
           )}
 
-          <InfoModal title="¿Qué estás viendo?">
+          <InfoModal title={l("¿Qué estás viendo?", "What are you looking at?")}>
             {mode === "velas"
-              ? "Cada vela muestra apertura, cierre, máximo y mínimo del día. Verde = cerró arriba de donde abrió; rojo = cerró abajo."
-              : "Cada línea muestra el % de cambio acumulado desde el inicio del periodo seleccionado, para poder comparar activos con precios muy distintos entre sí."}
-            {" "}Las medias móviles suavizan el precio promediando los últimos N días — ayudan a ver la tendencia sin el ruido diario.
+              ? l("Cada vela muestra apertura, cierre, máximo y mínimo del día. Verde = cerró arriba de donde abrió; rojo = cerró abajo.", "Each candle shows the day's open, close, high and low. Green = closed above the open; red = closed below.")
+              : l("Cada línea muestra el % de cambio acumulado desde el inicio del periodo seleccionado, para poder comparar activos con precios muy distintos entre sí.", "Each line shows the cumulative % change since the start of the period, so assets with very different prices can be compared.")}
+            {" "}{l("Las medias móviles suavizan el precio promediando los últimos N días.", "Moving averages smooth the price over the last N days.")}
           </InfoModal>
 
           {canExportCsv && (
@@ -156,7 +158,7 @@ export function ScreenerComparisonPanel({
               onClick={() => downloadCsv(selectedRows)}
               className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-muted transition-colors hover:border-green-bright hover:text-green-bright"
             >
-              Descargar CSV
+              {l("Descargar CSV", "Download CSV")}
             </button>
           )}
         </div>
@@ -164,8 +166,7 @@ export function ScreenerComparisonPanel({
 
       {isFree && selectedRows.length > 1 && (
         <p className="mt-3 text-xs text-gold">
-          Plan Free: comparación básica (línea normalizada + media de 20 días). Con
-          Básico o Pro desbloqueas velas, más medias móviles y exportar a CSV.
+          {l("Plan Free: comparación básica (línea normalizada + media de 20 días). Con Básico o Pro desbloqueas velas, más medias móviles y exportar a CSV.", "Free plan: basic comparison (normalized line + 20-day average). Basic or Pro unlock candles, more averages and CSV export.")}
         </p>
       )}
 

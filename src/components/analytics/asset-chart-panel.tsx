@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/provider";
 import { useState } from "react";
 import { NormalizedLineChart, CandlestickChart } from "@/components/analytics/price-chart";
 import { InfoModal } from "@/components/ui/info-modal";
@@ -52,6 +53,8 @@ export function AssetChartPanel({
   intraday: Candle[] | null;
   plan: Plan;
 }) {
+  const en = useLocale() === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const [timeframe, setTimeframe] = useState<TimeframeKey>("1A");
   const [mode, setMode] = useState<"linea" | "velas">("linea");
   const [overlays, setOverlays] = useState<{ sma20: boolean; sma50: boolean }>({
@@ -86,7 +89,7 @@ export function AssetChartPanel({
                   : "border-border text-text-muted hover:text-text"
               }`}
             >
-              {tf.label}
+              {en ? tf.label.replace("A", "Y") : tf.label}
             </button>
           ))}
         </div>
@@ -103,7 +106,7 @@ export function AssetChartPanel({
                     mode === m ? "bg-surface-2 text-text" : "text-text-muted"
                   }`}
                 >
-                  {m === "linea" ? "Línea" : "Velas"}
+                  {m === "linea" ? l("Línea", "Line") : l("Velas", "Candles")}
                 </button>
               ))}
             </div>
@@ -118,7 +121,7 @@ export function AssetChartPanel({
                   onChange={(e) => setOverlays((o) => ({ ...o, sma20: e.target.checked }))}
                   className="accent-green-bright"
                 />
-                Media 20d
+                {l("Media 20d", "20d average")}
               </label>
               <label className="flex items-center gap-1.5">
                 <input
@@ -127,11 +130,11 @@ export function AssetChartPanel({
                   onChange={(e) => setOverlays((o) => ({ ...o, sma50: e.target.checked }))}
                   className="accent-green-bright"
                 />
-                Media 50d
+                {l("Media 50d", "50d average")}
               </label>
             </div>
           ) : (
-            <span className="text-xs text-text-muted">Media móvil de 20 días incluida</span>
+            <span className="text-xs text-text-muted">{l("Media móvil de 20 días incluida", "20-day moving average included")}</span>
           )}
 
           {mode === "linea" && (
@@ -141,11 +144,11 @@ export function AssetChartPanel({
                 onClick={() => setSettingsOpen((v) => !v)}
                 className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text-muted transition-colors hover:text-text"
               >
-                Ajustes
+                {l("Ajustes", "Settings")}
               </button>
               {settingsOpen && (
                 <div className="absolute left-0 z-10 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-lg border border-border bg-surface p-4 shadow-lg">
-                  <p className="text-xs font-medium text-text">Escala del eje Y</p>
+                  <p className="text-xs font-medium text-text">{l("Escala del eje Y", "Y-axis scale")}</p>
                   <div className="mt-2 flex flex-col gap-1.5 text-xs text-text-muted">
                     <label className="flex items-center gap-2">
                       <input
@@ -154,7 +157,7 @@ export function AssetChartPanel({
                         checked={valueMode === "price"}
                         onChange={() => setValueMode("price")}
                       />
-                      Precio ($)
+                      {l("Precio ($)", "Price ($)")}
                     </label>
                     <label className="flex items-center gap-2">
                       <input
@@ -163,12 +166,12 @@ export function AssetChartPanel({
                         checked={valueMode === "percent"}
                         onChange={() => setValueMode("percent")}
                       />
-                      Porcentaje (%)
+                      {l("Porcentaje (%)", "Percent (%)")}
                     </label>
                   </div>
                   {valueMode === "price" && (
                     <>
-                      <p className="mt-3 text-xs font-medium text-text">Tipo de escala</p>
+                      <p className="mt-3 text-xs font-medium text-text">{l("Tipo de escala", "Scale type")}</p>
                       <div className="mt-2 flex flex-col gap-1.5 text-xs text-text-muted">
                         <label className="flex items-center gap-2">
                           <input
@@ -177,7 +180,7 @@ export function AssetChartPanel({
                             checked={scale === "linear"}
                             onChange={() => setScale("linear")}
                           />
-                          Lineal
+                          {l("Lineal", "Linear")}
                         </label>
                         <label className="flex items-center gap-2">
                           <input
@@ -186,7 +189,7 @@ export function AssetChartPanel({
                             checked={scale === "log"}
                             onChange={() => setScale("log")}
                           />
-                          Logarítmica
+                          {l("Logarítmica", "Logarithmic")}
                         </label>
                       </div>
                     </>
@@ -196,21 +199,20 @@ export function AssetChartPanel({
             </div>
           )}
 
-          <InfoModal title="¿Qué estás viendo?">
+          <InfoModal title={l("¿Qué estás viendo?", "What are you looking at?")}>
             {mode === "velas"
-              ? "Cada vela muestra apertura, cierre, máximo y mínimo del día. Verde = cerró arriba de donde abrió; rojo = cerró abajo."
+              ? l("Cada vela muestra apertura, cierre, máximo y mínimo del día. Verde = cerró arriba de donde abrió; rojo = cerró abajo.", "Each candle shows the day's open, close, high and low. Green = closed above the open; red = closed below.")
               : valueMode === "price"
-                ? "La línea muestra el precio real del activo en el periodo seleccionado."
-                : "La línea muestra el % de cambio acumulado desde el inicio del periodo seleccionado."}
-            {" "}Las medias móviles suavizan el precio promediando los últimos N días para ver la tendencia sin el ruido diario.
+                ? l("La línea muestra el precio real del activo en el periodo seleccionado.", "The line shows the asset's price over the selected period.")
+                : l("La línea muestra el % de cambio acumulado desde el inicio del periodo seleccionado.", "The line shows the cumulative % change since the start of the period.")}
+            {" "}{l("Las medias móviles suavizan el precio promediando los últimos N días.", "Moving averages smooth the price over the last N days.")}
           </InfoModal>
         </div>
       </div>
 
       {isFreePlan(plan) && (
         <p className="mt-3 text-xs text-gold">
-          Plan Free: línea + media de 20 días. Con Básico o Pro desbloqueas velas y
-          la media de 50 días.
+          {l("Plan Free: línea + media de 20 días. Con Básico o Pro desbloqueas velas y la media de 50 días.", "Free plan: line + 20-day average. Basic or Pro unlock candles and the 50-day average.")}
         </p>
       )}
 

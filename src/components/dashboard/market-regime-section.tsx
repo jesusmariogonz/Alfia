@@ -1,3 +1,4 @@
+import { renderCampo } from "@/components/dashboard/rich-text";
 import Link from "next/link";
 import { getUltimoMarketRegimeReport, getMarketRegimeLocalizado } from "@/lib/analytics/market-regime";
 import type { MarketRegimeScorecard } from "@/types/database";
@@ -58,9 +59,7 @@ export async function MarketRegimeSection() {
         </p>
       </div>
       <div className="card mt-3 flex flex-col gap-2 p-5 text-sm leading-relaxed text-text">
-        {localizado.que_importo_hoy.split("\n").filter(Boolean).map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+        {renderCampo(localizado.que_importo_hoy)}
       </div>
 
       <h3 className="mt-6 font-display text-sm font-medium uppercase tracking-wide text-text-muted">

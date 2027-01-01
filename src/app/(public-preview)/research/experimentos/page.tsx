@@ -97,7 +97,7 @@ export default async function ExperimentosPage() {
                 <p className="mt-3 text-sm text-text-muted">Sin resultados todavía.</p>
               ) : (
                 <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                  <table className="tabla-apilada w-full text-left text-sm">
                     <thead className="text-xs uppercase tracking-wide text-text-muted">
                       <tr>
                         <th className="py-2 pr-4">Corrida</th>
@@ -110,15 +110,15 @@ export default async function ExperimentosPage() {
                     <tbody className="divide-y divide-border">
                       {e.resultados.map((r) => (
                         <tr key={r.id}>
-                          <td className="py-2 pr-4 text-text-muted">{new Date(r.created_at).toLocaleString("es-MX")}</td>
-                          <td className="py-2 pr-4">
+                          <td data-label="Corrida" className="py-2 pr-4 text-text-muted">{new Date(r.created_at).toLocaleString("es-MX")}</td>
+                          <td data-label="Proveedor" className="py-2 pr-4">
                             {r.proveedor === "mock" ? (
                               <span className="text-gold">SIMULADO</span>
                             ) : (
                               <span className="text-data-up">REAL ({r.proveedor})</span>
                             )}
                           </td>
-                          <td className="py-2 pr-4">
+                          <td data-label="Clasificación" className="py-2 pr-4">
                             {r.clasificacion ? (
                               <span className={CLASIFICACION_TONE[r.clasificacion] ?? "text-text-muted"}>
                                 {r.clasificacion}
@@ -127,12 +127,24 @@ export default async function ExperimentosPage() {
                               "—"
                             )}
                             {r.clasificacion_razon && (
-                              <div className="mt-1 text-xs text-text-muted">{r.clasificacion_razon}</div>
+                              <details className="mt-1 text-xs text-text-muted">
+                                <summary className="cursor-pointer hover:text-text">Por qué</summary>
+                                <p className="mt-1">{r.clasificacion_razon}</p>
+                              </details>
                             )}
                           </td>
-                          <td className="py-2 pr-4 text-text-muted">{r.veredicto || "—"}</td>
-                          <td className="py-2 font-data text-xs text-text-muted">
-                            {r.metricas ? JSON.stringify(r.metricas) : "sin métricas (simulado)"}
+                          <td data-label="Nota" className="py-2 pr-4 text-text-muted">{r.veredicto || "—"}</td>
+                          <td data-label="Métricas" className="py-2 font-data text-xs text-text-muted">
+                            {r.metricas ? (
+                              <details>
+                                <summary className="cursor-pointer hover:text-text">Ver métricas</summary>
+                                <pre className="mt-1 max-h-64 max-w-full overflow-auto whitespace-pre-wrap rounded-lg bg-surface p-2 md:max-w-md">
+                                  {JSON.stringify(r.metricas, null, 1)}
+                                </pre>
+                              </details>
+                            ) : (
+                              "sin métricas (simulado)"
+                            )}
                           </td>
                         </tr>
                       ))}

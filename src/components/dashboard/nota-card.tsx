@@ -13,7 +13,8 @@ const GRADIENTE_POR_TIPO: Record<PulsoReportTipo, string> = {
 
 export async function NotaCard({ report }: { report: PulsoReport }) {
   const [locale, t] = await Promise.all([getServerLocale(), getServerT()]);
-  const resumen = resumenDeNota(report);
+  const contenido = locale === "en" && report.contenido_en ? report.contenido_en : report.contenido;
+  const resumen = resumenDeNota({ ...report, contenido }).replaceAll("**", "");
 
   const fechaCorta = (fecha: string): string =>
     new Date(`${fecha}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", {
@@ -25,7 +26,7 @@ export async function NotaCard({ report }: { report: PulsoReport }) {
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-surface">
       <Link href={hrefDeNota(report)} className="flex h-full flex-col">
-        <div className={`relative h-36 w-full bg-gradient-to-br ${GRADIENTE_POR_TIPO[report.tipo]}`}>
+        <div className={`relative w-full bg-gradient-to-br ${report.cover_url ? "h-36" : "h-2"} ${GRADIENTE_POR_TIPO[report.tipo]}`}>
           {report.cover_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={report.cover_url} alt="" className="h-full w-full object-cover" />

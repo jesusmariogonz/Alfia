@@ -47,7 +47,7 @@ export default async function ExploradorPage() {
         </p>
       ) : (
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="tabla-apilada w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-text-muted">
               <tr>
                 <th className="py-2 pr-4">Título</th>
@@ -60,7 +60,7 @@ export default async function ExploradorPage() {
             <tbody className="divide-y divide-border">
               {fuentes.map((f) => (
                 <tr key={f.id}>
-                  <td className="py-2 pr-4 text-text">
+                  <td data-label="Título" className="py-2 pr-4 text-text">
                     {f.url ? (
                       <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-green-bright hover:underline">
                         {f.titulo}
@@ -69,10 +69,10 @@ export default async function ExploradorPage() {
                       f.titulo
                     )}
                   </td>
-                  <td className="py-2 pr-4 text-text-muted">{ETIQUETA_TIPO[f.tipo] ?? f.tipo}</td>
-                  <td className="py-2 pr-4 text-text-muted">{f.licencia || "—"}</td>
-                  <td className="py-2 pr-4 text-text-muted">{f.resumen || "—"}</td>
-                  <td className="py-2 text-text-muted">{new Date(f.created_at).toLocaleDateString("es-MX")}</td>
+                  <td data-label="Tipo" className="py-2 pr-4 text-text-muted">{ETIQUETA_TIPO[f.tipo] ?? f.tipo}</td>
+                  <td data-label="Licencia" className="py-2 pr-4 text-text-muted">{f.licencia || "—"}</td>
+                  <td data-label="Resumen" className="py-2 pr-4 text-text-muted"><p className="line-clamp-4 md:min-w-64">{f.resumen?.replaceAll("&amp;", "&") || "—"}</p></td>
+                  <td data-label="Consultada" className="py-2 text-text-muted">{new Date(f.created_at).toLocaleDateString("es-MX")}</td>
                 </tr>
               ))}
             </tbody>

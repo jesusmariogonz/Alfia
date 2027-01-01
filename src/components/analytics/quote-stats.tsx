@@ -1,18 +1,23 @@
+import { getServerLocale } from "@/i18n/server";
 import type { Candle } from "@/lib/market-data";
 
+const enLocale = "en-US";
+
 function fmt(n: number) {
-  return `$${n.toLocaleString("es", { maximumFractionDigits: 2 })}`;
+  return `$${n.toLocaleString(enLocale, { maximumFractionDigits: 2 })}`;
 }
 
 function fmtVolume(n: number) {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString("es");
+  return n.toLocaleString(enLocale);
 }
 
 /** Estadísticas estilo Yahoo Finance: cierre anterior, apertura, rangos, volumen. */
-export function QuoteStats({ closes }: { closes: Candle[] }) {
+export async function QuoteStats({ closes }: { closes: Candle[] }) {
+  const en = (await getServerLocale()) === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const last = closes[closes.length - 1];
   const prev = closes[closes.length - 2];
   const yearWindow = closes.slice(-252);
@@ -23,16 +28,16 @@ export function QuoteStats({ closes }: { closes: Candle[] }) {
     avgVolumeWindow.reduce((sum, c) => sum + c.volume, 0) / avgVolumeWindow.length;
 
   const items = [
-    { label: "Cierre anterior", value: fmt(prev.close) },
-    { label: "Apertura", value: fmt(last.open) },
-    { label: "Rango del día", value: `${fmt(last.low)} - ${fmt(last.high)}` },
-    { label: "Rango de 52 semanas", value: `${fmt(yearLow)} - ${fmt(yearHigh)}` },
-    { label: "Volumen", value: fmtVolume(last.volume) },
-    { label: "Volumen promedio", value: fmtVolume(avgVolume) },
+    { label: l("Cierre anterior", "Previous close"), value: fmt(prev.close) },
+    { label: l("Apertura", "Open"), value: fmt(last.open) },
+    { label: l("Rango del día", "Day range"), value: `${fmt(last.low)} - ${fmt(last.high)}` },
+    { label: l("Rango de 52 semanas", "52-week range"), value: `${fmt(yearLow)} - ${fmt(yearHigh)}` },
+    { label: l("Volumen", "Volume"), value: fmtVolume(last.volume) },
+    { label: l("Volumen promedio", "Average volume"), value: fmtVolume(avgVolume) },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-3 p-5 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-3 p-5 min-[480px]:grid-cols-2 sm:grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="flex items-center justify-between gap-3 border-b border-border pb-2 sm:border-none sm:pb-0">
           <p className="text-xs text-text-muted">{item.label}</p>

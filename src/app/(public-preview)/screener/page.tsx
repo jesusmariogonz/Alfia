@@ -1,3 +1,4 @@
+import { getServerLocale } from "@/i18n/server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { UNIVERSE, getCloses } from "@/lib/market-data";
@@ -10,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import type { Profile } from "@/types/database";
 
 export default async function ScreenerPage() {
+  const en = (await getServerLocale()) === "en";
+  const l = (es: string, ingles: string) => (en ? ingles : es);
   const supabase = await createClient();
   const {
     data: { user },
@@ -57,24 +60,22 @@ export default async function ScreenerPage() {
     <div>
       <h1 className="font-display text-2xl font-semibold text-text">Screener</h1>
       <p className="mt-1 text-sm text-text-muted">
-        Filtra el universo de activos por tipo, retorno y volatilidad. No consume
-        créditos.
+        {l("Filtra el universo de activos por tipo, retorno y volatilidad. No consume créditos.", "Filter the asset universe by type, return and volatility. Uses no credits.")}
       </p>
 
       {isFree && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/30 bg-gold/10 px-5 py-3">
           <p className="text-sm text-text">
-            <Badge tone="gold">{user ? "Free" : "Sin cuenta"}</Badge>{" "}
+            <Badge tone="gold">{user ? "Free" : l("Sin cuenta", "No account")}</Badge>{" "}
             <span className="ml-2">
-              Ves {universe.length} de {UNIVERSE.length} activos, puedes comparar
-              hasta 3 a la vez, sin velas ni exportar a CSV.
+              {l(`Ves ${universe.length} de ${UNIVERSE.length} activos, puedes comparar hasta 3 a la vez, sin velas ni exportar a CSV.`, `You see ${universe.length} of ${UNIVERSE.length} assets and can compare up to 3 at a time, with no candles or CSV export.`)}
             </span>
           </p>
           <Link
             href={user ? "/creditos" : "/registro"}
             className="text-sm font-medium text-gold hover:underline"
           >
-            {user ? "Desbloquear con Básico o Pro →" : "Regístrate gratis →"}
+            {user ? l("Desbloquear con Básico o Pro →", "Unlock with Basic or Pro →") : l("Regístrate gratis →", "Sign up free →")}
           </Link>
         </div>
       )}
