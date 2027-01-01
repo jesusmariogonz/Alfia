@@ -117,6 +117,9 @@ export function wilson(exitos, n, z = 1.959964) {
   return { tasa: p, bajo: Math.max(0, centro - margen), alto: Math.min(1, centro + margen) };
 }
 
+// Cuántas hipótesis "imaginarias" a la tasa global pesan en cada familia.
+const PESO_PREVIO = 8;
+
 // Mínimo de hipótesis históricas en la misma combinación ex-ante para
 // que el triage se anime a recomendar saltar el backtest -- con menos
 // casos que esto no hay evidencia, solo falta de datos, y nunca se
