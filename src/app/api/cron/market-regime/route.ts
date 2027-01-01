@@ -43,6 +43,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const en = body.contenidoEn;
+  const faltanEn = [
+    ["que_importo_hoy", body.queImportoHoy],
+    ["swing", body.swing],
+    ["position", body.position],
+    ["long_term", body.longTerm],
+  ]
+    .filter(([clave, es]) => es && !en?.[clave as string])
+    .map(([clave]) => clave);
+  if (!en?.scorecard_notas) faltanEn.push("scorecard_notas");
+  if (faltanEn.length) {
+    return NextResponse.json(
+      {
+        error:
+          'Falta la versión en inglés. Reenvía todo e incluye `contenidoEn`: {"que_importo_hoy", "swing", "position", "long_term", "scorecard_notas": {"trend","breadth","momentum","volatility","rates","usd"}} traducido al inglés.',
+        faltan: faltanEn,
+      },
+      { status: 400 },
+    );
+  }
+
   const report = await guardarMarketRegimeReport({
     queImportoHoy: body.queImportoHoy,
     scorecard: body.scorecard,

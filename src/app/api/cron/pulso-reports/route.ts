@@ -77,7 +77,22 @@ export async function POST(request: NextRequest) {
   }
   if (!body?.periodoInicio || !body?.periodoFin || !body?.contenido) {
     return NextResponse.json(
-      { error: "Faltan campos: periodoInicio, periodoFin, contenido (y opcionalmente postura, contenidoEn)." },
+      { error: "Faltan campos: periodoInicio, periodoFin, contenido (y contenidoEn; opcionalmente postura)." },
+      { status: 400 },
+    );
+  }
+
+  // El sitio se publica en dos idiomas y no se traduce al vuelo: la versión en
+  // inglés llega junto con la de español.
+  const faltanEn = Object.keys(body.contenido).filter((k) => body.contenidoEn?.[k] === undefined);
+  if (body.postura && !body.contenidoEn?.postura) faltanEn.push("postura");
+  if (faltanEn.length) {
+    return NextResponse.json(
+      {
+        error:
+          "Falta la versión en inglés. Reenvía todo e incluye `contenidoEn`: las mismas llaves y estructura que `contenido`, traducidas al inglés (mismas cifras y fechas); si hay `postura`, va traducida en `contenidoEn.postura`.",
+        faltan: faltanEn,
+      },
       { status: 400 },
     );
   }
