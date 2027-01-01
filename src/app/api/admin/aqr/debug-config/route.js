@@ -13,6 +13,7 @@ export async function GET(request) {
   const lit = await db`SELECT '{"a":1}'::jsonb AS x`;
   const testObj = { universo: ["AAA"], periodo_inicio: "2020-01-01" };
   const testInsert = await db`SELECT ${JSON.stringify(testObj)}::jsonb AS x, jsonb_typeof(${JSON.stringify(testObj)}::jsonb) AS tipo`;
+  const testInsert2 = await db`SELECT ${db.json(testObj)} AS x, jsonb_typeof(${db.json(testObj)}) AS tipo`;
   return NextResponse.json({
     tipoConfig: typeof row?.config,
     tipoColumnaPg: row?.tipo_pg,
@@ -23,5 +24,8 @@ export async function GET(request) {
     testTipo: typeof testInsert[0]?.x,
     testJsonbTipo: testInsert[0]?.tipo,
     testValor: testInsert[0]?.x,
+    test2Tipo: typeof testInsert2[0]?.x,
+    test2JsonbTipo: testInsert2[0]?.tipo,
+    test2Valor: testInsert2[0]?.x,
   });
 }
