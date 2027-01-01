@@ -158,7 +158,7 @@ export async function listResearchDecisions(limite = 50) {
   await ensureAqrSchema();
   const db = sql();
   return db`
-    SELECT id, session_id, siguiente_paso, razon, dominio, created_at
+    SELECT id, session_id, siguiente_paso, razon, dominio, busqueda_especifica, created_at
     FROM aqr_research_decisions ORDER BY created_at DESC LIMIT ${limite}
   `;
 }
@@ -804,12 +804,12 @@ export async function actualizarPicoDeployment(id, valorUsd) {
   return rows[0]?.pico_valor_usd ?? null;
 }
 
-export async function registrarDecision({ sessionId, siguientePaso, razon, dominio = null }) {
+export async function registrarDecision({ sessionId, siguientePaso, razon, dominio = null, busquedaEspecifica = null }) {
   await ensureAqrSchema();
   const db = sql();
   const rows = await db`
-    INSERT INTO aqr_research_decisions (session_id, siguiente_paso, razon, dominio)
-    VALUES (${sessionId}, ${siguientePaso}, ${razon}, ${dominio})
+    INSERT INTO aqr_research_decisions (session_id, siguiente_paso, razon, dominio, busqueda_especifica)
+    VALUES (${sessionId}, ${siguientePaso}, ${razon}, ${dominio}, ${busquedaEspecifica})
     RETURNING *
   `;
   return rows[0];

@@ -77,6 +77,36 @@ import { getComputeProvider } from "@/lib/aqr/compute";
 import { getLlmProvider } from "@/lib/aqr/llm";
 import { consultarSaldoDeepSeek } from "@/lib/llm/deepseek";
 
+/** Resume, para el prompt de DECIDE, qué pasó DE VERDAD este mismo
+ *  ciclo en respuesta a la recomendación que DECIDE dio la vez anterior
+ *  -- DISCOVER/HYPOTHESIZE/VALIDATE de este ciclo ya corrieron y están
+ *  en `etapas` para cuando esto se llama (DECIDE siempre corre al
+ *  final). Sin esto, DECIDE no tenía forma de saber si su propio pedido
+ *  se cumplió, se desvió por el paper que encontró DISCOVER, o ni se
+ *  intentó -- causaba que oscilara entre un par de direcciones sin
+ *  construir sobre lo ya intentado. */
+function resumenResultadoParaDecide(etapas) {
+  const partes = [];
+  if (etapas.discover) {
+    partes.push(`DISCOVER: ${etapas.discover.origenSeleccion || etapas.discover.razon || "sin detalle"} (${etapas.discover.encontrados ?? 0} fuentes encontradas)`);
+  }
+  if (etapas.hypothesize) {
+    if (etapas.hypothesize.viable === false) {
+      partes.push(`HYPOTHESIZE: ninguna fuente resultó viable -- ${etapas.hypothesize.razon || "sin detalle"}`);
+    } else if (etapas.hypothesize.hipotesis) {
+      partes.push(`HYPOTHESIZE: formuló ${etapas.hypothesize.hipotesis.codigo} (${etapas.hypothesize.hipotesis.nombre})`);
+    }
+  }
+  if (etapas.validate?.clasificacion) {
+    partes.push(`VALIDATE: ${etapas.validate.clasificacion} -- ${(etapas.validate.razon || "").slice(0, 300)}`);
+  } else if (etapas.experiment && etapas.experiment.ok === false) {
+    partes.push(`EXPERIMENT: no corrió -- ${etapas.experiment.error || etapas.experiment.razon || "sin detalle"}`);
+  } else if (etapas.develop?.razon && etapas.develop.real === false) {
+    partes.push(`DEVELOP: no corrió -- ${etapas.develop.razon}`);
+  }
+  return partes.join(" | ") || "(este ciclo no corrió DISCOVER/HYPOTHESIZE antes de llegar a DECIDE -- seguramente retomó algo del backlog o se saltó por límite de tiempo/presupuesto)";
+}
+
 /** DEVELOP → EXPERIMENT → VALIDATE para una hipótesis ya DESIGNED
  *  (recién diseñada en este mismo ciclo, o retomada del backlog). Muta
  *  `etapas` directamente y devuelve el costo acumulado de LLM/cómputo,
@@ -728,10 +758,18 @@ export async function correrCiclo({ disparadoPor = "manual", dominioForzado = nu
       proveedor_llm: proveedorLlm.nombre,
       saldo_real_proveedor_usd: saldoDeepSeek?.saldoUsd ?? null,
       ultimos_aprendizajes: (await listLearningRecords(5)).map((l) => l.contenido),
+      // Cierra el loop que faltaba (sesión 2027-01-01): sin esto, DECIDE
+      // razonaba cada ciclo desde cero, sin saber si SU PROPIA
+      // recomendación anterior (la que orientó el DISCOVER/HYPOTHESIZE de
+      // ESTE mismo ciclo, ya resueltos arriba en `etapas`) de verdad se
+      // cumplió, se desvió por el paper que encontró DISCOVER, o ni se
+      // intentó -- causaba que oscilara entre un par de direcciones sin
+      // construir sobre lo ya intentado.
+      resultado_de_tu_ultima_recomendacion: resumenResultadoParaDecide(etapas),
     };
     const dec = await decidirSiguientePaso({ sessionId, resumenEstado });
     costoLlmAcumulado += dec.costoUsd || 0;
-    etapas.decide = { ok: dec.ok, real: true, error: dec.error, decision: dec.decision, version: dec.version, observacion: dec.observacion };
+    etapas.decide = { ok: dec.ok, real: true, error: dec.error, decision: dec.decision, version: dec.version, extension: dec.extension, observacion: dec.observacion };
 
     // ---------- LEARN ----------
     await actualizarSesion(sessionId, { etapa_actual: "LEARN" });

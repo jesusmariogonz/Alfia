@@ -251,9 +251,16 @@ function parsearFeedArxiv(xml) {
  *  de descubrirFuentes(); se separó para poder correrla en paralelo con
  *  OpenAlex/Semantic Scholar/Crossref en vez de como fallback secuencial
  *  (ver nota al inicio del archivo, 28-dic-2026). */
-async function buscarFuentesArxiv({ dominio, maxResultados, existentes }) {
+async function buscarFuentesArxiv({ dominio, maxResultados, existentes, busquedaEspecifica }) {
+  // Cuando DECIDE dio una frase de búsqueda específica (ver decide.js),
+  // se suma como término AND al query estructurado del dominio -- nunca
+  // lo reemplaza, porque arXiv exige al menos una categoría (cat:) y el
+  // query genérico ya trae la correcta para este dominio.
+  const query = busquedaEspecifica
+    ? `${dominio.query} AND abs:"${busquedaEspecifica.replace(/"/g, "")}"`
+    : dominio.query;
   const params = new URLSearchParams({
-    search_query: dominio.query,
+    search_query: query,
     sortBy: "submittedDate",
     sortOrder: "descending",
     start: "0",
@@ -329,7 +336,7 @@ function buscarFuentesInternas({ maxResultados, existentes }) {
 /** Segunda fuente, antes de pagar por búsqueda web: catálogo académico
  *  abierto (gratuito, sin autenticación) con cobertura mucho más amplia
  *  que arXiv -- SSRN, NBER, bancos centrales, journals de finanzas. */
-async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes }) {
+async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes, busquedaEspecifica }) {
   // OJO: NUNCA pongas sort=publication_date:desc junto con `search` -- OpenAlex
   // solo clasifica por relevancia (coincidencia real con la búsqueda) cuando no
   // se pide ningún `sort` explícito; pedir orden por fecha DESCARTA por completo
@@ -344,7 +351,7 @@ async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes }) {
   const fechaMinima = haceTresAnios.toISOString().slice(0, 10);
 
   const params = new URLSearchParams({
-    search: dominio.openAlexQuery || dominio.id,
+    search: busquedaEspecifica || dominio.openAlexQuery || dominio.id,
     per_page: String(maxResultados * 3),
     filter: `has_abstract:true,from_publication_date:${fechaMinima}`,
   });
@@ -375,10 +382,10 @@ async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes }) {
  *  preprints o actas de conferencia recientes que OpenAlex todavía no
  *  indexó. Filtra por año como OpenAlex (no hay forma de pedir "últimos
  *  N días" en su API de búsqueda), y descarta resultados sin resumen. */
-async function buscarFuentesSemanticScholar({ dominio, maxResultados, existentes }) {
+async function buscarFuentesSemanticScholar({ dominio, maxResultados, existentes, busquedaEspecifica }) {
   const haceTresAnios = new Date().getFullYear() - 3;
   const params = new URLSearchParams({
-    query: dominio.openAlexQuery || dominio.id,
+    query: busquedaEspecifica || dominio.openAlexQuery || dominio.id,
     year: `${haceTresAnios}-`,
     fields: "title,abstract,externalIds,openAccessPdf,url",
     limit: String(maxResultados * 3),
@@ -423,12 +430,12 @@ function limpiarResumenCrossref(abstract) {
  *  con buena etiqueta (identificando el sitio, no un correo personal, en
  *  el User-Agent) para entrar al "polite pool" de Crossref y tener mejor
  *  límite de velocidad. */
-async function buscarFuentesCrossref({ dominio, maxResultados, existentes }) {
+async function buscarFuentesCrossref({ dominio, maxResultados, existentes, busquedaEspecifica }) {
   const haceTresAnios = new Date();
   haceTresAnios.setFullYear(haceTresAnios.getFullYear() - 3);
   const fechaMinima = haceTresAnios.toISOString().slice(0, 10);
   const params = new URLSearchParams({
-    query: dominio.openAlexQuery || dominio.id,
+    query: busquedaEspecifica || dominio.openAlexQuery || dominio.id,
     filter: `from-pub-date:${fechaMinima},has-abstract:true`,
     rows: String(maxResultados * 3),
     select: "title,abstract,DOI,published",
@@ -519,11 +526,12 @@ Después de buscar, responde ÚNICAMENTE con JSON:
  *  búsqueda web de Claude para encontrar fuentes reales. Cada URL que
  *  Claude reporta se valida contra las URLs que de verdad devolvió la
  *  búsqueda (defensa adicional contra alucinación, no solo el prompt). */
-async function buscarFuentesWeb({ dominio, maxResultados, existentes }) {
+async function buscarFuentesWeb({ dominio, maxResultados, existentes, busquedaEspecifica }) {
   const perfil = { tipo: "analisis_datos", complejidad: "media" };
   const decision = elegirModelo(perfil);
   const taskId = globalThis.crypto.randomUUID();
 
+  const tema = busquedaEspecifica || dominio.query.replace(/cat:[\w.]+ AND /, "");
   const r = await llamarClaude({
     taskId,
     tipoTarea: "analisis_datos",
@@ -531,7 +539,7 @@ async function buscarFuentesWeb({ dominio, maxResultados, existentes }) {
     system: SYSTEM_BUSQUEDA_WEB,
     messages: [{
       role: "user",
-      content: `Busca hasta ${maxResultados} papers/artículos recientes (idealmente últimos 2-3 meses) sobre: ${dominio.query.replace(/cat:[\w.]+ AND /, "")}.
+      content: `Busca hasta ${maxResultados} papers/artículos recientes (idealmente últimos 2-3 meses) sobre: ${tema}.
 
 Haz al menos una de tus búsquedas acotada a "site:academia.edu" sobre este mismo tema (a pedido del usuario, 2026-12-29 -- academia.edu bloquea el acceso automatizado directo con un reto anti-bot de Cloudflare, así que no se puede consultar como fuente dedicada; esta búsqueda web es la única vía viable). Importante: academia.edu es autopublicación sin arbitraje -- cualquier usuario sube ahí lo que quiera, sin revisión por pares ni control editorial -- así que si reportas un resultado de ese dominio, es aún más estricto exigir que su URL exacta haya aparecido en los resultados reales de tu búsqueda (nunca la inventes), y evalúa con más escepticismo si el documento parece un paper serio (metodología, datos, autor identificable) antes de incluirlo.`,
     }],
@@ -577,6 +585,15 @@ Haz al menos una de tus búsquedas acotada a "site:academia.edu" sobre este mism
  *  Claude (marcado explícitamente como tal). Devuelve las insertadas. */
 export async function descubrirFuentes({ sessionId, maxResultados = 3, existentes = new Set(), dominioForzado = null, ultimaDecision = null }) {
   const { dominio, origenSeleccion, explicito } = elegirDominio(dominioForzado, ultimaDecision);
+  // Cuando DECIDE escribió una frase de búsqueda específica (ver
+  // decide.js), se usa para afinar la consulta a los catálogos en vez de
+  // la búsqueda genérica del dominio -- ver nota al inicio del archivo
+  // sobre por qué el dominio solo no bastaba para recomendaciones
+  // puntuales (ej. "extender el HAR de AQR-056 con semivarianza"
+  // terminaba en cualquier paper de "volatility-research").
+  const busquedaEspecifica = typeof ultimaDecision?.busqueda_especifica === "string" && ultimaDecision.busqueda_especifica.trim()
+    ? ultimaDecision.busqueda_especifica.trim()
+    : null;
 
   // Fuente 0, antes que nada: la bitácora de decisiones real del motor de
   // trading algorítmico de jgonzalez.app (ver nota arriba). Es
@@ -603,10 +620,10 @@ export async function descubrirFuentes({ sessionId, maxResultados = 3, existente
   let arxivError = null, openAlexError = null, semanticScholarError = null, crossrefError = null;
   if (papers.length === 0) {
     const [arxiv, openAlex, semanticScholar, crossref, stackExchange] = await Promise.all([
-      buscarFuentesArxiv({ dominio, maxResultados, existentes }),
-      buscarFuentesOpenAlex({ dominio, maxResultados, existentes }),
-      buscarFuentesSemanticScholar({ dominio, maxResultados, existentes }),
-      buscarFuentesCrossref({ dominio, maxResultados, existentes }),
+      buscarFuentesArxiv({ dominio, maxResultados, existentes, busquedaEspecifica }),
+      buscarFuentesOpenAlex({ dominio, maxResultados, existentes, busquedaEspecifica }),
+      buscarFuentesSemanticScholar({ dominio, maxResultados, existentes, busquedaEspecifica }),
+      buscarFuentesCrossref({ dominio, maxResultados, existentes, busquedaEspecifica }),
       buscarFuentesStackExchange({ dominio, maxResultados, existentes }),
     ]);
     arxivError = arxiv.error;
@@ -648,7 +665,7 @@ export async function descubrirFuentes({ sessionId, maxResultados = 3, existente
   // Claude. Solo se llega aquí si las 4 fuentes gratuitas, juntas, no
   // tuvieron NADA nuevo.
   if (papers.length === 0) {
-    const web = await buscarFuentesWeb({ dominio, maxResultados, existentes });
+    const web = await buscarFuentesWeb({ dominio, maxResultados, existentes, busquedaEspecifica });
     costoLlmUsd = web.costoUsd;
     if (web.papers.length > 0) {
       papers = web.papers.map((p) => ({ ...p, _fuente: "web_search" }));
@@ -687,7 +704,7 @@ export async function descubrirFuentes({ sessionId, maxResultados = 3, existente
     insertadas.push(fuente);
   }
   return {
-    dominio: dominio.id, origenSeleccion, encontrados: papers.length, insertadas,
+    dominio: dominio.id, origenSeleccion, busquedaEspecifica, encontrados: papers.length, insertadas,
     fuenteDescubrimiento, costoLlmUsd, arxivError, openAlexError, semanticScholarError, crossrefError,
   };
 }
