@@ -4,6 +4,7 @@ import { computeRiskMetrics } from "./metrics";
 import { computeAlfiaScore, scoreLabel } from "./score";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { NewsItem } from "@/types/database";
+import type { Locale } from "@/i18n/dictionaries";
 
 const INDEX_SYMBOLS = ["SPY", "QQQ"];
 const BOND_SYMBOL = "TLT";
@@ -82,6 +83,7 @@ async function findRelatedNews(
 
 async function buildFeaturedStory(
   withReturns: { asset: (typeof UNIVERSE)[number]; closes: Candle[]; dayChangePct: number }[],
+  locale: Locale,
 ): Promise<FeaturedStory | null> {
   if (withReturns.length === 0) return null;
 
@@ -95,18 +97,33 @@ async function buildFeaturedStory(
   const score = computeAlfiaScore(metrics);
   const relatedNews = await findRelatedNews(featured.asset);
 
-  const direction = featured.dayChangePct >= 0 ? "subió" : "cayó";
-  const magnitude =
-    movesVsTypical >= 2
+  const en = locale === "en";
+  const direction = en
+    ? featured.dayChangePct >= 0 ? "rose" : "fell"
+    : featured.dayChangePct >= 0 ? "subió" : "cayó";
+  const magnitude = en
+    ? movesVsTypical >= 2
+      ? `an unusual move — about ${movesVsTypical.toFixed(1)}x its typical daily swing (~${(typicalDailyMovePct * 100).toFixed(1)}%)`
+      : `within its usual daily range (~${(typicalDailyMovePct * 100).toFixed(1)}%)`
+    : movesVsTypical >= 2
       ? `un movimiento inusual — cerca de ${movesVsTypical.toFixed(1)}x su variación diaria típica (~${(typicalDailyMovePct * 100).toFixed(1)}%)`
       : `dentro de su rango de variación diaria habitual (~${(typicalDailyMovePct * 100).toFixed(1)}%)`;
 
-  const detail: string[] = [
-    `${featured.asset.symbol} (${featured.asset.name}) fue el movimiento más marcado del universo hoy: ${direction} ${(Math.abs(featured.dayChangePct) * 100).toFixed(2)}%, ${magnitude}.`,
-    `Su Alfia Score es ${score} (${scoreLabel(score)}), con una volatilidad anualizada de ${(metrics.annualizedVolatility * 100).toFixed(0)}% y un Sharpe de ${metrics.sharpeRatio.toFixed(2)} en los últimos 2 años — contexto útil para juzgar si este movimiento es ruido normal o una señal a vigilar.`,
-  ];
+  const detail: string[] = en
+    ? [
+        `${featured.asset.symbol} (${featured.asset.name}) was the sharpest move in the universe today: it ${direction} ${(Math.abs(featured.dayChangePct) * 100).toFixed(2)}%, ${magnitude}.`,
+        `Its Alfia Score is ${score} (${scoreLabel(score)}), with annualized volatility of ${(metrics.annualizedVolatility * 100).toFixed(0)}% and a Sharpe of ${metrics.sharpeRatio.toFixed(2)} over the last 2 years — useful context to judge whether this move is normal noise or a signal worth watching.`,
+      ]
+    : [
+        `${featured.asset.symbol} (${featured.asset.name}) fue el movimiento más marcado del universo hoy: ${direction} ${(Math.abs(featured.dayChangePct) * 100).toFixed(2)}%, ${magnitude}.`,
+        `Su Alfia Score es ${score} (${scoreLabel(score)}), con una volatilidad anualizada de ${(metrics.annualizedVolatility * 100).toFixed(0)}% y un Sharpe de ${metrics.sharpeRatio.toFixed(2)} en los últimos 2 años — contexto útil para juzgar si este movimiento es ruido normal o una señal a vigilar.`,
+      ];
   if (relatedNews) {
-    detail.push(`Podría estar relacionado con esta nota reciente: "${relatedNews.title}" (${relatedNews.source}).`);
+    detail.push(
+      en
+        ? `This may be related to a recent story: "${relatedNews.title}" (${relatedNews.source}).`
+        : `Podría estar relacionado con esta nota reciente: "${relatedNews.title}" (${relatedNews.source}).`,
+    );
   }
 
   return {
@@ -122,7 +139,7 @@ async function buildFeaturedStory(
   };
 }
 
-export async function computeDailyReport(): Promise<DailyReport> {
+export async function computeDailyReport(locale: Locale = "es"): Promise<DailyReport> {
   const [sentiment, indexCloses, goldCloses, oilCloses, bondCloses, allCloses] = await Promise.all([
     computeMarketSentiment(),
     Promise.all(INDEX_SYMBOLS.map((s) => getCloses(s))),
@@ -176,43 +193,62 @@ export async function computeDailyReport(): Promise<DailyReport> {
   const breadthPct =
     (withReturns.filter((r) => r.dayChangePct > 0).length / withReturns.length) * 100;
 
+  const en = locale === "en";
   const narrative: string[] = [];
   const leadSector = sectors[0];
   const laggingSector = sectors[sectors.length - 1];
   if (leadSector && laggingSector && leadSector.sector !== laggingSector.sector) {
     narrative.push(
-      `${leadSector.sector} lideró el día (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% promedio), mientras que ${laggingSector.sector} quedó rezagado (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`,
+      en
+        ? `${leadSector.sector} led the day (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% average), while ${laggingSector.sector} lagged (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`
+        : `${leadSector.sector} lideró el día (+${(leadSector.avgDayChangePct * 100).toFixed(1)}% promedio), mientras que ${laggingSector.sector} quedó rezagado (${(laggingSector.avgDayChangePct * 100).toFixed(1)}%).`,
     );
   }
   const spy = indices.find((i) => i.symbol === "SPY");
   if (spy) {
     narrative.push(
-      `El S&P 500 (SPY) ${spy.dayChangePct >= 0 ? "subió" : "cayó"} ${(Math.abs(spy.dayChangePct) * 100).toFixed(2)}% en el día y ${spy.weekChangePct >= 0 ? "acumula un avance" : "acumula una caída"} de ${(Math.abs(spy.weekChangePct) * 100).toFixed(2)}% en la última semana.`,
+      en
+        ? `The S&P 500 (SPY) ${spy.dayChangePct >= 0 ? "rose" : "fell"} ${(Math.abs(spy.dayChangePct) * 100).toFixed(2)}% on the day and is ${spy.weekChangePct >= 0 ? "up" : "down"} ${(Math.abs(spy.weekChangePct) * 100).toFixed(2)}% over the last week.`
+        : `El S&P 500 (SPY) ${spy.dayChangePct >= 0 ? "subió" : "cayó"} ${(Math.abs(spy.dayChangePct) * 100).toFixed(2)}% en el día y ${spy.weekChangePct >= 0 ? "acumula un avance" : "acumula una caída"} de ${(Math.abs(spy.weekChangePct) * 100).toFixed(2)}% en la última semana.`,
     );
   }
   narrative.push(
-    `${breadthPct.toFixed(0)}% de los activos del universo cerraron en verde — ${breadthPct >= 60 ? "amplitud saludable" : breadthPct <= 40 ? "amplitud débil, pocas acciones sostienen el mercado" : "amplitud mixta"}.`,
+    en
+      ? `${breadthPct.toFixed(0)}% of the universe's assets closed higher — ${breadthPct >= 60 ? "healthy breadth" : breadthPct <= 40 ? "weak breadth, few stocks are carrying the market" : "mixed breadth"}.`
+      : `${breadthPct.toFixed(0)}% de los activos del universo cerraron en verde — ${breadthPct >= 60 ? "amplitud saludable" : breadthPct <= 40 ? "amplitud débil, pocas acciones sostienen el mercado" : "amplitud mixta"}.`,
   );
   if (bondCloses && spy) {
     const bondDay = dayReturn(bondCloses);
     if (bondDay - spy.dayChangePct > 0.005) {
-      narrative.push("Los bonos de largo plazo (TLT) le ganaron a las acciones hoy — señal de cautela.");
+      narrative.push(
+        en
+          ? "Long-duration bonds (TLT) outperformed stocks today — a caution signal."
+          : "Los bonos de largo plazo (TLT) le ganaron a las acciones hoy — señal de cautela.",
+      );
     }
   }
   if (goldCloses) {
     const goldDay = dayReturn(goldCloses);
     if (Math.abs(goldDay) > 0.01) {
-      narrative.push(`El oro (GLD) ${goldDay >= 0 ? "subió" : "cayó"} ${(Math.abs(goldDay) * 100).toFixed(1)}% en el día.`);
+      narrative.push(
+        en
+          ? `Gold (GLD) ${goldDay >= 0 ? "rose" : "fell"} ${(Math.abs(goldDay) * 100).toFixed(1)}% on the day.`
+          : `El oro (GLD) ${goldDay >= 0 ? "subió" : "cayó"} ${(Math.abs(goldDay) * 100).toFixed(1)}% en el día.`,
+      );
     }
   }
   if (oilCloses) {
     const oilDay = dayReturn(oilCloses);
     if (Math.abs(oilDay) > 0.015) {
-      narrative.push(`El petróleo (USO) ${oilDay >= 0 ? "subió" : "cayó"} ${(Math.abs(oilDay) * 100).toFixed(1)}% en el día.`);
+      narrative.push(
+        en
+          ? `Oil (USO) ${oilDay >= 0 ? "rose" : "fell"} ${(Math.abs(oilDay) * 100).toFixed(1)}% on the day.`
+          : `El petróleo (USO) ${oilDay >= 0 ? "subió" : "cayó"} ${(Math.abs(oilDay) * 100).toFixed(1)}% en el día.`,
+      );
     }
   }
 
-  const featured = await buildFeaturedStory(withReturns);
+  const featured = await buildFeaturedStory(withReturns, locale);
 
   return {
     generatedAt: new Date().toISOString(),

@@ -41,7 +41,7 @@ export async function traducirContenido<T extends Record<string, unknown>>(
   }
 }
 
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 18000;
 
 /**
  * Igual que `traducirContenido`, pero con un timeout corto para no retrasar

@@ -75,7 +75,7 @@ export async function DashboardContent() {
     month: "long",
   }).format(new Date());
 
-  const report = await computeDailyReport();
+  const report = await computeDailyReport(locale);
   const sentiment = report.sentiment;
 
   let myVote: "bullish" | "bearish" | null = null;
