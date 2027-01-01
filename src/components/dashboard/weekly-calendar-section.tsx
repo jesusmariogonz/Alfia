@@ -1,0 +1,56 @@
+import { getUltimoPulsoReport } from "@/lib/analytics/pulso-reports";
+import type { PulsoWeeklyContenido } from "@/types/database";
+
+/** Calendario económico/resultados de la semana, tomado del Weekly Outlook
+ *  más reciente -- igual que jgonzalez.app/pulso-mercado, que lo muestra
+ *  debajo de The Three Horizons. */
+export async function WeeklyCalendarSection() {
+  const reporte = await getUltimoPulsoReport("weekly_outlook");
+  if (!reporte) return null;
+
+  const contenido = reporte.contenido as PulsoWeeklyContenido;
+  if (!contenido.calendarioEconomico && !contenido.calendarioResultados) return null;
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg font-medium text-text">
+          Calendario económico de la semana
+        </h2>
+        <p className="text-xs text-text-muted">
+          Semana del{" "}
+          {new Date(`${reporte.periodo_inicio}T00:00:00Z`).toLocaleDateString("es-MX", {
+            day: "numeric",
+            month: "long",
+          })}
+        </p>
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {contenido.calendarioEconomico && (
+          <div>
+            <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
+              Fed · Banxico · datos económicos
+            </h3>
+            <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
+              {contenido.calendarioEconomico.split("\n").filter(Boolean).map((l, i) => (
+                <p key={i}>{l}</p>
+              ))}
+            </div>
+          </div>
+        )}
+        {contenido.calendarioResultados && (
+          <div>
+            <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
+              Reportes de resultados
+            </h3>
+            <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
+              {contenido.calendarioResultados.split("\n").filter(Boolean).map((l, i) => (
+                <p key={i}>{l}</p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

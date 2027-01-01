@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getUltimoMarketRegimeReport } from "@/lib/analytics/market-regime";
 import type { MarketRegimeScorecard } from "@/types/database";
 
@@ -105,11 +106,11 @@ export async function MarketRegimeSection() {
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
-              { nombre: "Swing", span: "Días → Semanas", cuerpo: report.swing },
-              { nombre: "Position", span: "Semanas → Meses", cuerpo: report.position },
-              { nombre: "Long Term", span: "Meses → Años", cuerpo: report.long_term },
+              { nombre: "Swing", span: "Días → Semanas", cuerpo: report.swing, href: "/swing" },
+              { nombre: "Position", span: "Semanas → Meses", cuerpo: report.position, href: "/position" },
+              { nombre: "Long Term", span: "Meses → Años", cuerpo: report.long_term, href: "/long-term" },
             ].map((h) => (
-              <div key={h.nombre} className="rounded-lg border border-border p-4">
+              <div key={h.nombre} className="flex flex-col rounded-lg border border-border p-4">
                 <p className="font-display text-sm font-medium text-text">{h.nombre}</p>
                 <p className="text-[11px] uppercase tracking-wide text-text-muted">{h.span}</p>
                 {h.cuerpo ? (
@@ -117,6 +118,12 @@ export async function MarketRegimeSection() {
                 ) : (
                   <p className="mt-2 text-xs text-text-muted">Próximamente.</p>
                 )}
+                <Link
+                  href={h.href}
+                  className="mt-3 pt-1 text-xs font-medium text-green-bright hover:underline"
+                >
+                  Ver {h.nombre} completo →
+                </Link>
               </div>
             ))}
           </div>

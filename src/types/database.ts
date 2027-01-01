@@ -166,6 +166,12 @@ export type PulsoWeeklyContenido = {
   longTerm: string;
   queCambio: string;
   fuentesDatos: string;
+  /** Solo en weekly_outlook -- calendario macro y de resultados de la
+   *  semana que entra, con fecha confirmada cuando existe; si no hay
+   *  fuente confiable, el texto dice "sin calendario confirmado
+   *  disponible" en vez de inventar fechas. */
+  calendarioEconomico?: string;
+  calendarioResultados?: string;
 };
 
 /** Forma de `contenido` para monthly_review. */

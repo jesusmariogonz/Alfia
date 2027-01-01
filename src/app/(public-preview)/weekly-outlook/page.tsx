@@ -13,6 +13,8 @@ export default function WeeklyOutlookPage() {
         { clave: "position", etiqueta: "Position" },
         { clave: "longTerm", etiqueta: "Long Term" },
         { clave: "queCambio", etiqueta: "Qué cambió" },
+        { clave: "calendarioEconomico", etiqueta: "Calendario económico de la semana" },
+        { clave: "calendarioResultados", etiqueta: "Reportes de resultados de la semana" },
         { clave: "fuentesDatos", etiqueta: "Fuentes de datos" },
       ]}
     />

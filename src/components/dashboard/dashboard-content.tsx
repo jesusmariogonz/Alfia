@@ -12,6 +12,8 @@ import { PulsoHero } from "@/components/dashboard/pulso-hero";
 import { PulsoBanners } from "@/components/dashboard/pulso-banners";
 import { MarketRegimeSection } from "@/components/dashboard/market-regime-section";
 import { HomeScreenerSection } from "@/components/dashboard/home-screener-section";
+import { PulsoCards } from "@/components/dashboard/pulso-cards";
+import { WeeklyCalendarSection } from "@/components/dashboard/weekly-calendar-section";
 import type { Profile, SentimentVote } from "@/types/database";
 
 type QuickLink = {
@@ -144,6 +146,10 @@ export async function DashboardContent() {
       </section>
 
       <MarketRegimeSection />
+
+      <PulsoCards />
+
+      <WeeklyCalendarSection />
 
       <section>
         <h2 className="font-display text-lg font-medium text-text">Analíticos</h2>
