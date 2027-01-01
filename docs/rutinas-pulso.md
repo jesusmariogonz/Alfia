@@ -63,7 +63,8 @@ No key needed (the network proxy adds it). POST `{"tipo","periodoInicio","imagen
 `/v1/models`. A failed cover does not undo the note: report it.
 
 ## 3. Facebook and LinkedIn
-The network proxy adds the secret header for jgonzalez.app. HTTP 401 means the key is missing or wrong:
+Export `ALFIA_CRON_KEY=<cron key from the routine>` for the script. It publishes through Alfia, or through
+jgonzalez.app while Alfia has no social credentials. HTTP 401 means a key is missing or wrong:
 report "social: no key" and do not retry.
 Write a caption file (English, 1-3 sentence hook, then the note URL, no invented figures, no private data) and run:
 `scripts/publicar-redes.sh <note-url> <image-url> alfia-<YYYY-MM-DD>-<type> <caption-file>`

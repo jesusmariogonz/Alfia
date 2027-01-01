@@ -277,7 +277,7 @@ async function buscarFuentesArxiv({ dominio, maxResultados, existentes, busqueda
   });
   try {
     const res = await fetch(`${ARXIV_API}?${params.toString()}`, {
-      headers: { "User-Agent": "AQR-jgonzalez.app (investigación cuantitativa, uso de la API pública de arXiv)" },
+      headers: { "User-Agent": "AQR-research (investigación cuantitativa, uso de la API pública de arXiv)" },
     });
     if (!res.ok) throw new Error(`arXiv API respondió ${res.status}`);
     const xml = await res.text();
@@ -366,7 +366,7 @@ async function buscarFuentesOpenAlex({ dominio, maxResultados, existentes, busqu
   });
   try {
     const res = await fetch(`${OPENALEX_API}?${params.toString()}`, {
-      headers: { "User-Agent": "AQR-jgonzalez.app (investigación cuantitativa, uso de la API pública de OpenAlex)" },
+      headers: { "User-Agent": "AQR-research (investigación cuantitativa, uso de la API pública de OpenAlex)" },
     });
     if (!res.ok) throw new Error(`OpenAlex API respondió ${res.status}`);
     const data = await res.json();
@@ -403,7 +403,7 @@ async function buscarFuentesSemanticScholar({ dominio, maxResultados, existentes
   });
   try {
     const res = await fetch(`${SEMANTIC_SCHOLAR_API}?${params.toString()}`, {
-      headers: { "User-Agent": "AQR-jgonzalez.app (investigación cuantitativa, uso de la API pública de Semantic Scholar)" },
+      headers: { "User-Agent": "AQR-research (investigación cuantitativa, uso de la API pública de Semantic Scholar)" },
     });
     if (!res.ok) throw new Error(`Semantic Scholar API respondió ${res.status}`);
     const data = await res.json();
@@ -455,7 +455,7 @@ async function buscarFuentesCrossref({ dominio, maxResultados, existentes, busqu
   });
   try {
     const res = await fetch(`${CROSSREF_API}?${params.toString()}`, {
-      headers: { "User-Agent": "AQR-jgonzalez.app (https://jgonzalez.app; investigación cuantitativa, uso de la API pública de Crossref)" },
+      headers: { "User-Agent": "AQR-research (investigación cuantitativa, uso de la API pública de Crossref)" },
     });
     if (!res.ok) throw new Error(`Crossref API respondió ${res.status}`);
     const data = await res.json();

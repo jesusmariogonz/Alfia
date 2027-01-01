@@ -1,0 +1,60 @@
+name: Deploy AQR compute (Modal)
+
+# Despliega compute/modal/app.py, el cómputo real de AQR. Venía del repo
+# jesus-site. Secretos del repo (Settings → Secrets and variables → Actions):
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  de la cuenta de Modal
+#   AQR_WEBHOOK_SECRET                  mismo valor que MODAL_WEBHOOK_SECRET en Vercel
+#   FRED_API_KEY                        opcional
+# Si falta alguno de los tres primeros no hace nada: desplegar con la clave
+# vacía dejaría a Alfia sin acceso al cómputo.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main, claude/alfia-financial-platform-a9hmba]
+    paths:
+      - "compute/modal/**"
+      - ".github/workflows/deploy-modal.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      AQR_WEBHOOK_SECRET: ${{ secrets.AQR_WEBHOOK_SECRET }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - name: Revisar que estén las claves
+        id: claves
+        run: |
+          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ] && [ -n "$AQR_WEBHOOK_SECRET" ]; then
+            echo "listas=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Faltan secretos de Modal en este repo; no se despliega."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.claves.outputs.listas == 'si'
+
+      - uses: actions/setup-python@v5
+        if: steps.claves.outputs.listas == 'si'
+        with:
+          python-version: "3.11"
+
+      - name: Instalar Modal
+        if: steps.claves.outputs.listas == 'si'
+        run: pip install modal "fastapi[standard]"
+
+      - name: Actualizar los secretos en Modal
+        if: steps.claves.outputs.listas == 'si'
+        run: |
+          modal secret create aqr-webhook-secret AQR_WEBHOOK_SECRET="$AQR_WEBHOOK_SECRET" --force
+          # Sin la clave de FRED en el repo se conserva la que Modal ya tiene.
+          if [ -n "$FRED_API_KEY" ]; then
+            modal secret create aqr-fred-key FRED_API_KEY="$FRED_API_KEY" --force
+          fi
+
+      - name: Desplegar compute/modal/app.py
+        if: steps.claves.outputs.listas == 'si'
+        run: modal deploy compute/modal/app.py

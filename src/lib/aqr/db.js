@@ -1611,3 +1611,37 @@ export async function listConfigsMedidas(hipotesisId) {
     )
   `;
 }
+
+/* ---------- Publicaciones en redes (una vez por edición y canal) ---------- */
+
+/** Misma definición que supabase/migrations/0023. Sin lectura pública. */
+async function asegurarPublicaciones() {
+  const db = sql();
+  const [{ existe }] = await db`SELECT to_regclass('public.social_posts') IS NOT NULL AS existe`;
+  if (existe) return;
+  await db`
+    CREATE TABLE IF NOT EXISTS public.social_posts (
+      edicion text NOT NULL,
+      canal text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (edicion, canal)
+    )
+  `;
+  await db`ALTER TABLE public.social_posts ENABLE ROW LEVEL SECURITY`;
+}
+
+/** true si esta edición aún no se había publicado en el canal, y la aparta. */
+export async function reclamarPublicacion(edicion, canal) {
+  await asegurarPublicaciones();
+  const db = sql();
+  const filas = await db`
+    INSERT INTO social_posts (edicion, canal) VALUES (${edicion}, ${canal})
+    ON CONFLICT DO NOTHING RETURNING edicion
+  `;
+  return filas.length > 0;
+}
+
+export async function liberarPublicacion(edicion, canal) {
+  const db = sql();
+  await db`DELETE FROM social_posts WHERE edicion = ${edicion} AND canal = ${canal}`;
+}
