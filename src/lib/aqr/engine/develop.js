@@ -274,7 +274,7 @@ dejes de implementar la comparación completa solo porque el algoritmo exacto no
 Si el diseño trae "comparacion.requerida": true, la hipótesis no se prueba solo con rentabilidad -- su pregunta
 real es si un modelo con el ingrediente nuevo pronostica mejor que "comparacion.modelo_base" (ver ese campo para
 la descripción exacta del modelo base que debes programar). Para eso, ADEMÁS del cuerpo de \`senal\`, escribe el
-cuerpo de una segunda función, \`def comparar_pronostico(precios, volumen, macro, parametros, precios_max, precios_min, dividendos):\`,
+cuerpo de una segunda función, \`def comparar_pronostico(precios, volumen, macro, parametros, precios_max, precios_min, dividendos, precios_apertura):\`,
 con las mismas reglas y objetos disponibles que \`senal\` (mismo sandbox, mismas prohibiciones), que debe devolver un DataFrame
 de TRES columnas exactas -- "tratamiento", "base", "realizado" -- mismo index que \`precios\`:
 - "tratamiento": el pronóstico, día a día, de "comparacion.variable_objetivo" usando el modelo CON el ingrediente
