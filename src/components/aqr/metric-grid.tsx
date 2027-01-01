@@ -2,7 +2,7 @@
    what it means, each read from the stored measurements. */
 
 import type { Metrics } from "@/lib/aqr/ui/model";
-import { dsrOf } from "@/lib/aqr/ui/model";
+import { dsrOf, dsrText, dsrWasOverstated } from "@/lib/aqr/ui/model";
 import { sortino, totalReturn, type ReturnSeries } from "@/lib/aqr/ui/stats";
 import { num, pct } from "@/lib/aqr/ui/format";
 import { Kpi } from "./ui";
@@ -60,8 +60,12 @@ export function MetricGrid({ metrics: m, series }: { metrics: Metrics; series: R
       />
       <Kpi
         term="dsr"
-        value={num(dsr)}
-        context={typeof m.n_pruebas_usado_dsr === "number" ? `Discounted for ${m.n_pruebas_usado_dsr} trials` : "Discovery asks for 0.80"}
+        value={dsrText(m)}
+        context={
+          dsrWasOverstated(m) ? `Recorded as ${m.dsr!.toFixed(2)} with the old, overstated method`
+          : typeof m.n_pruebas_usado_dsr === "number" ? `Discounted for ${m.n_pruebas_usado_dsr} trials`
+          : "Discovery asks for 0.80"
+        }
         tone={dsr === null ? undefined : dsr >= 0.95 ? "up" : dsr >= 0.8 ? undefined : "warn"}
         reading={
           dsr === null ? undefined

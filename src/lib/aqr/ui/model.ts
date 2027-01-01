@@ -14,6 +14,8 @@ export type Metrics = {
   placebo_p_valor?: number;
   walkforward_bloques?: { bloque: number; n_dias: number; sharpe: number | null }[];
   n_pruebas_usado_dsr?: number;
+  /** Added by the UI for runs without `dsr_v2`: the engine's approximate correction. */
+  dsr_aprox?: number;
   signo_observado?: "positiva" | "negativa";
   direccion_esperada?: "positiva" | "negativa";
   n_trades?: number;
@@ -172,11 +174,26 @@ export type Research = {
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** Deflated Sharpe as the Policy Engine reads it: the corrected one when present. */
+/** Corrected deflated Sharpe. The original `dsr` was fed an annualized Sharpe
+ *  and saturated at 1 (see POLICY_VERSION in policyEngine.js), so it is never
+ *  used as evidence here. */
 export function dsrOf(m: Metrics | null | undefined): number | null {
   if (!m) return null;
   if (isNum(m.dsr_v2)) return m.dsr_v2;
-  return isNum(m.dsr) ? m.dsr : null;
+  return isNum(m.dsr_aprox) ? m.dsr_aprox : null;
+}
+
+/** The corrected value as shown: "≈" marks an approximation for older runs. */
+export function dsrText(m: Metrics | null | undefined): string {
+  const value = dsrOf(m);
+  if (value === null) return "—";
+  return `${isNum(m?.dsr_v2) ? "" : "≈"}${value.toFixed(2)}`;
+}
+
+/** True when the recorded figure cleared the threshold and the corrected one does not. */
+export function dsrWasOverstated(m: Metrics | null | undefined, threshold = 0.8): boolean {
+  const corrected = dsrOf(m);
+  return corrected !== null && isNum(m?.dsr) && m.dsr >= threshold && corrected < threshold;
 }
 
 export function walkForwardConsistency(m: Metrics | null | undefined): { same: number; total: number } | null {
@@ -192,7 +209,13 @@ export function overfitFlags(m: Metrics | null | undefined): Flag[] {
   if (!m) return [];
   const flags: Flag[] = [];
   const dsr = dsrOf(m);
-  if (isNum(m.sharpe_sin_ajustar) && m.sharpe_sin_ajustar > 0.5 && dsr !== null && dsr < 0.8) {
+  if (dsrWasOverstated(m)) {
+    flags.push({
+      key: "olddsr",
+      label: "Deflated Sharpe was overstated",
+      detail: `Recorded ${m.dsr!.toFixed(2)} with the old method; corrected ${dsrText(m)}, below 0.80.`,
+    });
+  } else if (isNum(m.sharpe_sin_ajustar) && m.sharpe_sin_ajustar > 0.5 && dsr !== null && dsr < 0.8) {
     flags.push({
       key: "dsr",
       label: "Sharpe does not survive deflation",
@@ -386,7 +409,7 @@ export function criteriaOf(m: Metrics, params: Record<string, number>): Criterio
   const out: Criterion[] = [];
   const dsr = dsrOf(m);
   if (dsr !== null && isNum(params.dsr_umbral)) {
-    out.push({ label: "Deflated Sharpe", value: dsr.toFixed(2), threshold: `at least ${params.dsr_umbral}`, pass: dsr >= params.dsr_umbral, decisive: true });
+    out.push({ label: "Deflated Sharpe", value: dsrText(m), threshold: `at least ${params.dsr_umbral}`, pass: dsr >= params.dsr_umbral, decisive: true });
   }
   if (isNum(m.placebo_p_valor) && isNum(params.placebo_p_valor_umbral)) {
     out.push({

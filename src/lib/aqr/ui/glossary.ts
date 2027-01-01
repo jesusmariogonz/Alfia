@@ -11,7 +11,7 @@ export const GLOSSARY = {
   winRate: { label: "Win rate", help: "Share of trades that made money. The backtest engine does not record it per trade, so none is shown." },
   positivePeriods: { label: "Positive periods", help: "Share of days with a position that ended up. Not the same as a per-trade win rate." },
   profitFactor: { label: "Profit factor", help: "Gross gains divided by gross losses across trades. Above 1 means gains exceed losses." },
-  dsr: { label: "Deflated Sharpe", help: "Probability that the Sharpe is real after discounting how many hypotheses the lab has tried and the shape of the returns. Closer to 1 is better." },
+  dsr: { label: "Deflated Sharpe", help: "Probability that the Sharpe is real after discounting how many hypotheses the lab has tried and the shape of the returns. Closer to 1 is better. ≈ marks a value recalculated for older runs, whose recorded figure was overstated." },
   placebo: { label: "Placebo p-value", help: "The same positions are shifted to random dates many times. This is the share of shifts that did at least as well. Lower is better." },
   trades: { label: "Trades", help: "Number of position changes counted as trades in the backtest." },
   totalReturn: { label: "Total return", help: "Compounded return over the whole tested period, after modelled costs." },

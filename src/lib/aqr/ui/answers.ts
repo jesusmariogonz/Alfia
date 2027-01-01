@@ -2,7 +2,7 @@
 
 import type { Question, Answer } from "@/components/aqr/ask-lab";
 import type { Lab } from "./data";
-import { bestDocumented, countByStatus, criteriaOf, dsrOf, type Research } from "./model";
+import { bestDocumented, countByStatus, criteriaOf, dsrOf, dsrText, dsrWasOverstated, type Research } from "./model";
 import { date, num, pct, plural, signed } from "./format";
 
 const ref = (r: Research, note: string) => ({ code: r.code, title: r.name, note, href: `/research/lab/${encodeURIComponent(r.code)}` });
@@ -15,6 +15,7 @@ export function buildAnswers(lab: Lab): { questions: Question[]; rejected: { cod
     .filter((r) => r.status === "validated" || r.status === "mixed")
     .sort((a, b) => (dsrOf(b.metrics) ?? -1) - (dsrOf(a.metrics) ?? -1));
   const best = bestDocumented(research);
+  const overstated = research.filter((r) => r.status === "validated" && dsrWasOverstated(r.metrics)).length;
   const beating = measured
     .filter((r) => (r.metrics?.referencia?.exceso_sharpe ?? 0) > 0)
     .sort((a, b) => b.metrics!.referencia!.exceso_sharpe! - a.metrics!.referencia!.exceso_sharpe!);
@@ -32,9 +33,11 @@ export function buildAnswers(lab: Lab): { questions: Question[]; rejected: { cod
       ask: "What has the lab found?",
       answer: {
         text: `${plural(measured.length, "hypothesis", "hypotheses")} measured: ${counts.validated} validated, ${counts.mixed} mixed, ${counts.rejected} rejected, ${counts.inconclusive} inconclusive.${
+          overstated ? `\n${overstated} of the validated ones passed on an earlier, overstated deflated Sharpe and would not clear 0.80 today.` : ""
+        }${
           positive.length ? "\nThe strongest ones are below. Mixed results are leads, not validated edges." : "\nNothing has passed or partly passed yet."
         }`,
-        refs: positive.slice(0, 5).map((r) => ref(r, `${r.status} · deflated Sharpe ${num(dsrOf(r.metrics))}`)),
+        refs: positive.slice(0, 5).map((r) => ref(r, `${r.status} · deflated Sharpe ${dsrText(r.metrics)}`)),
       },
     },
     {
@@ -42,7 +45,7 @@ export function buildAnswers(lab: Lab): { questions: Question[]; rejected: { cod
       ask: "What is the most promising experiment?",
       answer: best
         ? {
-            text: `By deflated Sharpe, ${best.code} (${best.status}${best.passedProfile ? `, ${best.passedProfile.toLowerCase()} profile` : ""}): Sharpe ${num(best.metrics!.sharpe_sin_ajustar)}, deflated ${num(dsrOf(best.metrics))}, excess over buy and hold ${signed(best.metrics!.referencia?.exceso_sharpe)}. This is a backtest, not a track record.`,
+            text: `By deflated Sharpe, ${best.code} (${best.status}${best.passedProfile ? `, ${best.passedProfile.toLowerCase()} profile` : ""}): Sharpe ${num(best.metrics!.sharpe_sin_ajustar)}, deflated ${dsrText(best.metrics)}, excess over buy and hold ${signed(best.metrics!.referencia?.exceso_sharpe)}. This is a backtest, not a track record.`,
             refs: [ref(best, date(best.resultDate))],
           }
         : { text: "None yet: no result has been validated or come out mixed.", refs: [] },

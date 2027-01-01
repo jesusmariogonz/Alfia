@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dsrOf, STATUS_LABEL, universeLabel, type Research, type Status } from "@/lib/aqr/ui/model";
+import { dsrOf, dsrText, dsrWasOverstated, STATUS_LABEL, universeLabel, type Research, type Status } from "@/lib/aqr/ui/model";
 import { date, num, pct, signed } from "@/lib/aqr/ui/format";
 import { GLOSSARY, type TermKey } from "@/lib/aqr/ui/glossary";
 import { Pager, selectClass } from "./lab-explorer";
@@ -13,11 +13,11 @@ import { Info } from "./info";
 const PAGE = 24;
 const MAX_COMPARE = 3;
 
-type Column = { key: string; label: string; term?: TermKey; value: (r: Research) => number | null | undefined; format: (v: number | null | undefined) => string };
+type Column = { key: string; label: string; term?: TermKey; value: (r: Research) => number | null | undefined; format: (v: number | null | undefined, r: Research) => string };
 
 const COLUMNS: Column[] = [
   { key: "sharpe", label: "Sharpe", term: "sharpe", value: (r) => r.metrics?.sharpe_sin_ajustar, format: (v) => num(v) },
-  { key: "dsr", label: "Deflated", term: "dsr", value: (r) => dsrOf(r.metrics), format: (v) => num(v) },
+  { key: "dsr", label: "Deflated", term: "dsr", value: (r) => dsrOf(r.metrics), format: (_, r) => dsrText(r.metrics) },
   { key: "excess", label: "vs B&H", term: "excessSharpe", value: (r) => r.metrics?.referencia?.exceso_sharpe, format: (v) => signed(v) },
   { key: "cagr", label: "CAGR", term: "cagr", value: (r) => r.metrics?.cagr, format: (v) => pct(v) },
   { key: "vol", label: "Vol", term: "vol", value: (r) => r.metrics?.vol_anualizada, format: (v) => pct(v) },
@@ -128,13 +128,14 @@ export function StrategyCatalog({ items }: { items: Research[] }) {
                     <StatusBadge status={r.status} profile={r.passedProfile} />
                   </span>
                 </div>
+                {r.status === "validated" && dsrWasOverstated(r.metrics) && <p className="mt-1 text-[11px] text-gold">Would not pass today</p>}
                 <Link href={detailHref(r.code)} className="mt-2 block">
                   <span className="line-clamp-2 text-sm text-text">{r.name}</span>
                   <span className="mt-2 grid grid-cols-3 gap-2 font-data text-xs">
                     {COLUMNS.map((c) => (
                       <span key={c.key}>
                         <span className="block font-body text-[10px] text-text-muted">{c.label}</span>
-                        <span className="text-text">{c.format(c.value(r))}</span>
+                        <span className="text-text">{c.format(c.value(r), r)}</span>
                       </span>
                     ))}
                   </span>
@@ -180,10 +181,11 @@ export function StrategyCatalog({ items }: { items: Research[] }) {
                     </td>
                     <td className="px-2 py-2 text-left">
                       <StatusBadge status={r.status} profile={r.passedProfile} />
+                      {r.status === "validated" && dsrWasOverstated(r.metrics) && <span className="mt-1 block text-[11px] text-gold">Would not pass today</span>}
                     </td>
                     {COLUMNS.map((c) => (
                       <td key={c.key} className="whitespace-nowrap px-2 py-2 font-data text-text">
-                        {c.format(c.value(r))}
+                        {c.format(c.value(r), r)}
                       </td>
                     ))}
                     <td className="whitespace-nowrap px-3 py-2 text-text-muted">{date(r.resultDate)}</td>

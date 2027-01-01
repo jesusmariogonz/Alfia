@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLab } from "@/lib/aqr/ui/data";
 import { getSeries } from "@/lib/aqr/ui/series";
-import { activityOf, bestDocumented, countByStatus, dsrOf, universeLabel, type Research } from "@/lib/aqr/ui/model";
+import { activityOf, bestDocumented, countByStatus, dsrText, dsrWasOverstated, universeLabel, type Research } from "@/lib/aqr/ui/model";
 import { equity } from "@/lib/aqr/ui/stats";
 import { date, num, pct, plural, signed } from "@/lib/aqr/ui/format";
 import {
@@ -25,6 +25,7 @@ export default async function OverviewPage() {
   if (!lab) return <ErrorState />;
   const { research, paused, decisions } = lab;
   const counts = countByStatus(research);
+  const overstated = research.filter((r) => r.status === "validated" && dsrWasOverstated(r.metrics)).length;
   const backtested = research.filter((r) => r.metrics);
   const designed = research.filter((r) => r.experiments > 0);
   const runs = lab.results.filter((r) => r.proveedor !== "mock").length;
@@ -69,7 +70,7 @@ export default async function OverviewPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="Hypotheses" value={research.length} context="Registered" href="/research/lab" />
         <Kpi label="Backtested" value={backtested.length} context={plural(runs, "backtest run")} href="/research/strategies" />
-        <Kpi label="Validated" value={counts.validated} tone={counts.validated ? "up" : undefined} context="Passed their profile" href="/research/lab?status=validated" />
+        <Kpi label="Validated" value={counts.validated} tone={counts.validated ? "up" : undefined} context={overstated ? `${overstated} would not pass today` : "Passed their profile"} href="/research/lab?status=validated" />
         <Kpi label="Rejected" value={counts.rejected} context="Measured, did not hold up" href="/research/lab?status=rejected" />
         <Kpi label="Mixed or inconclusive" value={counts.mixed + counts.inconclusive} tone={counts.mixed ? "warn" : undefined} context="Not a validated edge" href="/research/lab?status=mixed" />
         <Kpi label="Running now" value={counts.running} context={`${counts.pending} pending · ${counts.failed} failed`} href="/research/lab?status=pending" />
@@ -90,6 +91,8 @@ export default async function OverviewPage() {
               The lab has stated {plural(research.length, "hypothesis", "hypotheses")} and measured {backtested.length} of them on historical data.{" "}
               {counts.validated === 0 ? "None has passed validation yet" : `${counts.validated} passed validation`}, {counts.mixed} came out mixed and{" "}
               {counts.rejected} were rejected.
+              {overstated > 0 &&
+                ` ${overstated} of the validated ones passed on an earlier deflated Sharpe that overstated the evidence; corrected, they fall below 0.80. Recorded verdicts have not been rewritten.`}
             </p>
             {measured > 0 && (
               <p>
@@ -206,7 +209,7 @@ function Best({ r, series }: { r: Research; series?: { dates: string[]; strategy
           ["Sharpe", num(m.sharpe_sin_ajustar)],
           ["vs buy & hold", signed(m.referencia?.exceso_sharpe)],
           ["CAGR", pct(m.cagr)],
-          ["Deflated Sharpe", num(dsrOf(m))],
+          ["Deflated Sharpe", dsrText(m)],
         ].map(([k, v]) => (
           <div key={k}>
             <dt className="font-body text-[11px] text-text-muted">{k}</dt>

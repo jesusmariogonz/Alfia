@@ -4,7 +4,7 @@ import Link from "next/link";
 import { STATUS_HELP, STATUS_LABEL, type Flag, type Research, type Stage, type StageState, type Status } from "@/lib/aqr/ui/model";
 import { PROFILE_HELP, GLOSSARY, type TermKey } from "@/lib/aqr/ui/glossary";
 import { date, num, pct, signed } from "@/lib/aqr/ui/format";
-import { universeLabel } from "@/lib/aqr/ui/model";
+import { dsrText, dsrWasOverstated, universeLabel } from "@/lib/aqr/ui/model";
 import { Icon } from "./icons";
 import { Info } from "./info";
 
@@ -264,6 +264,9 @@ export function ResearchCard({ r }: { r: Research }) {
         <span className="rounded-md border border-border px-1.5 py-0.5">{r.family}</span>
         <span className="max-w-full truncate rounded-md border border-border px-1.5 py-0.5">{universeLabel(r)}</span>
       </div>
+      {r.status === "validated" && dsrWasOverstated(m) && (
+        <p className="text-[11px] text-gold">Would not pass today: corrected deflated Sharpe {dsrText(m)}.</p>
+      )}
       <div className="mt-auto">
         {m ? (
           <dl className="grid grid-cols-4 gap-2 border-t border-border pt-3 font-data text-xs">

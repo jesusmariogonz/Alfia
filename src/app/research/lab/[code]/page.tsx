@@ -5,7 +5,7 @@ import { isOwner } from "@/lib/aqr/owner";
 import { obtenerDetalleUI } from "@/lib/aqr/db";
 import { getLab, isPublicNote, type Lab } from "@/lib/aqr/ui/data";
 import { getSeries } from "@/lib/aqr/ui/series";
-import { criteriaOf, STATUS_HELP, type Metrics, type PolicyRow, type Research } from "@/lib/aqr/ui/model";
+import { criteriaOf, STATUS_HELP, type Metrics, type PolicyRow, type Research, dsrText, dsrWasOverstated } from "@/lib/aqr/ui/model";
 import { PROFILE_HELP } from "@/lib/aqr/ui/glossary";
 import { date, dateTime, num, pct, signed } from "@/lib/aqr/ui/format";
 import {
@@ -222,6 +222,13 @@ function Why({ r, metrics, evaluations }: { r: Research; metrics: Metrics | null
                 </li>
               ))}
             </ul>
+            {e.estado !== "FAIL" && dsrWasOverstated(metrics, e.parametros.dsr_umbral) && (
+              <p className="mt-2 rounded-lg border border-gold/40 bg-gold/10 p-3 text-xs leading-relaxed text-text">
+                This verdict used the earlier deflated Sharpe ({metrics.dsr!.toFixed(2)}), which saturated at 1 and overstated the
+                evidence. Corrected, it is {dsrText(metrics)}, below the {e.parametros.dsr_umbral} required. Recorded verdicts are not
+                rewritten.
+              </p>
+            )}
           </div>
         ))}
       {r.reason && (
@@ -334,7 +341,7 @@ function Technical({ lab, r, detail, owner }: { lab: Lab; r: Research; detail: D
                   {x.metricas && (
                     <details className="mt-1">
                       <summary className="cursor-pointer text-text-muted hover:text-text">Raw metrics</summary>
-                      <pre className="mt-1 max-h-72 overflow-auto rounded-lg bg-bg p-3 font-data text-[11px] text-text-muted">{JSON.stringify(x.metricas, null, 1)}</pre>
+                      <pre className="mt-1 max-h-72 overflow-auto rounded-lg bg-bg p-3 font-data text-[11px] text-text-muted">{JSON.stringify(x.metricas, (k, v) => (k === "dsr_aprox" ? undefined : v), 1)}</pre>
                     </details>
                   )}
                 </li>

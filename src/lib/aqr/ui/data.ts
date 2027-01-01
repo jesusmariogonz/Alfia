@@ -9,7 +9,8 @@ import {
   listResearchDecisions,
   listLearningRecords,
 } from "@/lib/aqr/db";
-import { clasificarFamilia } from "@/lib/aqr/engine/memoria";
+import { clasificarFamilia, dsrCorregido } from "@/lib/aqr/engine/memoria";
+import { normalizarFrecuencia } from "@/lib/aqr/engine/heuristicasFeatures";
 import {
   buildResearch,
   FAMILY_LABEL,
@@ -69,7 +70,15 @@ export const getLab = cache(async (): Promise<Lab | null> => {
     ]);
     const hypotheses = iso(hyp as unknown as HypothesisRow[]);
     const experiments = iso(exp as unknown as ExperimentRow[]).map((e) => ({ ...e, config: asJson(e.config) }));
-    const results = iso(res as unknown as ResultRow[]).map((r) => ({ ...r, metricas: asJson(r.metricas) }));
+    const config = new Map(experiments.map((e) => [e.id, e.config as { frecuencia?: string } | null]));
+    const results = iso(res as unknown as ResultRow[]).map((r) => {
+      const metricas = asJson(r.metricas);
+      if (!metricas || typeof metricas.dsr_v2 === "number") return { ...r, metricas };
+      const hourly = (metricas.periodos_por_anio ?? 0) > 400;
+      const frequency = hourly ? "horaria" : normalizarFrecuencia(config.get(r.experiment_id)?.frecuencia);
+      const corrected = dsrCorregido(metricas, frequency);
+      return { ...r, metricas: corrected ? { ...metricas, dsr_aprox: corrected.valor } : metricas };
+    });
     const evaluations = iso(evals as unknown as PolicyRow[]).map((e) => ({ ...e, parametros: asJson(e.parametros) }));
 
     const byHypothesis = new Map<number, ExperimentRow[]>();

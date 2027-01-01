@@ -39,6 +39,9 @@ Rules the UI follows:
 
 ## Limitations
 
+- Before 2026-12-31 the engine fed an annualized Sharpe into `dsr`, which saturated at 1. The UI
+  never ranks by that value: it uses `dsr_v2`, or the engine's approximation for older runs, and
+  flags verdicts that depended on it. Stored verdicts are unchanged.
 - Older rows store their JSON encoded twice. `ui/json.ts` decodes it for display; the engine still
   reads those rows as text.
 - Names, descriptions, reasons and decisions are stored in Spanish by the engine and shown as stored.
