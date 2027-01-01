@@ -376,7 +376,21 @@ export async function reconciliarJobsHuerfanos() {
   const provider = getComputeProvider();
   let revisados = 0;
   for (const job of huerfanos) {
-    if (job.hipotesis_estado !== "EXPERIMENTAL") continue; // ya se resolvió por otro camino
+    if (job.hipotesis_estado !== "EXPERIMENTAL") {
+      // La hipótesis ya se resolvió por otro camino (un intento posterior
+      // corrió y cerró el ciclo) mientras este job viejo seguía marcado
+      // CORRIENDO -- sin esto, la fila se queda huérfana para siempre y
+      // vuelve a aparecer en cada barrido futuro (visto en vivo: AQR-037,
+      // AQR-002 x2, AQR-040). No representa una corrida perdida (la
+      // hipótesis sí tiene un resultado real en otro experimento), solo
+      // hace falta cerrar esta fila vieja para que deje de contar como
+      // huérfana.
+      await cerrarJobComputo(job.job_interno_id, {
+        estado: "ERROR", costoUsd: 0,
+        error: `Job obsoleto: la hipótesis ${job.hipotesis_codigo} avanzó a '${job.hipotesis_estado}' por otro experimento mientras este job seguía pendiente de sondeo. Cerrado automáticamente, sin reintento (no es una corrida perdida).`,
+      });
+      continue;
+    }
     const estado = await provider.getJobStatus(job.job_id_proveedor);
     if (estado.estado === "CORRIENDO") continue; // de verdad sigue corriendo, nada que hacer
     revisados += 1;
