@@ -39,7 +39,7 @@ export function StrategyCatalog({ items }: { items: Research[] }) {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     const column = COLUMNS.find((c) => c.key === sort.key);
-    const value = (r: Research) => column?.value(r) ?? -Infinity * sort.dir;
+    const value = (r: Research) => column?.value(r) ?? Infinity * sort.dir; // missing values always last
     return items
       .filter((r) => (status === "all" || r.status === status) && (family === "all" || r.family === family))
       .filter((r) => !q || `${r.code} ${r.name} ${r.description} ${r.universe.join(" ")}`.toLowerCase().includes(q))

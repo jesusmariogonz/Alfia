@@ -502,6 +502,7 @@ export function slim(r: Research): Research {
       vol_anualizada: m.vol_anualizada,
       dsr: m.dsr,
       dsr_v2: m.dsr_v2,
+      dsr_aprox: m.dsr_aprox,
       referencia: m.referencia && { exceso_sharpe: m.referencia.exceso_sharpe, cagr: m.referencia.cagr, sharpe: m.referencia.sharpe },
     },
   };
