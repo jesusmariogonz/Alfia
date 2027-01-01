@@ -138,6 +138,13 @@ function resumenResultadoParaDecide(etapas) {
     partes.push(`EXPERIMENT: no corrió -- ${etapas.experiment.error || etapas.experiment.razon || "sin detalle"}`);
   } else if (etapas.develop?.razon && etapas.develop.real === false) {
     partes.push(`DEVELOP: no corrió -- ${etapas.develop.razon}`);
+  } else if (etapas.design && etapas.design.ok === false) {
+    // Ej. tope mensual de experimentos: la hipótesis formulada/retomada
+    // arriba se queda PROPOSED, sin llegar siquiera a DESIGN -- sin esta
+    // rama DECIDE no tenía forma de distinguir esto de un fallo real de
+    // la idea (confirmado el 2027-01-01: produjo un resumen que la daba
+    // por "en design" cuando en realidad nunca llegó a diseñarse).
+    partes.push(`DESIGN: no corrió -- ${etapas.design.razon || "sin detalle"}`);
   }
   return partes.join(" | ") || "(este ciclo no corrió DISCOVER/HYPOTHESIZE antes de llegar a DECIDE -- seguramente retomó algo del backlog o se saltó por límite de tiempo/presupuesto)";
 }
