@@ -50,7 +50,7 @@ export default async function NotaDetallePage({
         <img
           src={reporte.cover_url}
           alt=""
-          className="mt-4 aspect-[3/1] w-full rounded-lg border border-border object-cover"
+          className="mt-4 aspect-video w-full max-w-3xl rounded-lg border border-border object-cover"
         />
       )}
 

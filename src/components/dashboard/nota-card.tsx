@@ -26,7 +26,7 @@ export async function NotaCard({ report }: { report: PulsoReport }) {
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-surface">
       <Link href={hrefDeNota(report)} className="flex h-full flex-col">
-        <div className={`relative w-full bg-gradient-to-br ${report.cover_url ? "h-36" : "h-2"} ${GRADIENTE_POR_TIPO[report.tipo]}`}>
+        <div className={`relative w-full bg-gradient-to-br ${report.cover_url ? "aspect-video" : "h-2"} ${GRADIENTE_POR_TIPO[report.tipo]}`}>
           {report.cover_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={report.cover_url} alt="" className="h-full w-full object-cover" />

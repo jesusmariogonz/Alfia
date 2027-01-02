@@ -48,19 +48,37 @@ what changed, evidence, or one line), `queCambio, fuentesDatos`. Structural chan
 confirmed, use SPY/QQQ/DIA/IWM and say so.
 
 ### Daily Market Regime
+Publish, then make its social card (section 2) and post it to the networks (section 3).
 `POST https://www.alfia.app/api/cron/market-regime`:
 `{"queImportoHoy" (2-3 paragraphs), "scorecard":{"trend","breadth","momentum","volatility","rates","usd": {"simbolo":"↑|↓|→","nota"}},
 "swing","position","longTerm", "contenidoEn":{"que_importo_hoy","swing","position","long_term","scorecard_notas":{"trend",...,"usd": note}}}`.
 `contenidoEn` repeats the same English text.
 
-## 2. Cover (not for the daily regime)
+## 2. Images (every note and the daily regime)
+Two generated images, never a bare picture: a 16:9 cover with the title, category and "alfia.app"
+baked in, and a newspaper-style social card with key figures. Write `spec.json` in a scratch folder
+and run, with `ALFIA_CRON_KEY` exported:
+
+    python3 scripts/portadas_nota.py --out-dir <scratch>/covers < spec.json
+
+```json
+{"tipo": "weekly-review", "periodoInicio": "YYYY-MM-DD",
+ "titulo": "the note's exact title as shown on alfia.app", "categoria": "Market Pulse",
+ "escena": "editorial photo of a real scene about this note; no text, logos or identifiable people",
+ "dek": "1-2 lines", "cuerpo": "2-4 short paragraphs, 140-180 words so both columns fill", "tesis": "one short sentence",
+ "datos": [{"valor": "-2.2%", "etiqueta": "S&P 500 on the week"}], "otras": []}
 ```
-curl -sS https://api.openai.com/v1/images/generations -H "Content-Type: application/json" \
-  -d '{"model":"gpt-image-2","prompt":"<abstract minimalist financial editorial art about this note; no text, logos or figures>","size":"1536x1024","n":1}'
-```
-No key needed (the network proxy adds it). POST `{"tipo","periodoInicio","imagenBase64": data[0].b64_json}` to
-`https://www.alfia.app/api/cron/pulso-reports/portada` with the same cron key. If the model does not exist, check
-`/v1/models`. A failed cover does not undo the note: report it.
+
+- `escena` describes a concrete place or object (a trading floor from behind, a port at dawn, coins and a
+  calendar), not abstract art.
+- `datos`: up to 4 figures that are in the note. Do not invent any to fill the space.
+- `otras`: up to 3 related notes, `{"kicker", "titulo", "desc"}`.
+- **Open both images** before publishing: title complete and readable, no text cut off. Rerun with
+  `--reuse-cover` to redo only the card and the upload.
+- The answer has `coverUrl` and `socialUrl`. No key is needed for OpenAI (the network proxy adds it);
+  if it fails, the script bakes the title on a fallback photo: report it. A failed image does not undo
+  the note.
+- Daily regime: `tipo` "daily", `periodoInicio` today, title "Market Regime — <date>" (card only is uploaded).
 
 ## 3. Facebook and LinkedIn
 Export `ALFIA_CRON_KEY=<cron key from the routine>` for the script. It publishes through Alfia, or through
@@ -68,8 +86,9 @@ jgonzalez.app while Alfia has no social credentials. HTTP 401 means a key is mis
 report "social: no key" and do not retry.
 Write a caption file (English, 1-3 sentence hook, then the note URL, no invented figures, no private data) and run:
 `scripts/publicar-redes.sh <note-url> <image-url> alfia-<YYYY-MM-DD>-<type> <caption-file>`
-- Notes: URL `https://www.alfia.app/notas/<tipo with underscores>/<periodoInicio>`, image = the cover URL from step 2.
-- Daily regime: URL `https://www.alfia.app/`, image `https://www.alfia.app/marketing/showcase.jpg`, type `daily`.
+- The image is always the **social card** (`socialUrl`), not the cover.
+- Notes: URL `https://www.alfia.app/notas/<tipo with underscores>/<periodoInicio>`.
+- Daily regime: URL `https://www.alfia.app/`, type `daily`.
 - One attempt only. Report any channel that failed.
 
 ## Report

@@ -13,11 +13,11 @@ const TIPO_DB: Record<string, PulsoReportTipo> = {
 const BUCKET = "portadas";
 
 /**
- * Sube la portada (generada con OpenAI por la sesión de Claude Code
- * Remote que escribió la pieza -- ver prompts de los triggers de Pulso
- * de Mercado) a Supabase Storage y la asocia al reporte. Separado de
- * POST /api/cron/pulso-reports porque la portada puede fallar (sin
- * crédito, rate limit) sin que eso bloquee la publicación del contenido.
+ * Sube las imágenes de una nota (hechas con scripts/portadas_nota.py) a
+ * Supabase Storage: la portada con el título, que queda asociada al reporte,
+ * y la tarjeta social que se publica en redes. "daily" (el régimen diario, que
+ * no tiene nota propia) solo lleva tarjeta. Aparte de POST
+ * /api/cron/pulso-reports para que un fallo aquí no bloquee el contenido.
  */
 export async function POST(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
@@ -30,41 +30,36 @@ export async function POST(request: NextRequest) {
   const tipo = body?.tipo as string | undefined;
   const periodoInicio = body?.periodoInicio as string | undefined;
   const imagenBase64 = body?.imagenBase64 as string | undefined;
-  if (!tipo || !TIPO_DB[tipo] || !periodoInicio || !imagenBase64) {
-    return NextResponse.json(
-      { error: "Faltan campos: tipo, periodoInicio, imagenBase64." },
-      { status: 400 },
-    );
+  const socialBase64 = body?.socialBase64 as string | undefined;
+  const tipoDb = tipo ? TIPO_DB[tipo] : undefined;
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(periodoInicio ?? "") && (tipoDb || (tipo === "daily" && !imagenBase64));
+  if (!valid || (!imagenBase64 && !socialBase64)) {
+    return NextResponse.json({ error: "Faltan campos: tipo, periodoInicio, imagenBase64 o socialBase64." }, { status: 400 });
   }
 
   const admin = createAdminClient();
-  const buffer = Buffer.from(imagenBase64, "base64");
-  const path = `${TIPO_DB[tipo]}/${periodoInicio}.png`;
-
   // Idempotente: si ya existe, Supabase regresa un error que ignoramos.
   await admin.storage.createBucket(BUCKET, { public: true });
 
-  const { error: uploadError } = await admin.storage
-    .from(BUCKET)
-    .upload(path, buffer, { contentType: "image/png", upsert: true });
-  if (uploadError) {
-    return NextResponse.json({ ok: false, reason: `Error al subir: ${uploadError.message}` }, { status: 500 });
+  async function upload(path: string, base64: string): Promise<string> {
+    const buffer = Buffer.from(base64, "base64");
+    const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
+    const file = `${path}.${jpeg ? "jpg" : "png"}`;
+    const { error } = await admin.storage.from(BUCKET).upload(file, buffer, { contentType: jpeg ? "image/jpeg" : "image/png", upsert: true });
+    if (error) throw new Error(`Error al subir: ${error.message}`);
+    // La versión evita que se siga sirviendo de caché la imagen reemplazada.
+    return `${admin.storage.from(BUCKET).getPublicUrl(file).data.publicUrl}?v=${Date.now()}`;
   }
 
-  const { data: pub } = admin.storage.from(BUCKET).getPublicUrl(path);
-  const coverUrl = pub?.publicUrl;
-  if (!coverUrl) {
-    return NextResponse.json({ ok: false, reason: "No se pudo obtener la URL pública." }, { status: 500 });
+  try {
+    const coverUrl = imagenBase64 ? await upload(`${tipoDb}/${periodoInicio}`, imagenBase64) : null;
+    const socialUrl = socialBase64 ? await upload(`social/${tipoDb ?? "daily"}/${periodoInicio}`, socialBase64) : null;
+    if (coverUrl) {
+      const { error } = await admin.from("pulso_reports").update({ cover_url: coverUrl }).eq("tipo", tipoDb!).eq("periodo_inicio", periodoInicio!);
+      if (error) throw new Error(`Error al asociar: ${error.message}`);
+    }
+    return NextResponse.json({ ok: true, coverUrl, socialUrl });
+  } catch (e) {
+    return NextResponse.json({ ok: false, reason: e instanceof Error ? e.message : "error desconocido" }, { status: 500 });
   }
-
-  const { error: updateError } = await admin
-    .from("pulso_reports")
-    .update({ cover_url: coverUrl })
-    .eq("tipo", TIPO_DB[tipo])
-    .eq("periodo_inicio", periodoInicio);
-  if (updateError) {
-    return NextResponse.json({ ok: false, reason: `Error al asociar: ${updateError.message}` }, { status: 500 });
-  }
-
-  return NextResponse.json({ ok: true, coverUrl });
 }
