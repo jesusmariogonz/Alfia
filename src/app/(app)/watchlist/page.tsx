@@ -13,7 +13,7 @@ function fmtVolume(n: number) {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString("es");
+  return n.toLocaleString("en-US");
 }
 
 function scoreTone(score: number): string {
@@ -70,13 +70,13 @@ export default async function WatchlistPage() {
     <div>
       <h1 className="font-display text-2xl font-semibold text-text">Watchlist</h1>
       <p className="mt-1 text-sm text-text-muted">
-        Los activos que sigues de cerca, todos en un solo lugar.
+        The assets you follow closely, all in one place.
       </p>
 
       {rows.length === 0 ? (
         <div className="mt-6 flex flex-col items-center gap-4 p-12 text-center">
           <p className="font-display text-lg font-medium text-text">
-            Todavía no sigues ningún activo
+            You are not following any asset yet
           </p>
           <p className="max-w-sm text-sm text-text-muted">
             Open an asset from the heatmap and add the ones you want to follow. Their
@@ -91,15 +91,15 @@ export default async function WatchlistPage() {
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
               <tr className="border-b border-border text-text-muted">
-                <th className="px-5 py-3 font-medium">Activo</th>
-                <th className="px-5 py-3 font-medium text-right">Precio</th>
+                <th className="px-5 py-3 font-medium">Asset</th>
+                <th className="px-5 py-3 font-medium text-right">Price</th>
                 <th className="hidden px-5 py-3 font-medium text-right sm:table-cell">Apertura</th>
                 <th className="hidden px-5 py-3 font-medium text-right sm:table-cell">Cierre anterior</th>
                 <th className="px-5 py-3 font-medium text-right">Cambio</th>
                 <th className="hidden px-5 py-3 font-medium text-right md:table-cell">Volumen</th>
                 <th className="hidden px-5 py-3 font-medium md:table-cell">Tendencia</th>
                 <th className="px-5 py-3 font-medium text-right">Alfia Score</th>
-                <th className="px-5 py-3 font-medium">Alerta</th>
+                <th className="px-5 py-3 font-medium">Alert</th>
                 <th className="px-5 py-3 font-medium text-right"></th>
               </tr>
             </thead>
@@ -113,13 +113,13 @@ export default async function WatchlistPage() {
                     </Link>
                   </td>
                   <td className="px-5 py-3 text-right font-data text-text">
-                    ${row.price.toLocaleString("es")}
+                    ${row.price.toLocaleString("en-US")}
                   </td>
                   <td className="hidden px-5 py-3 text-right font-data text-text-muted sm:table-cell">
-                    ${row.open.toLocaleString("es")}
+                    ${row.open.toLocaleString("en-US")}
                   </td>
                   <td className="hidden px-5 py-3 text-right font-data text-text-muted sm:table-cell">
-                    ${row.prevClose.toLocaleString("es")}
+                    ${row.prevClose.toLocaleString("en-US")}
                   </td>
                   <td
                     className={`px-5 py-3 text-right font-data ${row.changePct >= 0 ? "text-data-up" : "text-data-down"}`}
@@ -152,7 +152,7 @@ export default async function WatchlistPage() {
                         href={`/activos/${row.asset.symbol}#abrir-posicion`}
                         className="text-xs font-medium text-green-bright hover:underline"
                       >
-                        Abrir posición →
+                        Open position →
                       </Link>
                       <RemoveFromWatchlistButton symbol={row.asset.symbol} />
                     </div>

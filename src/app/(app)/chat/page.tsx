@@ -24,15 +24,13 @@ export default async function ChatPage() {
       <div className="flex flex-col items-center gap-4 p-12 text-center">
         <Badge tone="gold">Pro</Badge>
         <p className="font-display text-lg font-medium text-text">
-          El chat de inversión es una función de Pro
+          The investing chat is a Pro feature
         </p>
         <p className="max-w-md text-sm text-text-muted">
-          Pregunta lo que sea sobre tus activos y Alfia corre por su cuenta
-          simulaciones de Montecarlo, comparaciones, backtests y recomendaciones —
-          todo desde una sola conversación.
+          Ask anything about your assets and Alfia runs Monte Carlo simulations, comparisons, backtests and recommendations on its own, all in one conversation.
         </p>
         <Link href="/creditos">
-          <Button>Ver planes</Button>
+          <Button>See plans</Button>
         </Link>
       </div>
     );
@@ -43,10 +41,10 @@ export default async function ChatPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold text-text">
-            Chat de inversión
+            Investing chat
           </h1>
           <p className="mt-1 text-sm text-text-muted">
-            Responde solo preguntas de inversión, trading y finanzas.
+            It only answers questions about investing, trading and finance.
           </p>
         </div>
         <CreditChip balance={profile?.credit_balance ?? 0} />

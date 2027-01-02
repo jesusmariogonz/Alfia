@@ -11,7 +11,7 @@ export async function POST() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const admin = createAdminClient();
@@ -23,7 +23,7 @@ export async function POST() {
 
   if (!profile?.stripe_customer_id) {
     return NextResponse.json(
-      { error: "Todavía no tienes una suscripción o compra registrada." },
+      { error: "You have no subscription or purchase on record yet." },
       { status: 400 },
     );
   }
@@ -33,7 +33,7 @@ export async function POST() {
     stripe = getStripeClient();
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Stripe no está configurado." },
+      { error: err instanceof Error ? err.message : "Stripe is not configured." },
       { status: 503 },
     );
   }

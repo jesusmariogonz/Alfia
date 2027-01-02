@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { listModelVersions, listTrainingRuns, listFilasMemoria } from "@/lib/aqr/db";
 import { progresoHaciaEntrenamiento } from "@/lib/aqr/engine/learning";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
-import { FAMILY_LABEL } from "@/lib/aqr/ui/model";
+import { FAILURE_LABEL, FAMILY_LABEL } from "@/lib/aqr/ui/model";
 
 type ModelVersion = {
   id: number;
@@ -38,6 +39,7 @@ export default async function ModelosPage() {
       listTrainingRuns(20),
     ]);
     memoria = construirMemoria(filas);
+    versiones = enDeep(versiones);
   } catch (err) {
     error = err instanceof Error ? err.message : String(err);
   }
@@ -98,7 +100,7 @@ export default async function ModelosPage() {
 
               <p className="mt-4 text-xs text-text-muted">
                 Runs without a result, by type of failure:{" "}
-                {Object.entries(memoria.fallas).map(([tipo, n]) => `${tipo.replaceAll("_", " ")} ${n}`).join(" · ") || "none"}.
+                {Object.entries(memoria.fallas).map(([tipo, n]) => `${FAILURE_LABEL[tipo] ?? tipo} ${n}`).join(" · ") || "none"}.
               </p>
             </div>
           )}

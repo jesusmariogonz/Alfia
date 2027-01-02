@@ -18,7 +18,7 @@ export default async function AjustesPage() {
   return (
     <div>
       <h1 className="font-display text-2xl font-semibold text-text">Ajustes</h1>
-      <p className="mt-1 text-sm text-text-muted">Preferencias de tu cuenta.</p>
+      <p className="mt-1 text-sm text-text-muted">Your account preferences.</p>
 
       <div className="mt-6 divide-y divide-border border-y border-border">
         <CurrencySetting initial={profile?.currency_pref ?? "usd"} />
@@ -27,7 +27,7 @@ export default async function AjustesPage() {
       {isOwner(user?.email) && (
         <div className="mt-6">
           <Link href="/ajustes/aqr" className="text-sm font-medium text-green-bright hover:underline">
-            Panel de control de AQR →
+            AQR control panel →
           </Link>
         </div>
       )}

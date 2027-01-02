@@ -43,20 +43,19 @@ export default async function AqrAdminPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold text-text">AQR — Control</h1>
         <p className="mt-1 text-sm text-text-muted">
-          Panel administrativo del motor de investigación — corre
-          directo en Alfia, visible solo para ti.
+          Admin panel of the research engine. It runs inside Alfia and only you can see it.
         </p>
       </div>
 
       {error ? (
-        <p className="text-sm text-data-down">No se pudo conectar con AQR: {error}</p>
+        <p className="text-sm text-data-down">Could not connect to AQR: {error}</p>
       ) : (
         <>
           <div className="border-y border-border p-5">
             <div className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${pausado ? "bg-data-down" : "bg-data-up"}`} />
               <p className="text-sm font-medium text-text">
-                {pausado ? "Pausado" : "Activo"}
+                {pausado ? "Paused" : "Active"}
               </p>
             </div>
             <p className="mt-1 text-xs text-text-muted">
@@ -69,11 +68,11 @@ export default async function AqrAdminPage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <h2 className="font-display text-sm font-medium text-text">Consumo del mes</h2>
+              <h2 className="font-display text-sm font-medium text-text">Spend this month</h2>
               <p className="mt-2 font-data text-sm text-text">${consumoMes?.toFixed(2) ?? "0.00"}</p>
             </div>
             <div>
-              <h2 className="font-display text-sm font-medium text-text">Sesiones por estado</h2>
+              <h2 className="font-display text-sm font-medium text-text">Sessions by status</h2>
               <pre className="mt-2 overflow-x-auto rounded-lg bg-surface-2 p-3 text-xs text-text-muted">
                 {JSON.stringify(sesionesPorEstado, null, 2)}
               </pre>

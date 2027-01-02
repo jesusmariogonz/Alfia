@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { listResearchSources } from "@/lib/aqr/db";
 
 type Fuente = {
@@ -22,7 +23,7 @@ export default async function ExploradorPage() {
   let fuentes: Fuente[] = [];
   let error: string | null = null;
   try {
-    fuentes = (await listResearchSources(100)) as Fuente[];
+    fuentes = enDeep((await listResearchSources(100)) as Fuente[]);
   } catch (err) {
     error = err instanceof Error ? err.message : String(err);
   }

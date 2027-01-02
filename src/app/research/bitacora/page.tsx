@@ -3,9 +3,9 @@ import { DECISIONES, DECISIONES_ULTIMA_ACTUALIZACION } from "@/lib/trading/decis
 
 function colorEstado(estado: string): string {
   if (estado.startsWith("Superseded")) return "text-text-muted";
-  if (estado.includes("descarte") || estado === "Descartado") return "text-data-down";
-  if (estado.includes("Pendiente") || estado === "Propuesto") return "text-gold";
-  if (estado.includes("vigente") || estado.includes("reemplaza")) return "text-data-up";
+  if (estado.includes("discard")) return "text-data-down";
+  if (estado.includes("Pending") || estado === "Proposed") return "text-gold";
+  if (estado.includes("current") || estado.includes("replaces")) return "text-data-up";
   return "text-text-muted";
 }
 
@@ -22,9 +22,8 @@ export default function BitacoraPage() {
         Every design change of the algorithmic trading engine is documented as an
         Architecture Decision Record, including decisions later reverted and
         experiments that were tried and dropped. Nothing here is hidden or
-        rewritten: a superseded decision is marked as such, never deleted. The
-        entries are shown in Spanish, as originally written.
-        <span className="mt-1 block" lang="es">{DECISIONES_ULTIMA_ACTUALIZACION}</span>
+        rewritten: a superseded decision is marked as such, never deleted.
+        <span className="mt-1 block">{DECISIONES_ULTIMA_ACTUALIZACION}</span>
       </p>
 
       <div className="mt-6 flex flex-col divide-y divide-border border-y border-border">

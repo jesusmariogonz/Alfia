@@ -1,4 +1,5 @@
 import { getLab, isPublicNote } from "@/lib/aqr/ui/data";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { listFilasMemoria, listLearningRecords } from "@/lib/aqr/db";
 import { construirMemoria } from "@/lib/aqr/engine/memoria";
 import { activityOf, dsrOf, FAMILY_LABEL } from "@/lib/aqr/ui/model";
@@ -30,9 +31,9 @@ export default async function IntelligencePage() {
     listLearningRecords(300).catch(() => []),
   ]);
   const memory = rows ? construirMemoria(rows) : null;
-  const findings = (records as unknown as { id: number; tipo: string; contenido: string; hipotesis_codigo: string | null; created_at: Date }[])
+  const findings = enDeep((records as unknown as { id: number; tipo: string; contenido: string; hipotesis_codigo: string | null; created_at: Date }[])
     .filter((n) => NOTE_LABEL[n.tipo] && isPublicNote(n))
-    .slice(0, 8);
+    .slice(0, 8));
   const { questions, rejected } = buildAnswers(lab);
   const promising = lab.research
     .filter((r) => r.status === "mixed" || (r.status === "validated" && r.passedProfile === "DISCOVERY"))

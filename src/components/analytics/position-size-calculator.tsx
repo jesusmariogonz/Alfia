@@ -78,18 +78,18 @@ export function PositionSizeCalculator({ currentPrice }: { currentPrice: number 
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-4">
           <div>
             <p className="text-xs text-text-muted">{l("Acciones a comprar", "Shares to buy")}</p>
-            <p className="mt-1 font-data text-lg font-semibold text-text">{shares.toLocaleString("es")}</p>
+            <p className="mt-1 font-data text-lg font-semibold text-text">{shares.toLocaleString("en-US")}</p>
           </div>
           <div>
             <p className="text-xs text-text-muted">{l("Monto en riesgo", "Amount at risk")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-data-down">
-              ${riskAmount.toLocaleString("es", { maximumFractionDigits: 0 })}
+              ${riskAmount.toLocaleString("en-US", { maximumFractionDigits: 0 })}
             </p>
           </div>
           <div>
             <p className="text-xs text-text-muted">{l("Valor de la posición", "Position value")}</p>
             <p className="mt-1 font-data text-lg font-semibold text-text">
-              ${positionValue.toLocaleString("es", { maximumFractionDigits: 0 })}
+              ${positionValue.toLocaleString("en-US", { maximumFractionDigits: 0 })}
             </p>
           </div>
           <div>

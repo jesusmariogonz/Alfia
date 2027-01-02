@@ -14,13 +14,13 @@ export function ManageSubscriptionButton() {
       const res = await fetch("/api/stripe/portal", { method: "POST" });
       const data = await res.json();
       if (!res.ok || !data.url) {
-        setError(data.error ?? "No se pudo abrir el portal de facturación.");
+        setError(data.error ?? "Could not open the billing portal.");
         setLoading(false);
         return;
       }
       window.location.href = data.url;
     } catch {
-      setError("No se pudo conectar con el servidor. Intenta de nuevo.");
+      setError("Could not reach the server. Try again.");
       setLoading(false);
     }
   }
@@ -28,7 +28,7 @@ export function ManageSubscriptionButton() {
   return (
     <div>
       <Button variant="secondary" disabled={loading} onClick={handleClick}>
-        {loading ? "Abriendo…" : "Gestionar suscripción"}
+        {loading ? "Opening…" : "Manage subscription"}
       </Button>
       {error && <p className="mt-2 text-xs text-data-down">{error}</p>}
     </div>

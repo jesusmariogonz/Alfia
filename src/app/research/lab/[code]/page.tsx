@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isOwner } from "@/lib/aqr/owner";
 import { obtenerDetalleUI } from "@/lib/aqr/db";
 import { getLab, isPublicNote, type Lab } from "@/lib/aqr/ui/data";
 import { getSeries } from "@/lib/aqr/ui/series";
-import { criteriaOf, STATUS_HELP, type Metrics, type PolicyRow, type Research, dsrText, dsrWasOverstated } from "@/lib/aqr/ui/model";
+import { criteriaOf, FAILURE_LABEL, STATUS_HELP, type Metrics, type PolicyRow, type Research, dsrText, dsrWasOverstated } from "@/lib/aqr/ui/model";
 import { PROFILE_HELP } from "@/lib/aqr/ui/glossary";
 import { date, dateTime, num, pct, signed } from "@/lib/aqr/ui/format";
 import {
@@ -54,7 +55,7 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
     (obtenerDetalleUI(r.id, h.source_id) as Promise<Detail>).catch((err) => {
       console.error("AQR: detail", r.code, err);
       return null;
-    }),
+    }).then(enDeep),
     r.resultId && r.hasSeries ? getSeries([r.resultId]) : Promise.resolve(new Map()),
   ]);
   const series = r.resultId ? seriesMap.get(r.resultId) : undefined;
@@ -411,7 +412,7 @@ function Technical({ lab, r, detail, owner }: { lab: Lab; r: Research; detail: D
                 <li key={`i${i.id}`} className="py-2">
                   <span className="text-text">Attempt {dateTime(i.created_at)}</span>{" "}
                   <span className="text-text-muted">
-                    {i.tipo_falla ?? (i.resuelto_at ? "completed" : "open")}
+                    {i.tipo_falla ? (FAILURE_LABEL[i.tipo_falla] ?? i.tipo_falla) : i.resuelto_at ? "completed" : "open"}
                     {i.detalle ? ` — ${i.detalle}` : ""}
                   </span>
                 </li>

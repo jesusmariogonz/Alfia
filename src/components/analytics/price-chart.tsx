@@ -271,7 +271,7 @@ export function NormalizedLineChart({
           max={pointCount - 1}
           value={hoverIndex ?? pointCount - 1}
           onChange={(e) => setIndex(Number(e.target.value))}
-          aria-label="Mover el tiempo manualmente"
+          aria-label={en ? "Move through time" : "Mover el tiempo manualmente"}
           className="mt-2 w-full accent-green-bright"
         />
       )}
@@ -427,7 +427,7 @@ export function CandlestickChart({
           max={candles.length - 1}
           value={hoverIndex ?? candles.length - 1}
           onChange={(e) => setIndex(Number(e.target.value))}
-          aria-label="Mover el tiempo manualmente"
+          aria-label={en ? "Move through time" : "Mover el tiempo manualmente"}
           className="mt-2 w-full accent-green-bright"
         />
       )}

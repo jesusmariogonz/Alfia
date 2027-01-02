@@ -1,147 +1,133 @@
 ---
-titulo: "AQR: un pipeline autónomo y pre-registrado para probar hipótesis cuantitativas"
+titulo: "AQR: an autonomous, pre-registered pipeline for testing quantitative hypotheses"
 tituloOriginal: "AQR: An Autonomous, Pre-Registered Pipeline for Quantitative Hypothesis Testing — A Cross-Sectional Analysis of 35 Experiments"
 fecha: "2026-12-29"
 autores: "Jesús González Siller"
 estado: "preprint"
 pdf: "/research/papers/aqr-pipeline-analysis-2026-12.pdf"
 fuenteRepo: "https://github.com/jesusmariogonz/aqr-open-research/tree/main/preprints"
-resumen: "Análisis transversal de los primeros 35 experimentos que produjo AQR (31 hipótesis, acciones/ETFs/FX/cripto, corridas entre el 26 y el 29 de diciembre de 2026): el test de placebo, no el Sharpe deflactado ni la estabilidad walk-forward, es el que de verdad separa una señal real de un artefacto genérico del periodo de la muestra."
+resumen: "Cross-sectional analysis of the first 35 experiments AQR produced (31 hypotheses across stocks, ETFs, FX and crypto, run between December 26 and 29, 2026): the placebo test, not the deflated Sharpe or walk-forward stability, is what actually separates a real signal from a generic artifact of the sample period."
 hallazgos:
-  - "7 experimentos pasan Sharpe deflactado (DSR≥0.95), dirección esperada y los 4 bloques walk-forward — y los 7 fallan el test de placebo por un margen amplio (MIXED)."
-  - "AQR-018: un resultado VALIDATED probaba la afirmación absoluta equivocada; la comparación relativa que sí correspondía a la hipótesis fue REJECTED."
-  - "AQR-021, el único pase estadístico limpio del corpus (placebo p=0.0018), se apoyaba en solo 7 operaciones (bajo el mínimo propio de 30) y no sobrevivió su propia confirmación out-of-sample."
-  - "Tres hipótesis contrarian/mean-reversion no relacionadas fallan con la misma firma: signo contrario al esperado + rotación alta."
-  - "Más complejidad de modelo y universos más amplios correlacionaron con peores resultados, no mejores."
-  - "Se documenta un modo de fallo real de código generado por LLM (retorno implícito None en lógica de trade) y el fix a nivel de prompt que lo resolvió."
+  - "7 experiments pass the deflated Sharpe (DSR≥0.95), the expected direction and all 4 walk-forward blocks, and all 7 fail the placebo test by a wide margin (MIXED)."
+  - "AQR-018: a VALIDATED result tested the wrong absolute claim; the relative comparison that actually matched the hypothesis was REJECTED."
+  - "AQR-021, the only clean statistical pass of the corpus (placebo p=0.0018), rested on just 7 trades (below the pipeline's own minimum of 30) and did not survive its own out-of-sample confirmation."
+  - "Three unrelated contrarian/mean-reversion hypotheses fail with the same signature: sign opposite to the expected one + high turnover."
+  - "More model complexity and broader universes correlated with worse results, not better."
+  - "A real failure mode of LLM-generated code is documented (implicit None return in trade-level logic), with the prompt-level fix that solved it."
 ---
 
-## Qué es este documento
+## What this document is
 
-Este es el primer *preprint* formal que produce el proceso de síntesis
-semanal de AQR (Autonomous Quant Researcher): no es la bitácora de una
-hipótesis individual (eso vive en cada [`strategies/AQR-NNN.md`](https://github.com/jesusmariogonz/aqr-open-research/tree/main/strategies)
-del repositorio abierto), sino un **paper de métodos** que analiza el
-patrón visible *a través de* los primeros 35 experimentos del pipeline.
-Está en inglés (como todo lo que se publica en el repositorio abierto)
-y pensado para eventualmente subirse a arXiv y/o SSRN como *working
-paper* — la decisión y el trámite de someterlo son manuales, por ahora
-solo existe el registro aquí.
+This is the first formal *preprint* produced by the weekly synthesis process
+of AQR (Autonomous Quant Researcher): it is not the log of an individual
+hypothesis (that lives in each [`strategies/AQR-NNN.md`](https://github.com/jesusmariogonz/aqr-open-research/tree/main/strategies)
+of the open repository), but a **methods paper** that analyzes the pattern
+visible *across* the pipeline's first 35 experiments. It is meant to
+eventually be uploaded to arXiv and/or SSRN as a working paper; the decision
+and the submission are manual, and for now the record exists only here.
 
-**Transparencia total, sin rodeos:** cada hipótesis, cada línea de
-código de señal y la síntesis detrás de este mismo paper fueron
-producidas por modelos de lenguaje (DeepSeek para las etapas propias
-del pipeline; Claude, operando la sesión supervisora, para esta
-síntesis y este documento) bajo supervisión humana — no por intuición
-de dominio aplicada directamente a cada decisión. Todo el dataset
-analizado abajo se generó entre el **26 y el 29 de diciembre de 2026**:
-menos de cuatro días de operación. Este paper se lee como un reporte
-metodológico sobre un proceso de investigación autónomo y sus modos de
-fallo, **no** como una afirmación de alfa descubierta.
+**Full transparency, no detours:** every hypothesis, every line of signal
+code and the synthesis behind this very paper were produced by language
+models (DeepSeek for the pipeline's own stages; Claude, running the
+supervising session, for this synthesis and this document) under human
+supervision, not by domain intuition applied directly to each decision. The
+whole dataset analyzed below was generated between **December 26 and 29,
+2026**: less than four days of operation. Read this paper as a
+methodological report on an autonomous research process and its failure
+modes, **not** as a claim of discovered alpha.
 
-## El problema que ataca
+## The problem it addresses
 
-La investigación cuantitativa que circula públicamente sufre casi
-siempre de sesgo de supervivencia: alguien prueba cincuenta variantes
-de una idea y publica la que funcionó, sin que el lector pueda
-reconstruir los cuarenta y nueve intentos descartados para juzgar qué
-tan afortunado fue el resultado publicado. Eso se agrava cuando el
-backtest se ajusta después de ver su propio resultado ("backtest
-overfitting"). AQR intenta eliminar ambos problemas de forma
-estructural, no por disciplina: congela la configuración del
-experimento *antes* de que exista código que la implemente
-(pre-registro), un segundo paso independiente escribe ese código, el
-backtest corre una sola vez contra datos reales, y un motor de
-políticas **determinístico** (no un LLM) clasifica el resultado contra
-umbrales fijados de antemano. Se publica todo lo que llega a un
-veredicto real, rechazos incluidos.
+Publicly circulating quantitative research almost always suffers from
+survivorship bias: someone tries fifty variants of an idea and publishes the
+one that worked, and the reader cannot reconstruct the forty-nine discarded
+attempts to judge how lucky the published result was. It gets worse when the
+backtest is adjusted after seeing its own result ("backtest overfitting").
+AQR tries to remove both problems structurally, not through discipline: it
+freezes the experiment's configuration *before* any code implementing it
+exists (pre-registration), a second independent step writes that code, the
+backtest runs once against real data, and a **deterministic** policy engine
+(not an LLM) classifies the result against thresholds fixed in advance.
+Everything that reaches a real verdict is published, rejections included.
 
-## Arquitectura del pipeline
+## Pipeline architecture
 
-Seis etapas fijas, en orden, donde ninguna etapa puede revisar una
-decisión que una etapa anterior ya congeló:
+Six fixed stages, in order, where no stage can revise a decision an earlier
+stage already froze:
 
-1. **DISCOVER** — consulta las APIs públicas de arXiv, OpenAlex,
-   Crossref y Semantic Scholar. OpenAlex y Crossref indexan SSRN/NBER
-   por su propio prefijo DOI, así que esa cobertura es indirecta pero
-   real, aunque AQR no tenga un conector dedicado a SSRN.
-2. **HYPOTHESIZE** — un LLM convierte una fuente en una afirmación
-   específica y falsable, o la rechaza si el paper depende de datos que
-   AQR no tiene (microestructura de order book, fundamentales antes del
-   anuncio, etc.). Las fuentes rechazadas quedan documentadas con su
-   razón en `papers-reviewed/`, aunque nunca haya corrido un backtest.
-3. **DESIGN** — congela la configuración completa del experimento
-   (universo, frecuencia, regla de entrada/salida, cortes walk-forward,
-   umbrales estadísticos) **antes de escribir una sola línea de código
-   de señal**. Este es el mecanismo de pre-registro: nada después de
-   este punto se puede ajustar en respuesta a un resultado, porque
-   todavía no existe ningún resultado.
-4. **DEVELOP** — una segunda llamada LLM, independiente, escribe el
-   código de señal que implementa el diseño congelado, validado por un
-   sandbox de árbol de sintaxis abstracta (rechaza acceso a red,
-   imports arbitrarios, etc.).
-5. **EXPERIMENT** — el código corre una sola vez contra datos reales
-   diarios: cortes walk-forward, un test de placebo/permutación y,
-   cuando el diseño especifica una afirmación relativa, una comparación
-   Diebold–Mariano contra una base ingenua.
-6. **VALIDATE** — un motor de políticas determinístico clasifica el
-   resultado como `VALIDATED`, `MIXED` o `REJECTED` contra los umbrales
-   que DESIGN ya fijó. Ninguna decisión subjetiva ocurre en este paso.
+1. **DISCOVER**: queries the public APIs of arXiv, OpenAlex, Crossref and
+   Semantic Scholar. OpenAlex and Crossref index SSRN/NBER by their own DOI
+   prefix, so that coverage is indirect but real, even though AQR has no
+   dedicated SSRN connector.
+2. **HYPOTHESIZE**: an LLM turns a source into a specific, falsifiable claim,
+   or rejects it if the paper depends on data AQR does not have (order book
+   microstructure, pre-announcement fundamentals, and so on). Rejected sources
+   are documented with their reason in `papers-reviewed/`, even if no backtest
+   ever ran.
+3. **DESIGN**: freezes the complete experiment configuration (universe,
+   frequency, entry/exit rule, walk-forward splits, statistical thresholds)
+   **before a single line of signal code is written**. This is the
+   pre-registration mechanism: nothing after this point can be adjusted in
+   response to a result, because no result exists yet.
+4. **DEVELOP**: a second, independent LLM call writes the signal code that
+   implements the frozen design, validated by an abstract syntax tree sandbox
+   (which rejects network access, arbitrary imports, and so on).
+5. **EXPERIMENT**: the code runs once against real daily data: walk-forward
+   splits, a placebo/permutation test and, when the design specifies a
+   relative claim, a Diebold–Mariano comparison against a naive baseline.
+6. **VALIDATE**: a deterministic policy engine classifies the result as
+   `VALIDATED`, `MIXED` or `REJECTED` against the thresholds DESIGN already
+   fixed. No subjective decision happens at this step.
 
-Solo un resultado que llega al paso 6 por razones sustantivas —nunca
-por un fallo técnico (un crash, un timeout, un backtest malformado)— se
-reporta como veredicto. Un fallo técnico se registra, el código roto se
-descarta, y la hipótesis vuelve al backlog de DESIGN para un nuevo
-intento de DEVELOP.
+Only a result that reaches step 6 for substantive reasons (never because of a
+technical failure such as a crash, a timeout or a malformed backtest) is
+reported as a verdict. A technical failure is recorded, the broken code is
+discarded, and the hypothesis returns to the DESIGN backlog for a new DEVELOP
+attempt.
 
-## Metodología estadística
+## Statistical methodology
 
-- **Sharpe Ratio Deflactado (DSR)**: ajusta la significancia del Sharpe
-  observado por el número de pruebas independientes implícitas, el
-  largo de la muestra y los momentos superiores (asimetría, curtosis)
-  de la distribución de retornos. El perfil exploratorio ("DISCOVERY")
-  de AQR exige DSR ≥ 0.8.
-- **Test de placebo**: 1,000 permutaciones que aleatorizan/desplazan
-  circularmente el *timing* de las operaciones de la señal preservando
-  sus demás propiedades estadísticas — da un valor p de qué tan
-  probable es que el desempeño observado hubiera salido de una variante
-  igual de plausible pero sin mecanismo real de la misma regla. El
-  perfil DISCOVERY exige p ≤ 0.2.
-- **Validación walk-forward** en cuatro bloques contiguos sin
-  traslape, exigiendo que al menos el 50% de los bloques coincida con
-  la dirección esperada pre-especificada de la hipótesis.
-- **Comparación Diebold–Mariano** contra una base ingenua, solo para
-  hipótesis cuyo DESIGN especifica explícitamente una afirmación
-  relativa ("X le gana a Y"); la mayoría de las hipótesis de este
-  dataset especifican una afirmación absoluta y no requieren este test.
+- **Deflated Sharpe Ratio (DSR)**: adjusts the significance of the observed
+  Sharpe for the number of implicit independent trials, the sample length and
+  the higher moments (skewness, kurtosis) of the return distribution. AQR's
+  exploratory profile ("DISCOVERY") requires DSR ≥ 0.8.
+- **Placebo test**: 1,000 permutations that randomize or circularly shift the
+  *timing* of the signal's trades while preserving their other statistical
+  properties. It gives a p-value for how likely the observed performance is to
+  come from an equally plausible variant of the same rule with no real
+  mechanism. The DISCOVERY profile requires p ≤ 0.2.
+- **Walk-forward validation** in four contiguous non-overlapping blocks,
+  requiring at least 50% of the blocks to match the hypothesis's pre-specified
+  expected direction.
+- **Diebold–Mariano comparison** against a naive baseline, only for hypotheses
+  whose DESIGN explicitly specifies a relative claim ("X beats Y"); most
+  hypotheses in this dataset specify an absolute claim and do not need it.
 
-`VALIDATED` exige pasar todo lo anterior a la vez; `MIXED` es un
-resultado que pasa algunas pruebas (típicamente DSR y walk-forward)
-pero falla otras (en este dataset, casi siempre el placebo);
-`REJECTED` es un resultado que falla la dirección o el DSR de plano.
+`VALIDATED` requires passing all of the above at once; `MIXED` is a result
+that passes some tests (typically DSR and walk-forward) but fails others (in
+this dataset, almost always the placebo); `REJECTED` is a result that fails
+direction or DSR outright.
 
-## Los datos analizados
+## The data analyzed
 
-Todo experimento que AQR había producido al 29-dic-2026, obtenido vía
-la propia API administrativa del sistema: **31 hipótesis distintas y
-35 experimentos completados** (cuatro hipótesis se re-corrieron tras un
-fallo técnico inicial o una especificación refinada). Los universos van
-de estudios de un solo activo (3 casos) a un estudio cross-sectional de
-143 acciones, y abarcan acciones de EE.UU., ETFs sectoriales y macro,
-seis pares FX mayores, y BTC/ETH/SOL. Una hipótesis (`AQR-027`) todavía
-no tenía veredicto al momento de escribirse y queda excluida del
-análisis cuantitativo, aunque se discute de forma cualitativa.
+Every experiment AQR had produced by December 29, 2026, obtained through the
+system's own administrative API: **31 distinct hypotheses and 35 completed
+experiments** (four hypotheses were re-run after an initial technical failure
+or a refined specification). Universes range from single-asset studies (3
+cases) to a cross-sectional study of 143 stocks, covering US stocks, sector
+and macro ETFs, six major FX pairs, and BTC/ETH/SOL. One hypothesis
+(`AQR-027`) had no verdict at the time of writing and is excluded from the
+quantitative analysis, although it is discussed qualitatively.
 
-## Resultados
+## Results
 
-### El test de placebo es el discriminador dominante, no la dirección ni la estabilidad
+### The placebo test is the dominant discriminator, not direction or stability
 
-De los experimentos que lograron DSR ≥ 0.95, coincidieron con la
-dirección esperada y se sostuvieron en los 4 bloques walk-forward,
-**7 cumplen las tres condiciones — y los 7 fallan el test de placebo
-por un margen amplio**, cayendo en `MIXED`:
+Among the experiments that reached DSR ≥ 0.95, matched the expected direction
+and held in all 4 walk-forward blocks, **7 meet all three conditions, and all
+7 fail the placebo test by a wide margin**, landing in `MIXED`:
 
-| Código | DSR | Walk-forward | Placebo p | Veredicto |
+| Code | DSR | Walk-forward | Placebo p | Verdict |
 |---|---|---|---|---|
 | AQR-022 | 1.00 | 4/4 | 1.0000 | MIXED |
 | AQR-009 | 1.00 | 4/4 | 0.9390 | MIXED |
@@ -151,260 +137,228 @@ por un margen amplio**, cayendo en `MIXED`:
 | AQR-004 | 1.00 | 4/4 | 0.2880 | MIXED |
 | AQR-003 | 1.00 | 4/4 | 0.0640 | MIXED |
 
-El DSR y el walk-forward responden juntos "¿esto se ve mejor que el
-azar, corrigiendo por cuántas variantes se probaron en efecto, y eso se
-sostiene entre subperiodos?" — condiciones necesarias, pero aquí
-evidentemente no suficientes. El test de placebo pregunta en cambio si
-el mismo resultado saldría igual de una versión aleatorizada de la
-misma regla, y en este dataset es la prueba que de verdad separa señal
-de una propiedad genérica de la muestra: la mayoría de los mecanismos
-candidatos de arriba son reglas de sesgo largo o de tendencia evaluadas
-en un periodo en que el mercado amplio subió, así que la dirección
-suele salir bien y los bloques walk-forward suelen ser estables por una
-razón que no tiene nada que ver con el mecanismo que el paper original
-afirma. Una vez que el test de placebo quita ese componente genérico,
-en la mayoría de estos casos no queda nada. Un veredicto `MIXED` en
-este corpus se lee mejor como "una señal débil y genérica,
-indistinguible de otras dieciocho iguales", no como "cerca de un borde
-real".
+DSR and walk-forward together answer "does this look better than chance,
+correcting for how many variants were effectively tried, and does it hold
+across subperiods?". Those are necessary conditions, but here evidently not
+sufficient. The placebo test instead asks whether a randomized version of the
+same rule would produce the same result, and in this dataset it is the test
+that actually separates signal from a generic property of the sample: most of
+the candidate mechanisms above are long-biased or trend rules evaluated in a
+period when the broad market rose, so the direction tends to come out right
+and walk-forward blocks tend to be stable for a reason that has nothing to do
+with the mechanism the original paper claims. Once the placebo test removes
+that generic component, in most of these cases nothing is left. A `MIXED`
+verdict in this corpus is best read as "a weak, generic signal,
+indistinguishable from eighteen others like it", not as "close to a real
+edge".
 
-### Un resultado validado puede estar probando la afirmación equivocada
+### A validated result can be testing the wrong claim
 
-`AQR-018` planteaba que expandir un universo de ETFs de 13 a 26 nombres
-mejora el retorno ajustado por riesgo. Corrieron dos experimentos: el
-primero probó el portafolio absoluto de 26 ETFs en igual ponderación de
-forma aislada, y salió `VALIDATED` (DSR=1, placebo p=0, walk-forward
-4/4, profit factor 238.1). El segundo probó la afirmación comparativa
-real: un portafolio *long-short*, largo en los 13 nombres adicionales y
-corto en los 13 originales — la única construcción que aísla si la
-diversificación *adicional* en sí aportó algo. Ese experimento fue
-`REJECTED` de plano (DSR=0, solo 1 de 4 bloques walk-forward en la
-dirección esperada, signo observado negativo contra uno positivo
-esperado).
+`AQR-018` stated that expanding an ETF universe from 13 to 26 names improves
+risk-adjusted return. Two experiments ran: the first tested the absolute
+equal-weight portfolio of 26 ETFs in isolation and came out `VALIDATED`
+(DSR=1, placebo p=0, walk-forward 4/4, profit factor 238.1). The second
+tested the real comparative claim: a long-short portfolio, long the 13
+additional names and short the original 13, the only construction that
+isolates whether the *additional* diversification contributed anything. That
+experiment was `REJECTED` outright (DSR=0, only 1 of 4 walk-forward blocks in
+the expected direction, observed sign negative against an expected positive).
 
-Ambos experimentos son estadísticamente limpios en sus propios
-términos; solo el segundo prueba de verdad la hipótesis tal como se
-planteó. El primero solo confirma que un portafolio diversificado y
-solo-largo ganó dinero en el periodo de la muestra — algo que nunca
-estuvo en duda — y no dice nada sobre si 26 nombres superan a 13. Esto
-generaliza: para cualquier afirmación relativa ("X mejora a Y"), un
-test *absoluto* que pasa sobre X no prueba nada por sí solo; el test de
-spread al estilo Diebold–Mariano es el único que de verdad habla sobre
-la afirmación.
+Both experiments are statistically clean on their own terms; only the second
+actually tests the hypothesis as stated. The first only confirms that a
+diversified long-only portfolio made money in the sample period, which was
+never in doubt, and says nothing about whether 26 names beat 13. This
+generalizes: for any relative claim ("X improves on Y"), an *absolute* test
+that passes on X proves nothing by itself; the Diebold–Mariano style spread
+test is the only one that actually speaks to the claim.
 
-### El pase estadístico más limpio del corpus falló su propia prueba out-of-sample
+### The cleanest statistical pass of the corpus failed its own out-of-sample test
 
-`AQR-021` (señales direccionales de machine learning sobre BTC, ETH y
-SOL) produjo el resultado de placebo más decisivo de todo el corpus,
-**p = 0.0018**, varios órdenes de magnitud más significativo que
-cualquier otro experimento aquí reportado, y se clasificó `VALIDATED`.
-Es también, junto con el primer experimento de `AQR-018`, uno de los
-dos únicos pases inequívocos del dataset. Sin embargo, el backtest de
-fondo produjo solo **7 operaciones** — por debajo del mínimo propio del
-pipeline de 30 — y una confirmación out-of-sample posterior, corrida
-sobre datos del 2025-12-28 al 2026-12-29 que el backtest original nunca
-vio, no se sostuvo. El único resultado de este dataset con un pase
-estadístico inequívoco de todas formas falló al revisarse contra datos
-genuinamente no vistos, y la propia advertencia del pipeline sobre bajo
-número de operaciones ya había señalado la fragilidad de ese pase en el
-momento en que se produjo.
+`AQR-021` (machine learning directional signals on BTC, ETH and SOL) produced
+the most decisive placebo result of the whole corpus, **p = 0.0018**, several
+orders of magnitude more significant than any other experiment reported here,
+and was classified `VALIDATED`. Together with the first experiment of
+`AQR-018`, it is also one of the only two unambiguous passes in the dataset.
+However, the underlying backtest produced only **7 trades**, below the
+pipeline's own minimum of 30, and a later out-of-sample confirmation, run on
+data from 2025-12-28 to 2026-12-29 that the original backtest never saw, did
+not hold. The only result in this dataset with an unambiguous statistical pass
+still failed when checked against genuinely unseen data, and the pipeline's
+own warning about a low trade count had already flagged the fragility of that
+pass when it was produced.
 
-### Las señales contrarian/mean-reversion fallan de forma consistente y específica
+### Contrarian/mean-reversion signals fail consistently and specifically
 
-Tres hipótesis, sin relación entre sí por clase de activo, paper fuente
-o mecanismo afirmado, comparten una firma de fallo idéntica:
-`AQR-019` (RSI(2) mean-reversion, 100 acciones de EE.UU.: profit factor
-0.169, placebo p=0, 54,939 operaciones), `AQR-025` (efecto MAX
-overnight en ETFs smart-beta: profit factor 0.838, placebo p=0.19) y
-`AQR-030` (persistencia de mean-reversion en FX, seis pares mayores:
-profit factor 0.818, placebo p=0.521, 987 operaciones). En todos los
-casos el signo observado es el contrario al esperado por la hipótesis,
-y la rotación es alta (cientos a decenas de miles de operaciones). Una
-cuarta, `AQR-027` (mean-reversion en FX condicionada a un filtro de
-régimen ADF/Hurst), no tenía veredicto al momento de escribirse pero
-pertenece a la misma familia por construcción. Signo equivocado
-combinado con rotación alta es la firma de un efecto que ya se arbitró
-en los datos actuales, o que se lo come el costo de transacción de
-operarlo a la frecuencia que la regla exige; tres instancias
-independientes de "el mercado es contrarian aquí" colapsando de la
-misma forma es más informativo que cualquier instancia aislada.
+Three hypotheses, unrelated by asset class, source paper or claimed
+mechanism, share an identical failure signature: `AQR-019` (RSI(2)
+mean-reversion, 100 US stocks: profit factor 0.169, placebo p=0, 54,939
+trades), `AQR-025` (overnight MAX effect in smart-beta ETFs: profit factor
+0.838, placebo p=0.19) and `AQR-030` (mean-reversion persistence in FX, six
+major pairs: profit factor 0.818, placebo p=0.521, 987 trades). In every case
+the observed sign is the opposite of what the hypothesis expected, and
+turnover is high (hundreds to tens of thousands of trades). A fourth,
+`AQR-027` (FX mean-reversion conditional on an ADF/Hurst regime filter), had
+no verdict at the time of writing but belongs to the same family by
+construction. A wrong sign combined with high turnover is the signature of an
+effect already arbitraged away in current data, or eaten by the transaction
+cost of trading it at the frequency the rule demands; three independent
+instances of "the market is contrarian here" collapsing the same way are more
+informative than any isolated instance.
 
-### Más complejidad correlaciona con peores resultados, no mejores
+### More complexity correlates with worse results, not better
 
-Las hipótesis con más maquinaria de modelado en los universos más
-amplios produjeron los peores resultados por un margen claro:
-`AQR-024` (regime gating con autoencoder, 100 acciones: CAGR -11.1%,
-máximo drawdown -68.2%, 60,715 operaciones), `AQR-029` (selección de
-hiperparámetros robusta a régimen con un ensemble XGBoost/TabNet, 143
-acciones más tres series macro: CAGR -4.1%, profit factor 0), y
-`AQR-028` (filtro de meta-labeling sobre entradas técnicas anticipatorias,
-114 acciones: discrepancia de dirección pese a que 2 de 4 bloques
-walk-forward coincidieron y un profit factor apenas arriba de 1).
-Ninguno de estos fue un fallo técnico — cada backtest corrió hasta el
-final y produjo números limpios, aunque pobres. Dentro de este dataset,
-las hipótesis más simples y de universo más chico (`AQR-001`–`AQR-004`,
-`AQR-031`) son las que más se acercan a un pase real; más sofisticación
-de modelo y universos más amplios correlacionan con peores resultados,
-no mejores. Es evidencia débil pero consistente contra usar "modelo más
-sofisticado" como prior por defecto de qué probar después, al menos
-dentro de lo que este pipeline ha probado hasta ahora.
+The hypotheses with the most modeling machinery on the broadest universes
+produced the worst results by a clear margin: `AQR-024` (autoencoder regime
+gating, 100 stocks: CAGR -11.1%, maximum drawdown -68.2%, 60,715 trades),
+`AQR-029` (regime-robust hyperparameter selection with an XGBoost/TabNet
+ensemble, 143 stocks plus three macro series: CAGR -4.1%, profit factor 0),
+and `AQR-028` (meta-labeling filter on anticipatory technical entries, 114
+stocks: direction mismatch despite 2 of 4 walk-forward blocks agreeing and a
+profit factor barely above 1). None of these was a technical failure: each
+backtest ran to the end and produced clean, if poor, numbers. Within this
+dataset, the simpler hypotheses on smaller universes (`AQR-001`–`AQR-004`,
+`AQR-031`) come closest to a real pass; more model sophistication and broader
+universes correlate with worse results, not better. It is weak but consistent
+evidence against using "a more sophisticated model" as the default prior for
+what to test next, at least within what this pipeline has tested so far.
 
-### Una limitación de alcance: las hipótesis pueden pedir más de lo que la capa de datos puede dar
+### A scope limitation: hypotheses can ask for more than the data layer can give
 
-El primer intento de `AQR-016` especificaba un universo
-metodológicamente cuidadoso y libre de sesgo de supervivencia —
-membresía point-in-time del S&P 1500 incluyendo nombres delistados—,
-escrito como descripción en prosa en vez de una lista de tickers. El
-motor de backtest le pasó esa descripción al proveedor de datos de
-precios como si fuera un solo símbolo, no recibió datos, y el
-experimento terminó sin clasificación. Un segundo intento, especificado
-en cambio como una lista estática de 60 tickers, corrió con
-normalidad y fue legítimamente `REJECTED`. No es tanto un bug como un
-límite de alcance documentado: el pipeline solo puede resolver
-hipótesis expresadas como listas de tickers estáticas y explícitas, así
-que una hipótesis cuya prueba correcta depende específicamente de la
-membresía point-in-time de un índice o del historial de nombres
-delistados —a menudo la forma metodológicamente más sólida de evitar
-sesgo de supervivencia— o falla en silencio o se aproxima con un
-sustituto estático, sin que esa sustitución se marque como una
-desviación de la hipótesis tal como se planteó.
+The first attempt at `AQR-016` specified a methodologically careful,
+survivorship-free universe (point-in-time S&P 1500 membership including
+delisted names), written as a prose description rather than a list of
+tickers. The backtest engine passed that description to the price data
+provider as if it were a single symbol, received no data, and the experiment
+ended without a classification. A second attempt, specified instead as a
+static list of 60 tickers, ran normally and was legitimately `REJECTED`. It
+is less a bug than a documented scope limit: the pipeline can only resolve
+hypotheses expressed as explicit static ticker lists, so a hypothesis whose
+correct test depends specifically on point-in-time index membership or on the
+history of delisted names (often the most methodologically sound way to avoid
+survivorship bias) either fails silently or is approximated with a static
+substitute, without that substitution being flagged as a deviation from the
+hypothesis as stated.
 
-### Una nota de confiabilidad de implementación: fallos silenciosos de generación de código
+### An implementation reliability note: silent code generation failures
 
-Aparte de los resultados estadísticos de arriba, se documenta un modo
-de fallo de software en la etapa DEVELOP que probablemente generaliza
-más allá de este pipeline. Dos intentos independientes de generación de
-código para `AQR-030` devolvieron una función de señal que no lanzaba
-ninguna excepción pero tampoco devolvía un DataFrame de pesos válido —
-un retorno implícito `None` alcanzable por una ruta de código
-condicional que el código generado no llegaba a ejecutar en todas las
-entradas. Ambos fallos ocurrieron específicamente en una estrategia **a
-nivel de operación** (eventos discretos de entrada/salida con periodo
-de tenencia variable), no en una estrategia **vectorizada diaria** (un
-peso calculado de forma independiente por fila); esta última clase no
-tiene una ruta de código equivalente que pueda saltarse el `return`,
-porque no hay flujo de control que saltar. El arreglo no fue una
-validación en tiempo de ejecución —ya existía una, y fue la que
-destapó el fallo— sino una instrucción a nivel de prompt que exige al
-LLM inicializar el DataFrame de salida como la primera instrucción de
-la función, escribir los pesos de cada operación directamente sobre esa
-estructura ya existente, y terminar con un `return` incondicional,
-eliminando la ruta de código que podía omitir el retorno. Tras este
-cambio, la misma hipótesis completó DEVELOP, EXPERIMENT y VALIDATE con
-éxito en el siguiente intento. Esto se documenta porque generaliza más
-allá de AQR: un LLM al que se le pide generar código con un valor de
-retorno obligatorio es más confiable cuando el contrato se impone de
-forma estructural (inicializar-y-mutar) que cuando solo se enuncia como
-requisito a cumplir al final de la función.
+Apart from the statistical results above, a software failure mode in the
+DEVELOP stage is documented that probably generalizes beyond this pipeline.
+Two independent code generation attempts for `AQR-030` returned a signal
+function that raised no exception but did not return a valid weights
+DataFrame either: an implicit `None` return reachable through a conditional
+code path that the generated code did not reach on every input. Both failures
+occurred specifically in a **trade-level** strategy (discrete entry/exit
+events with variable holding periods), not in a **daily vectorized** strategy
+(a weight computed independently per row); the latter class has no equivalent
+code path that can skip the `return`, because there is no control flow to
+skip. The fix was not a runtime check (one already existed, and it is what
+exposed the failure) but a prompt-level instruction requiring the LLM to
+initialize the output DataFrame as the first statement of the function, write
+each trade's weights directly into that existing structure, and end with an
+unconditional `return`, removing the code path that could omit the return.
+After this change, the same hypothesis completed DEVELOP, EXPERIMENT and
+VALIDATE successfully on the next attempt. It is documented because it
+generalizes beyond AQR: an LLM asked to generate code with a mandatory return
+value is more reliable when the contract is imposed structurally
+(initialize and mutate) than when it is only stated as a requirement to meet
+at the end of the function.
 
-## Una hipótesis derivada del propio patrón, sometida a un veredicto real
+## A hypothesis derived from the pattern itself, submitted to a real verdict
 
-El patrón de la sección del test de placebo sugiere un siguiente paso
-específico: en vez de buscar un mecanismo nuevo, probar si combinar
-varias señales de régimen que ya individualmente pasan todos los
-filtros menos el placebo reduce justo el componente de ruido genérico
-que ese test detecta. Se sometió una hipótesis, `AQR-032`, que combina
-tres indicadores de régimen ya probados (la coordenada de estrés de
-mercado de `AQR-003`, el clasificador de régimen de
-volatilidad/correlación de `AQR-004`, y el overlay de conteo de
-tendencia/amplitud de `AQR-031`) sobre un universo compartido de 12
-ETFs multi-activo, a la secuencia normal DESIGN/DEVELOP/EXPERIMENT/VALIDATE
-del pipeline. **Al momento de escribirse, `AQR-032` no tiene
-veredicto**; este paper documenta solo la propuesta y su razonamiento.
-Si se produce un veredicto, se reportará con la misma política de
-publicación incondicional que cualquier otra hipótesis de este dataset,
-ganadoras y perdedoras por igual. Se señalan dos riesgos explícitos en
-esta propuesta: sus tres señales componentes se eligieron *porque* ya
-sobrevivieron otros filtros en este mismo dataset, lo que carga un
-riesgo real de componer grados de libertad del investigador en vez de
-lograr una reducción de ruido genuina; y las tres señales derivan, en
-el fondo, de volatilidad y correlación agregada del mercado, así que
-podrían compartir una fuente común de varianza que un ensemble no
-puede remover.
+The pattern in the placebo test section suggests a specific next step:
+instead of looking for a new mechanism, test whether combining several regime
+signals that already individually pass every filter except the placebo
+reduces precisely the generic noise component that test detects. A
+hypothesis, `AQR-032`, was submitted that combines three already tested
+regime indicators (the market stress coordinate of `AQR-003`, the
+volatility/correlation regime classifier of `AQR-004`, and the
+trend/breadth count overlay of `AQR-031`) on a shared universe of 12
+multi-asset ETFs, through the pipeline's normal
+DESIGN/DEVELOP/EXPERIMENT/VALIDATE sequence. **At the time of writing,
+`AQR-032` has no verdict**; this paper documents only the proposal and its
+reasoning. If a verdict is produced, it will be reported under the same
+unconditional publication policy as any other hypothesis in this dataset,
+winners and losers alike. Two explicit risks are noted for this proposal: its
+three component signals were chosen *because* they had already survived other
+filters on this same dataset, which carries a real risk of compounding
+researcher degrees of freedom instead of achieving genuine noise reduction;
+and all three signals ultimately derive from aggregate market volatility and
+correlation, so they could share a common source of variance that an ensemble
+cannot remove.
 
-## Limitaciones (declaradas en el propio paper)
+## Limitations (declared in the paper itself)
 
-- **Procedencia LLM completa.** Cada hipótesis, cada línea de código de
-  señal, el diseño inicial de los umbrales estadísticos y la síntesis
-  detrás de este paper fueron producidos por modelos de lenguaje
-  (DeepSeek para las etapas propias del pipeline; Claude, operando la
-  sesión supervisora, para esta síntesis y este documento) bajo
-  supervisión humana — no por experiencia de dominio humana aplicada
-  directamente a cada decisión. El rol del autor fue construir,
-  depurar y supervisar el pipeline, aprobar cambios de arquitectura y
-  escribir la información de autoría final de este documento — no
-  originar ni validar ninguna hipótesis individual.
-- **Marco temporal.** Todo el dataset analizado aquí —31 hipótesis, 35
-  experimentos— se produjo entre el 26 y el 29 de diciembre de 2026:
-  menos de cuatro días de operación. Los patrones reportados deben
-  leerse como tempranos y provisionales, no como conclusiones de un
-  programa de investigación establecido y de largo plazo.
-- **Sistema de un solo operador, un solo pipeline.** No hay replicación
-  independiente de ningún veredicto individual por un segundo sistema
-  o un segundo investigador; el determinismo del motor de políticas
-  quita el juicio subjetivo en el paso de clasificación, pero no
-  sustituye la replicación independiente.
-- **Alcance del proveedor de datos.** Precio, volumen y dividendos
-  vienen de un solo proveedor comercial de datos retail; las series
-  macroeconómicas se limitan a un catálogo fijo de FRED/ALFRED
-  alineado point-in-time. Se documenta un caso concreto (`AQR-016`)
-  donde este alcance limitó en silencio lo que una hipótesis podía
-  probar de verdad.
-- **Comparaciones múltiples a nivel de todo el corpus.** El Sharpe
-  deflactado corrige por pruebas dentro del propio espacio de diseño de
-  cada hipótesis, pero los 35 experimentos aquí reportados salieron de
-  una búsqueda más amplia e informal sobre papers candidatos; este
-  paper no intenta una corrección de comparaciones múltiples a nivel
-  de todo el corpus, solo dentro de cada hipótesis.
-- **El propio riesgo de `AQR-032`** de componer grados de libertad del
-  investigador, discutido arriba.
+- **Full LLM provenance.** Every hypothesis, every line of signal code, the
+  initial design of the statistical thresholds and the synthesis behind this
+  paper were produced by language models (DeepSeek for the pipeline's own
+  stages; Claude, running the supervising session, for this synthesis and this
+  document) under human supervision, not by human domain expertise applied
+  directly to each decision. The author's role was to build, debug and
+  supervise the pipeline, approve architecture changes and write the final
+  authorship information of this document, not to originate or validate any
+  individual hypothesis.
+- **Time frame.** The whole dataset analyzed here (31 hypotheses, 35
+  experiments) was produced between December 26 and 29, 2026: less than four
+  days of operation. The reported patterns should be read as early and
+  provisional, not as conclusions of an established long-term research
+  program.
+- **Single operator, single pipeline.** There is no independent replication of
+  any individual verdict by a second system or researcher; the determinism of
+  the policy engine removes subjective judgment from the classification step
+  but does not replace independent replication.
+- **Data provider scope.** Price, volume and dividends come from a single
+  commercial retail data provider; macroeconomic series are limited to a fixed
+  point-in-time aligned FRED/ALFRED catalog. One concrete case (`AQR-016`) is
+  documented where this scope silently limited what a hypothesis could
+  actually test.
+- **Multiple comparisons across the whole corpus.** The deflated Sharpe
+  corrects for trials within each hypothesis's own design space, but the 35
+  experiments reported here came out of a broader, informal search over
+  candidate papers; this paper does not attempt a corpus-wide multiple
+  comparisons correction, only within each hypothesis.
+- **The risk in `AQR-032` itself** of compounding researcher degrees of
+  freedom, discussed above.
 
-## Trabajo futuro
+## Future work
 
-Dos seguimientos concretos salen directo de este análisis. Primero, el
-veredicto de `AQR-032`, una vez producido, debe publicarse y analizarse
-en sus propios términos sin importar el resultado, consistente con la
-política de "se publica todo" de este proyecto. Segundo, el pipeline no
-tenía forma de distinguir, por el código de la hipótesis, una hipótesis
-que viene de DISCOVER (prueba una afirmación que un paper ya existente
-hizo) de una hipótesis derivada de síntesis como `AQR-032` (prueba una
-afirmación que existe solo porque los resultados acumulados de este
-propio proyecto la sugirieron); la procedencia solo se podía recuperar
-leyendo el campo de razonamiento en texto libre de cada hipótesis. El
-paper propone un namespace de código reservado (`SYN-NNN`) para
-hipótesis derivadas de síntesis, para que esa distinción sea durable y
-para que importe específicamente si una de esas hipótesis algún día se
-valida, porque constituiría un hallazgo original de este proyecto, no
-un intento de réplica.
+Two concrete follow-ups come straight out of this analysis. First, the verdict
+of `AQR-032`, once produced, should be published and analyzed on its own
+terms whatever the result, consistent with this project's "publish
+everything" policy. Second, the pipeline had no way to tell, from the
+hypothesis code, a hypothesis that comes from DISCOVER (testing a claim an
+existing paper made) from a synthesis-derived one like `AQR-032` (testing a
+claim that exists only because this project's accumulated results suggested
+it); provenance could only be recovered by reading each hypothesis's
+free-text reasoning field. The paper proposes a reserved code namespace
+(`SYN-NNN`) for synthesis-derived hypotheses, so that the distinction is
+durable and so that it matters specifically if one of those hypotheses is
+ever validated, because it would be an original finding of this project, not a
+replication attempt.
 
-> **Nota de esta sección en jgonzalez.app (29-dic-2026):** esta
-> sugerencia ya se implementó en el código real de AQR — el namespace
-> `SYN-NNN`, con numeración propia e independiente de `AQR-NNN`, está
-> disponible para cualquier hipótesis que la síntesis interpretativa
-> semanal someta al pipeline a partir de ahora.
+> **Note added on December 29, 2026:** this suggestion is already implemented
+> in AQR's real code. The `SYN-NNN` namespace, with its own numbering
+> independent of `AQR-NNN`, is available for any hypothesis the weekly
+> interpretive synthesis submits to the pipeline from now on.
 
-## Conclusión
+## Conclusion
 
-A través de los primeros 35 experimentos producidos por un pipeline de
-investigación autónomo y pre-registrado, el test de placebo —no el
-Sharpe deflactado, no la estabilidad walk-forward, no la concordancia
-de dirección— es el único chequeo que separa de forma confiable un
-artefacto genérico plausible del periodo de la muestra de un resultado
-que podría reflejar algo más cercano al mecanismo que un paper fuente
-afirma de verdad. También se encuentra que un test absoluto que pasa
-formalmente puede esconder uno relativo que falla, que el pase
-estadístico más limpio del corpus no sobrevivió una ventana
-out-of-sample genuinamente no vista, que las estrategias contrarian
-fallan de forma específica y repetible, y que más complejidad de
-modelado ha correlacionado hasta ahora con peores resultados, no
-mejores. Nada de esto es una afirmación de alfa descubierta; es un
-reporte temprano y completamente transparente de cómo se ve, leído con
-honestidad, el propio resultado de un proceso de investigación
-autónomo operado por LLMs — fallos incluidos.
+Across the first 35 experiments produced by an autonomous, pre-registered
+research pipeline, the placebo test (not the deflated Sharpe, not
+walk-forward stability, not direction agreement) is the only check that
+reliably separates a plausible generic artifact of the sample period from a
+result that might reflect something closer to the mechanism a source paper
+actually claims. It is also found that a formally passing absolute test can
+hide a failing relative one, that the cleanest statistical pass of the corpus
+did not survive a genuinely unseen out-of-sample window, that contrarian
+strategies fail in a specific and repeatable way, and that more modeling
+complexity has so far correlated with worse results, not better. None of this
+is a claim of discovered alpha; it is an early and fully transparent report of
+what an LLM-operated autonomous research process's own output looks like when
+read honestly, failures included.
 
-## Tabla completa de experimentos
+## Full experiment table
 
-| Código | DSR | Placebo p | Walk-forward | Operaciones | Profit factor | Veredicto |
+| Code | DSR | Placebo p | Walk-forward | Trades | Profit factor | Verdict |
 |---|---|---|---|---|---|---|
 | AQR-001 | 1.00 | 0.541 | 4/4 | — | — | MIXED |
 | AQR-002 | 1.00 | 0.172 | 4/4 | — | — | MIXED |
@@ -423,7 +377,7 @@ autónomo operado por LLMs — fallos incluidos.
 | AQR-013 | 0.00 | 0.996 | 4/4 | 10476 | 0.00 | REJECTED |
 | AQR-014 | 1.00 | 0.418 | 4/4 | 22 | 3.92 | MIXED |
 | AQR-015 | 1.00 | 0.786 | 4/4 | 57 | 5.29 | MIXED |
-| AQR-016 (exp. 18) | — | — | — | — | — | fallo técnico |
+| AQR-016 (exp. 18) | — | — | — | — | — | technical failure |
 | AQR-016 (exp. 19) | 0.00 | 0.999 | 4/4 | 4857 | 0.97 | REJECTED |
 | AQR-017 | 0.00 | 0.331 | 4/4 | 10205 | 0.00 | REJECTED |
 | AQR-018 (exp. 21) | 1.00 | 0.000 | 4/4 | 26 | 238.07 | VALIDATED* |
@@ -436,18 +390,18 @@ autónomo operado por LLMs — fallos incluidos.
 | AQR-024 | 0.00 | 0.230 | 4/4 | 60715 | 0.85 | REJECTED |
 | AQR-025 | 0.00 | 0.193 | 4/4 | 3161 | 0.84 | REJECTED |
 | AQR-026 | 1.00 | 0.308 | 4/4 | 126 | 1.60 | MIXED |
-| AQR-027 | — | — | — | — | — | pendiente |
+| AQR-027 | — | — | — | — | — | pending |
 | AQR-028 | 0.00 | 0.519 | 2/4 | 4629 | 1.02 | REJECTED |
 | AQR-029 | 0.00 | 0.472 | 4/4 | 3417 | 0.00 | REJECTED |
 | AQR-030 | 0.00 | 0.521 | 4/4 | 987 | 0.82 | REJECTED |
 | AQR-031 | 1.00 | 0.4705 | 4/4 | 1000 | 2.20 | MIXED |
 
-\* Prueba solo una afirmación absoluta; no valida la hipótesis tal como se planteó (ver sección correspondiente arriba).
-† Basado en 7 operaciones, bajo el mínimo propio del pipeline de 30; no se sostuvo en datos out-of-sample posteriores.
+\* Tests an absolute claim only; it does not validate the hypothesis as stated (see the corresponding section above).
+† Based on 7 trades, below the pipeline's own minimum of 30; it did not hold on later out-of-sample data.
 
-## Referencias
+## References
 
-- Bailey, D. H. y López de Prado, M. (2014). *The deflated Sharpe ratio: correcting for selection bias, backtest overfitting, and non-normality.* The Journal of Portfolio Management, 40(5):94–107.
-- Harvey, C. R., Liu, Y. y Zhu, H. (2016). *…and the cross-section of expected returns.* The Review of Financial Studies, 29(1):5–68.
-- McLean, R. D. y Pontiff, J. (2016). *Does academic research destroy stock return predictability?* The Journal of Finance, 71(1):5–32.
+- Bailey, D. H. and López de Prado, M. (2014). *The deflated Sharpe ratio: correcting for selection bias, backtest overfitting, and non-normality.* The Journal of Portfolio Management, 40(5):94–107.
+- Harvey, C. R., Liu, Y. and Zhu, H. (2016). *…and the cross-section of expected returns.* The Review of Financial Studies, 29(1):5–68.
+- McLean, R. D. and Pontiff, J. (2016). *Does academic research destroy stock return predictability?* The Journal of Finance, 71(1):5–32.
 - White, H. (2000). *A reality check for data snooping.* Econometrica, 68(5):1097–1126.

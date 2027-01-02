@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { listResearchDecisions, listLearningRecords } from "@/lib/aqr/db";
 import { isPublicNote } from "@/lib/aqr/ui/data";
 import { dateTime } from "@/lib/aqr/ui/format";
@@ -22,7 +23,8 @@ export default async function ConocimientoPage() {
       listLearningRecords(40) as Promise<Aprendizaje[]>,
     ]);
     // Notes quoting privately submitted text are never shown.
-    aprendizajes = aprendizajes.filter(isPublicNote).slice(0, 20);
+    aprendizajes = enDeep(aprendizajes.filter(isPublicNote).slice(0, 20));
+    decisiones = enDeep(decisiones);
   } catch (err) {
     error = err instanceof Error ? err.message : String(err);
   }

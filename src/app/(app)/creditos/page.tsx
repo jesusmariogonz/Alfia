@@ -6,21 +6,21 @@ import { CREDIT_PACKAGES, SUBSCRIPTION_PLANS } from "@/lib/stripe/config";
 import type { CreditTransaction, Profile } from "@/types/database";
 
 const REASON_LABEL: Record<CreditTransaction["reason"], string> = {
-  bienvenida: "Créditos de bienvenida",
-  suscripcion: "Recarga de suscripción",
-  compra_paquete: "Compra de paquete",
-  consumo_ia: "Consulta a la IA",
+  bienvenida: "Welcome credits",
+  suscripcion: "Subscription refill",
+  compra_paquete: "Credit pack purchase",
+  consumo_ia: "AI request",
   ajuste_manual: "Ajuste manual",
 };
 
 const PLAN_NAME: Record<Profile["plan"], string> = {
   free: "Free",
-  basico: "Básico",
+  basico: "Basic",
   pro: "Pro",
 };
 
 function centsToPrice(cents: number) {
-  return `$${(cents / 100).toLocaleString("es", { minimumFractionDigits: 0 })}`;
+  return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 0 })}`;
 }
 
 export default async function CreditosPage({
@@ -51,14 +51,13 @@ export default async function CreditosPage({
     <div className="flex flex-col gap-8">
       {checkout === "exito" && (
         <p className="rounded-lg border border-green/30 bg-green/10 px-4 py-3 text-sm text-green-bright">
-          Pago confirmado. Tus créditos se acreditan en cuanto Stripe notifica la
-          transacción — si no ves el saldo actualizado, recarga la página en unos
+          Payment confirmed. Your credits are added as soon as Stripe reports the transaction. If the balance has not changed, reload the page in a few
           segundos.
         </p>
       )}
       {checkout === "cancelado" && (
         <p className="rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm text-text-muted">
-          Pago cancelado. No se hizo ningún cargo.
+          Payment cancelled. You were not charged.
         </p>
       )}
 
@@ -66,10 +65,10 @@ export default async function CreditosPage({
         <div>
           <p className="text-sm text-text-muted">Saldo actual</p>
           <p className="mt-1 font-data text-3xl font-semibold text-gold">
-            {(profile?.credit_balance ?? 0).toLocaleString("es")} créditos
+            {(profile?.credit_balance ?? 0).toLocaleString("en-US")} credits
           </p>
         </div>
-        <Badge tone="gold">Plan {PLAN_NAME[currentPlan]}</Badge>
+        <Badge tone="gold">{PLAN_NAME[currentPlan]} plan</Badge>
       </section>
 
       <section>
@@ -81,31 +80,31 @@ export default async function CreditosPage({
           <PlanCard
             name="Free"
             price="$0"
-            credits="20 créditos de bienvenida"
+            credits="20 welcome credits"
             features={[
-              "Screener limitado (6 activos, sin indicadores)",
-              "Dashboard básico",
-              "Sin Mi Portafolio",
-              "Sin chat de IA",
+              "Market board with delayed prices",
+              "Basic dashboard",
+              "No My Portfolio",
+              "No AI chat",
             ]}
             isCurrent={currentPlan === "free"}
           />
           <PlanCard
             name="Básico"
             price={`${centsToPrice(SUBSCRIPTION_PLANS.basico.priceCents)}/mes`}
-            credits={`${SUBSCRIPTION_PLANS.basico.monthlyCredits.toLocaleString("es")} créditos al mes`}
+            credits={`${SUBSCRIPTION_PLANS.basico.monthlyCredits.toLocaleString("en-US")} credits per month`}
             features={[
               "Screener completo",
-              "Mi Portafolio (posiciones, riesgo, correlación)",
+              "My Portfolio (positions, risk, correlation)",
               "Dashboard completo",
-              "Sin chat de IA",
+              "No AI chat",
             ]}
             isCurrent={currentPlan === "basico"}
             action={
               currentPlan !== "basico" && (
                 <CheckoutButton
                   body={{ kind: "plan", id: "basico" }}
-                  label="Elegir Básico"
+                  label="Choose Basic"
                 />
               )
             }
@@ -113,11 +112,11 @@ export default async function CreditosPage({
           <PlanCard
             name="Pro"
             price={`${centsToPrice(SUBSCRIPTION_PLANS.pro.priceCents)}/mes`}
-            credits={`${SUBSCRIPTION_PLANS.pro.monthlyCredits.toLocaleString("es")} créditos al mes`}
+            credits={`${SUBSCRIPTION_PLANS.pro.monthlyCredits.toLocaleString("en-US")} credits per month`}
             features={[
-              "Todo lo de Básico",
-              "Chat de inversión con IA",
-              "El chat corre Montecarlo, comparaciones, backtests y recomendaciones por ti",
+              "Everything in Basic",
+              "AI investing chat",
+              "The chat runs Monte Carlo, comparisons, backtests and recommendations for you",
             ]}
             isCurrent={currentPlan === "pro"}
             action={
@@ -131,7 +130,7 @@ export default async function CreditosPage({
 
       <section>
         <h2 className="font-display text-lg font-medium text-text">
-          Comprar créditos adicionales
+          Buy more credits
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Object.values(CREDIT_PACKAGES).map((pkg) => (
@@ -140,9 +139,9 @@ export default async function CreditosPage({
               className="flex flex-col p-5"
             >
               <p className="font-data text-xl font-semibold text-text">
-                {pkg.credits.toLocaleString("es")}
+                {pkg.credits.toLocaleString("en-US")}
               </p>
-              <p className="text-sm text-text-muted">créditos</p>
+              <p className="text-sm text-text-muted">credits</p>
               <p className="mt-3 font-data text-sm text-gold">
                 {centsToPrice(pkg.priceCents)}
               </p>
@@ -160,21 +159,20 @@ export default async function CreditosPage({
 
       <section>
         <h2 className="font-display text-lg font-medium text-text">
-          Historial de transacciones
+          Transaction history
         </h2>
         <div className="mt-4 overflow-hidden">
           {!transactions || transactions.length === 0 ? (
             <p className="p-6 text-sm text-text-muted">
-              Todavía no tienes transacciones. Cuando hagas tu primera consulta a la
-              IA aparecerá aquí.
+              No transactions yet. Your first AI request will show up here.
             </p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th className="px-5 py-3 font-medium">Fecha</th>
+                  <th className="px-5 py-3 font-medium">Date</th>
                   <th className="px-5 py-3 font-medium">Motivo</th>
-                  <th className="px-5 py-3 font-medium text-right">Monto</th>
+                  <th className="px-5 py-3 font-medium text-right">Amount</th>
                   <th className="px-5 py-3 font-medium text-right">Saldo</th>
                 </tr>
               </thead>
@@ -182,7 +180,7 @@ export default async function CreditosPage({
                 {transactions.map((tx) => (
                   <tr key={tx.id}>
                     <td className="px-5 py-3 text-text-muted">
-                      {new Date(tx.created_at).toLocaleDateString("es", {
+                      {new Date(tx.created_at).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
@@ -195,10 +193,10 @@ export default async function CreditosPage({
                       }`}
                     >
                       {tx.amount >= 0 ? "+" : ""}
-                      {tx.amount.toLocaleString("es")}
+                      {tx.amount.toLocaleString("en-US")}
                     </td>
                     <td className="px-5 py-3 text-right font-data text-text">
-                      {tx.balance_after.toLocaleString("es")}
+                      {tx.balance_after.toLocaleString("en-US")}
                     </td>
                   </tr>
                 ))}

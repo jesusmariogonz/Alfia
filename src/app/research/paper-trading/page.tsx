@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { listPaperDeployments, listSnapshotsPesos, listPaperPositions } from "@/lib/aqr/db";
 
 type Deployment = {
@@ -46,6 +47,8 @@ export default async function PaperTradingPage() {
         detalles[d.id] = { snapshots, posiciones };
       }),
     );
+    deployments = enDeep(deployments);
+    for (const id of Object.keys(detalles)) detalles[Number(id)] = enDeep(detalles[Number(id)]);
   } catch (err) {
     error = err instanceof Error ? err.message : String(err);
   }

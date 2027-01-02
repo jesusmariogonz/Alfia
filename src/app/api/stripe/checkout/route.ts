@@ -22,12 +22,12 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = (await request.json().catch(() => null)) as CheckoutBody | null;
   if (!body || (body.kind !== "plan" && body.kind !== "package")) {
-    return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
   const admin = createAdminClient();
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     .single<Profile>();
 
   if (!profile) {
-    return NextResponse.json({ error: "Perfil no encontrado." }, { status: 404 });
+    return NextResponse.json({ error: "Profile not found." }, { status: 404 });
   }
 
   let stripe;
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     stripe = getStripeClient();
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Stripe no está configurado." },
+      { error: err instanceof Error ? err.message : "Stripe is not configured." },
       { status: 503 },
     );
   }
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
   if (body.kind === "plan") {
     const plan = SUBSCRIPTION_PLANS[body.id];
     if (!plan) {
-      return NextResponse.json({ error: "Plan desconocido." }, { status: 400 });
+      return NextResponse.json({ error: "Unknown plan." }, { status: 400 });
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
 
   const pkg = CREDIT_PACKAGES[body.id];
   if (!pkg) {
-    return NextResponse.json({ error: "Paquete desconocido." }, { status: 400 });
+    return NextResponse.json({ error: "Unknown pack." }, { status: 400 });
   }
 
   const session = await stripe.checkout.sessions.create({

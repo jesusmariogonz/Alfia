@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QueryType } from "@/types/database";
 
 export class InsufficientCreditsError extends Error {
-  constructor(message = "Saldo de créditos insuficiente") {
+  constructor(message = "Not enough credits") {
     super(message);
     this.name = "InsufficientCreditsError";
   }

@@ -47,7 +47,7 @@ export function ChatPanel({ initialBalance }: { initialBalance: number }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? "Ocurrió un error al procesar tu consulta.");
+        setError(data.error ?? "Something went wrong while processing your request.");
         setInsufficientCredits(res.status === 402);
         setLoading(false);
         return;
@@ -57,7 +57,7 @@ export function ChatPanel({ initialBalance }: { initialBalance: number }) {
       if (typeof data.newBalance === "number") setBalance(data.newBalance);
     } catch {
       setError(
-        "No se pudo conectar con el servidor. Verifica tu conexión e intenta de nuevo.",
+        "Could not reach the server. Check your connection and try again.",
       );
     } finally {
       setLoading(false);
@@ -70,12 +70,10 @@ export function ChatPanel({ initialBalance }: { initialBalance: number }) {
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <p className="font-display text-lg font-medium text-text">
-              Pregunta sobre inversión, trading o mercados
+              Ask about investing, trading or markets
             </p>
             <p className="mt-2 max-w-sm text-sm text-text-muted">
-              Por ejemplo: &ldquo;¿qué pasaría si invierto $10,000 en AAPL a 1
-              año?&rdquo;, &ldquo;compara AAPL vs MSFT&rdquo; o &ldquo;debería
-              comprar TSLA?&rdquo; — Alfia corre el análisis por ti.
+              For example: &ldquo;what if I invest $10,000 in AAPL for 1 year?&rdquo;, &ldquo;compare AAPL vs MSFT&rdquo; or &ldquo;should I buy TSLA?&rdquo;. Alfia runs the analysis for you.
             </p>
           </div>
         )}
@@ -119,23 +117,21 @@ export function ChatPanel({ initialBalance }: { initialBalance: number }) {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Escribe tu pregunta…"
+            placeholder="Type your question…"
             className="flex-1 rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted focus:border-green-bright focus:outline-none"
           />
           <Button type="submit" disabled={loading || !input.trim()}>
-            Enviar · {CHAT_COST}+ créditos
+            Send · {CHAT_COST}+ credits
           </Button>
         </form>
         <div className="mt-3 flex items-center justify-between">
           <Disclaimer />
           <span className="font-data text-xs text-text-muted">
-            Saldo: {balance.toLocaleString("es")} créditos
+            Balance: {balance.toLocaleString("en-US")} credits
           </span>
         </div>
         <p className="mt-1.5 text-xs text-text-muted">
-          {CHAT_COST} crédito por mensaje. Si Alfia corre un análisis más profundo
-          (simulación, comparación, backtest, recomendación) se cobra un costo
-          adicional por eso, no antes.
+          {CHAT_COST} credit per message. If Alfia runs a deeper analysis (simulation, comparison, backtest, recommendation) it costs extra, only then.
         </p>
       </div>
     </div>

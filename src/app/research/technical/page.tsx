@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { createClient } from "@/lib/supabase/server";
 import { isOwner } from "@/lib/aqr/owner";
 import { contarSesionesPorEstado, getConsumoMes, listBitacora } from "@/lib/aqr/db";
@@ -113,8 +114,7 @@ export default async function TechnicalPage() {
             Sessions: {Object.entries(logs[1]).map(([k, n]) => `${k} ${n}`).join(" · ")} · Spend this month ${logs[2].toFixed(2)}
           </p>
           <ul className="mt-3 max-h-[28rem] divide-y divide-border overflow-auto">
-            {(logs[0] as unknown as { tipo: string; id: number; cuando: Date; titulo: string; detalle: string | null }[])
-              .map((row) => (
+            {enDeep(logs[0] as unknown as { tipo: string; id: number; cuando: Date; titulo: string; detalle: string | null }[]).map((row) => (
                 <li key={`${row.tipo}${row.id}`} className="py-2 text-xs">
                   <span className="text-text-muted">{dateTime(row.cuando)}</span> <span className="text-text">{row.titulo}</span>
                   {row.detalle && <span className="mt-0.5 line-clamp-3 block text-text-muted">{row.detalle}</span>}

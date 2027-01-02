@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
@@ -21,15 +21,15 @@ export async function POST(request: NextRequest) {
 
   const asset = symbol ? findAsset(symbol) : undefined;
   if (!asset) {
-    return NextResponse.json({ error: "Activo no encontrado." }, { status: 404 });
+    return NextResponse.json({ error: "Asset not found." }, { status: 404 });
   }
   if (!shares || shares <= 0 || !demoAmountUsd || demoAmountUsd <= 0) {
-    return NextResponse.json({ error: "Cantidad o monto inválido." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid quantity or amount." }, { status: 400 });
   }
 
   const quote = await getQuote(asset.symbol);
   if (!quote) {
-    return NextResponse.json({ error: "No se pudo obtener el precio actual." }, { status: 500 });
+    return NextResponse.json({ error: "Could not get the current price." }, { status: 500 });
   }
 
   const { error } = await supabase.from("demo_positions").insert({
@@ -56,13 +56,13 @@ export async function PATCH(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
   const id: string | undefined = body?.id;
   if (!id) {
-    return NextResponse.json({ error: "Falta el id." }, { status: 400 });
+    return NextResponse.json({ error: "The id is missing." }, { status: 400 });
   }
 
   const { data: position } = await supabase
@@ -73,7 +73,7 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (!position) {
-    return NextResponse.json({ error: "Posición no encontrada." }, { status: 404 });
+    return NextResponse.json({ error: "Position not found." }, { status: 404 });
   }
 
   const quote = await getQuote(position.symbol);

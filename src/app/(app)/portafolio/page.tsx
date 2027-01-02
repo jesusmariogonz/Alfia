@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/ui/disclaimer";
 import { InfoModal } from "@/components/ui/info-modal";
 import { CorrelationMatrix } from "@/components/portfolio/correlation-matrix";
-import { computeSignal, signalTone, signalRationale } from "@/lib/analytics/signal";
+import { computeSignal, signalTone, signalRationale, SIGNAL_EN } from "@/lib/analytics/signal";
 import type { WatchlistItem, Profile } from "@/types/database";
 
 export default async function PortafolioPage() {
@@ -39,10 +39,10 @@ export default async function PortafolioPage() {
   if (positions.length === 0) {
     return (
       <div>
-        <h1 className="font-display text-2xl font-semibold text-text">Mi Portafolio</h1>
+        <h1 className="font-display text-2xl font-semibold text-text">My Portfolio</h1>
         <div className="mt-6 flex flex-col items-center gap-4 p-12 text-center">
           <p className="font-display text-lg font-medium text-text">
-            Todavía no tienes posiciones abiertas
+            You have no open positions yet
           </p>
           <p className="max-w-sm text-sm text-text-muted">
             Open an asset from the heatmap and enter how much you have invested. From
@@ -93,17 +93,17 @@ export default async function PortafolioPage() {
   const strategyLines: string[] = [];
   if (sell.length > 0) {
     strategyLines.push(
-      `${sell.map((r) => r.symbol).join(", ")} muestra${sell.length > 1 ? "n" : ""} score bajo con retorno negativo — vale la pena revisar si mantener esa posición sigue teniendo sentido.`,
+      `${sell.map((r) => r.symbol).join(", ")} show${sell.length > 1 ? "" : "s"} a low score with a negative return. Check whether keeping that position still makes sense.`,
     );
   }
   if (buyMore.length > 0) {
     strategyLines.push(
-      `${buyMore.map((r) => r.symbol).join(", ")} tiene${buyMore.length > 1 ? "n" : ""} la combinación más fuerte de score, retorno y momentum — de tus posiciones actuales, donde más convendría concentrar capital adicional.`,
+      `${buyMore.map((r) => r.symbol).join(", ")} ha${buyMore.length > 1 ? "ve" : "s"} the strongest mix of score, return and momentum among your positions: the best place for additional capital.`,
     );
   }
   if (strategyLines.length === 0) {
     strategyLines.push(
-      "Ninguna de tus posiciones tiene una señal fuerte en ningún sentido — por ahora, mantener el balance actual.",
+      "None of your positions has a strong signal either way. For now, keep the current balance.",
     );
   }
 
@@ -116,39 +116,36 @@ export default async function PortafolioPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-text">Mi Portafolio</h1>
+          <h1 className="font-display text-2xl font-semibold text-text">My Portfolio</h1>
           <p className="mt-1 text-sm text-text-muted">
-            Precios actualizados cada minuto · última carga:{" "}
-            {new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}
+            Prices refresh every minute · last load:{" "}
+            {new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
           </p>
         </div>
         <div className="rounded-xl border border-gold/30 bg-gold/10 px-5 py-3">
-          <p className="text-xs text-text-muted">Valor total</p>
+          <p className="text-xs text-text-muted">Total value</p>
           <p className="font-data text-xl font-semibold text-gold">
             {preferMxn
-              ? `$${usdToMxn(totalUsd).toLocaleString("es", { maximumFractionDigits: 0 })} MXN`
-              : `$${totalUsd.toLocaleString("es", { maximumFractionDigits: 0 })} USD`}
+              ? `$${usdToMxn(totalUsd).toLocaleString("en-US", { maximumFractionDigits: 0 })} MXN`
+              : `$${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD`}
           </p>
           <p className="font-data text-xs text-text-muted">
             {preferMxn
-              ? `$${totalUsd.toLocaleString("es", { maximumFractionDigits: 0 })} USD`
-              : `$${usdToMxn(totalUsd).toLocaleString("es", { maximumFractionDigits: 0 })} MXN`}
+              ? `$${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD`
+              : `$${usdToMxn(totalUsd).toLocaleString("en-US", { maximumFractionDigits: 0 })} MXN`}
           </p>
         </div>
       </div>
 
       <div className="border-y border-border p-5">
-        <p className="text-sm font-medium text-text">Estrategia sugerida sobre tus posiciones</p>
+        <p className="text-sm font-medium text-text">Suggested strategy for your positions</p>
         <div className="mt-2 flex flex-col gap-1.5 text-sm leading-relaxed text-text-muted">
           {strategyLines.map((line, i) => (
             <p key={i}>· {line}</p>
           ))}
         </div>
         <p className="mt-3 text-xs text-text-muted">
-          Basado en Alfia Score, retorno anualizado y momentum del día de cada
-          posición — no en una conexión con tu broker (eToro y la mayoría de
-          brokers retail no ofrecen esa integración). Es orientativo, no una
-          recomendación de inversión.
+          Based on each position&apos;s Alfia Score, annualized return and daily momentum, not on a connection to your broker (eToro and most retail brokers offer no such integration). It is guidance, not investment advice.
         </p>
       </div>
 
@@ -156,22 +153,18 @@ export default async function PortafolioPage() {
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead>
             <tr className="border-b border-border text-text-muted">
-              <th className="px-5 py-3 font-medium">Activo</th>
-              <th className="px-5 py-3 font-medium text-right">Precio</th>
-              <th className="px-5 py-3 font-medium text-right">Invertido</th>
-              <th className="px-5 py-3 font-medium text-right">% del portafolio</th>
-              <th className="px-5 py-3 font-medium text-right">Retorno esperado</th>
+              <th className="px-5 py-3 font-medium">Asset</th>
+              <th className="px-5 py-3 font-medium text-right">Price</th>
+              <th className="px-5 py-3 font-medium text-right">Invested</th>
+              <th className="px-5 py-3 font-medium text-right">% of portfolio</th>
+              <th className="px-5 py-3 font-medium text-right">Expected return</th>
               <th className="px-5 py-3 font-medium text-right">Volatilidad</th>
               <th className="px-5 py-3 font-medium text-right">Alfia Score</th>
               <th className="px-5 py-3 font-medium text-right">
                 <span className="inline-flex items-center gap-1.5">
-                  Señal
-                  <InfoModal title="¿Qué es esta señal?">
-                    Es orientativa, no una recomendación de inversión. Combina
-                    el Alfia Score, el retorno anualizado y el movimiento del
-                    día de cada posición — la misma lógica que en el
-                    screener — para sugerir si tiene sentido comprar más,
-                    mantener, vigilar o vender.
+                  Signal
+                  <InfoModal title="What is this signal?">
+                    It is guidance, not investment advice. It combines each position&apos;s Alfia Score, annualized return and daily move to suggest whether it makes sense to buy more, hold, watch or sell.
                   </InfoModal>
                 </span>
               </th>
@@ -187,7 +180,7 @@ export default async function PortafolioPage() {
                   </Link>
                 </td>
                 <td className="px-5 py-3 text-right font-data">
-                  <span className="text-text">${row.price.toLocaleString("es")}</span>
+                  <span className="text-text">${row.price.toLocaleString("en-US")}</span>
                   <span className={`ml-2 text-xs ${row.changePct >= 0 ? "text-data-up" : "text-data-down"}`}>
                     {row.changePct >= 0 ? "+" : ""}
                     {(row.changePct * 100).toFixed(2)}%
@@ -195,12 +188,12 @@ export default async function PortafolioPage() {
                 </td>
                 <td className="px-5 py-3 text-right font-data text-text">
                   {preferMxn
-                    ? `$${usdToMxn(row.investedUsd).toLocaleString("es", { maximumFractionDigits: 0 })}`
-                    : `$${row.investedUsd.toLocaleString("es", { maximumFractionDigits: 0 })}`}
+                    ? `$${usdToMxn(row.investedUsd).toLocaleString("en-US", { maximumFractionDigits: 0 })}`
+                    : `$${row.investedUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                   <span className="ml-1 text-xs text-text-muted">
                     ({preferMxn
-                      ? `$${row.investedUsd.toLocaleString("es", { maximumFractionDigits: 0 })} USD`
-                      : `$${usdToMxn(row.investedUsd).toLocaleString("es", { maximumFractionDigits: 0 })} MXN`})
+                      ? `$${row.investedUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD`
+                      : `$${usdToMxn(row.investedUsd).toLocaleString("en-US", { maximumFractionDigits: 0 })} MXN`})
                   </span>
                 </td>
                 <td className="px-5 py-3 text-right font-data text-text">
@@ -219,15 +212,15 @@ export default async function PortafolioPage() {
                 </td>
                 <td className="px-5 py-3 text-right">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className={`text-xs font-semibold ${signalTone(row.signal)}`}>{row.signal}</span>
-                    <InfoModal title={`${row.symbol}: ${row.signal}`} label="¿por qué?">
+                    <span className={`text-xs font-semibold ${signalTone(row.signal)}`}>{SIGNAL_EN[row.signal]}</span>
+                    <InfoModal title={`${row.symbol}: ${SIGNAL_EN[row.signal]}`} label="why?">
                       {row.rationale}
                     </InfoModal>
                   </span>
                 </td>
                 <td className="px-5 py-3 text-right">
                   <Link href={`/activos/${row.symbol}`} className="text-xs text-green-bright hover:underline">
-                    Ver análisis →
+                    See analysis →
                   </Link>
                 </td>
               </tr>
@@ -239,11 +232,10 @@ export default async function PortafolioPage() {
       {rows.length > 1 && (
         <div>
           <h2 className="font-display text-lg font-medium text-text">
-            Correlación entre tus posiciones
+            Correlation between your positions
           </h2>
           <p className="mt-1 text-sm text-text-muted">
-            Cercano a 1 = se mueven juntos (menos diversificación real). Cercano a 0 o
-            negativo = se mueven distinto (mejor diversificación).
+            Close to 1 means they move together (less real diversification). Close to 0 or negative means they move differently (better diversification).
           </p>
           <div className="mt-4">
             <CorrelationMatrix symbols={rows.map((r) => r.symbol)} matrix={correlation} />

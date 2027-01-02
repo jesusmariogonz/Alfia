@@ -4,7 +4,8 @@ import { costoTotalInvestigacion, listConfirmacionesUI, listFuentesUI, listarFic
 import { filasDeInvestigacion, mapaDirecciones, reparto, lecciones, direccionDe, DIRECCIONES, OTRA } from "@/lib/aqr/engine/researchMap";
 import { normalizarFrecuencia } from "@/lib/aqr/engine/heuristicasFeatures";
 import { asJson } from "@/lib/aqr/json";
-import { getLab, type Lab } from "./data";
+import { getLabRaw, type Lab } from "./data";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { latestConfirmations, tierOf, type Confirmation, type Tier } from "./tiers";
 import { dsrOf, type Research } from "./model";
 
@@ -45,7 +46,7 @@ export const DIRECTION_NAME: Record<string, string> = Object.fromEntries([...DIR
 /** Everything the discovery, map, validation and vault pages share. Extra
  *  reads fail softly: a page shows less, never something made up. */
 export const getEvidence = cache(async () => {
-  const lab: Lab | null = await getLab();
+  const lab: Lab | null = await getLabRaw();
   if (!lab) return null;
   const soft = <T,>(p: Promise<T>, fallback: T, what: string) =>
     p.catch((err) => {
@@ -84,7 +85,7 @@ export const getEvidence = cache(async () => {
   const held = verdicts.filter((v) => v === "SE_SOSTIENE").length;
   const tested = verdicts.filter((v) => v === "SE_SOSTIENE" || v === "NO_SE_SOSTIENE").length;
 
-  return {
+  return enDeep({
     lab,
     items,
     sources,
@@ -93,7 +94,7 @@ export const getEvidence = cache(async () => {
     lessons: lecciones(filas.filter((f) => f.estado === "REJECTED" || f.estado === "MIXED")),
     outOfSample: { held, tested },
     totalCost,
-  };
+  });
 });
 
 /** Registered → backtested → each tier, counting everything that reached it. */

@@ -27,10 +27,9 @@ export function CurrencySetting({ initial }: { initial: Currency }) {
 
   return (
     <div className="py-5">
-      <p className="text-sm font-medium text-text">Moneda para mostrar montos</p>
+      <p className="text-sm font-medium text-text">Display currency</p>
       <p className="mt-1 text-xs text-text-muted">
-        Aplica a Mi Portafolio y la cartera demo. Los precios de mercado
-        siempre se cotizan en USD (fuente original de los datos).
+        Applies to My Portfolio and the demo portfolio. Market prices are always quoted in USD (the original data source).
       </p>
       <div className="mt-3 flex items-center gap-1 rounded-lg border border-border p-1" style={{ width: "fit-content" }}>
         {(["usd", "mxn"] as const).map((c) => (

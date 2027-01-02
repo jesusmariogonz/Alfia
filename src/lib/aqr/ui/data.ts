@@ -21,6 +21,7 @@ import {
   type ResultRow,
 } from "./model";
 import { asJson } from "@/lib/aqr/json";
+import { enDeep } from "@/lib/i18n/aqr-en";
 
 export type Decision = {
   id: number;
@@ -55,9 +56,9 @@ const iso = <T>(rows: T[]): T[] =>
  *  in the source title. That text is never shown (see engine/buzon.js). */
 export const isPublicNote = (n: { contenido: string }) => !/Buzón:/.test(n.contenido);
 
-/** One snapshot of the lab per request. Returns null when the database cannot
- *  be reached, so every page can show an honest error state. */
-export const getLab = cache(async (): Promise<Lab | null> => {
+/** One snapshot of the lab per request, as stored. Returns null when the
+ *  database cannot be reached, so every page can show an honest error state. */
+export const getLabRaw = cache(async (): Promise<Lab | null> => {
   try {
     const [hyp, exp, res, evals, decisions, notes, settings] = await Promise.all([
       listHipotesisUI(),
@@ -108,3 +109,6 @@ export const getLab = cache(async (): Promise<Lab | null> => {
     return null;
   }
 });
+
+/** The same snapshot in English, for the pages. Logic reads getLabRaw. */
+export const getLab = cache(async (): Promise<Lab | null> => enDeep(await getLabRaw()));

@@ -4,10 +4,10 @@ import type { NewsItem } from "@/types/database";
 function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(diffMs / (60 * 60 * 1000));
-  if (hours < 1) return "hace unos minutos";
-  if (hours < 24) return `hace ${hours}h`;
+  if (hours < 1) return "a few minutes ago";
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  return `hace ${days}d`;
+  return `${days}d ago`;
 }
 
 export async function AssetNews({ symbol, name }: { symbol: string; name: string }) {
@@ -25,9 +25,9 @@ export async function AssetNews({ symbol, name }: { symbol: string; name: string
 
   return (
     <div>
-      <h2 className="font-display text-lg font-medium text-text">Noticias sobre {symbol}</h2>
+      <h2 className="font-display text-lg font-medium text-text">News about {symbol}</h2>
       <p className="mt-1 text-xs text-text-muted">
-        Notas recientes que mencionan {symbol} o {name}, de nuestro feed general de mercado.
+        Recent stories mentioning {symbol} or {name}, from our general market feed.
       </p>
       <div className="mt-4 divide-y divide-border">
         {data.map((item) => (

@@ -19,7 +19,7 @@ export function PositionForm({
   async function save() {
     const value = amount.trim() === "" ? null : Number(amount);
     if (value !== null && (!Number.isFinite(value) || value <= 0)) {
-      setError("Ingresa un monto válido.");
+      setError("Enter a valid amount.");
       return;
     }
     setLoading(true);
@@ -32,7 +32,7 @@ export function PositionForm({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "No se pudo guardar la posición.");
+        setError(data.error ?? "Could not save the position.");
         return;
       }
       router.refresh();
@@ -44,11 +44,10 @@ export function PositionForm({
   return (
     <div className="py-5 md:pr-6">
       <p className="text-sm font-medium text-text">
-        {initialInvestedUsd ? "Tu posición en este activo" : "Abrir posición"}
+        {initialInvestedUsd ? "Your position in this asset" : "Open position"}
       </p>
       <p className="mt-1 text-xs text-text-muted">
-        Cuánto tienes invertido en {symbol} (USD). Se usa para reunir tus posiciones
-        en Mi Portafolio.
+        How much you have invested in {symbol} (USD). Used to group your positions in My Portfolio.
       </p>
       <div className="mt-3 flex gap-2">
         <input
@@ -57,11 +56,11 @@ export function PositionForm({
           step="0.01"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="Monto invertido en USD"
+          placeholder="Amount invested in USD"
           className="flex-1 rounded-lg border border-border bg-surface-2 px-3.5 py-2 text-sm text-text placeholder:text-text-muted focus:border-green-bright focus:outline-none"
         />
         <Button onClick={save} disabled={loading} variant="secondary">
-          {loading ? "Guardando…" : "Guardar"}
+          {loading ? "Saving…" : "Save"}
         </Button>
       </div>
       {error && <p className="mt-2 text-xs text-data-down">{error}</p>}

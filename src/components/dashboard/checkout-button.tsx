@@ -30,13 +30,13 @@ export function CheckoutButton({
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
-        setError(data.error ?? "No se pudo iniciar el pago. Intenta de nuevo.");
+        setError(data.error ?? "Could not start the payment. Try again.");
         setLoading(false);
         return;
       }
       window.location.href = data.url;
     } catch {
-      setError("No se pudo conectar con el servidor. Intenta de nuevo.");
+      setError("Could not reach the server. Try again.");
       setLoading(false);
     }
   }

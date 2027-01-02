@@ -39,8 +39,8 @@ export function WatchlistStarButton({
       onClick={handleClick}
       disabled={loading}
       aria-pressed={inWatchlist}
-      aria-label={inWatchlist ? `Quitar ${symbol} de watchlist` : `Agregar ${symbol} a watchlist`}
-      title={inWatchlist ? "Quitar de watchlist" : "Agregar a watchlist"}
+      aria-label={inWatchlist ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
+      title={inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
       className={`rounded-lg border px-2 py-1 text-xs font-medium transition-colors ${
         inWatchlist
           ? "border-gold/40 bg-gold/10 text-gold"

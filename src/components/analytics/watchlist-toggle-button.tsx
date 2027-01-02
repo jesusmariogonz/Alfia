@@ -34,7 +34,7 @@ export function WatchlistToggleButton({
 
   return (
     <Button variant={inWatchlist ? "secondary" : "primary"} disabled={loading} onClick={handleClick}>
-      {inWatchlist ? "Quitar de watchlist" : "Agregar a watchlist"}
+      {inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
     </Button>
   );
 }

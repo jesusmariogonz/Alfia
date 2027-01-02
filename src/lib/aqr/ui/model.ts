@@ -132,6 +132,18 @@ export type Family =
   | "Macro & regimes"
   | "Other";
 
+/** Why a run ended without a result, keyed as engine/memoria classifies it. */
+export const FAILURE_LABEL: Record<string, string> = {
+  datos_no_disponibles: "data not available",
+  serie_vacia_o_corta: "empty or short series",
+  comparacion: "comparison",
+  codigo_rechazado: "code rejected",
+  salida_invalida: "invalid output",
+  codigo_ejecucion: "code execution",
+  tiempo_o_computo: "timeout or compute",
+  otra: "other",
+};
+
 export const FAMILY_LABEL: Record<string, Family> = {
   estacionalidad: "Seasonality",
   "reversión": "Mean reversion",

@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
 
   if (!email || !EMAIL_REGEX.test(email)) {
     return NextResponse.json(
-      { error: "Ingresa un correo electrónico válido." },
+      { error: "Enter a valid email address." },
       { status: 400 },
     );
   }
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     );
 
   if (error) {
-    return NextResponse.json({ error: "No se pudo completar la suscripción." }, { status: 500 });
+    return NextResponse.json({ error: "Could not complete the subscription." }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

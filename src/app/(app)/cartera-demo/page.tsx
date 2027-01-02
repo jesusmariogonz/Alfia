@@ -27,10 +27,9 @@ export default async function CarteraDemoPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-text">Cartera demo</h1>
+        <h1 className="font-display text-2xl font-semibold text-text">Demo portfolio</h1>
         <p className="mt-1 text-sm text-text-muted">
-          Practica con dinero simulado, sin arriesgar nada real. El precio de
-          entrada y el seguimiento usan datos de mercado reales.
+          Practice with simulated money, risking nothing real. Entry prices and tracking use real market data.
         </p>
       </div>
 
@@ -41,7 +40,7 @@ export default async function CarteraDemoPage() {
       <section>
         <h2 className="font-display text-lg font-medium text-text">Posiciones abiertas</h2>
         {open.length === 0 ? (
-          <p className="mt-3 text-sm text-text-muted">Todavía no tienes posiciones demo abiertas.</p>
+          <p className="mt-3 text-sm text-text-muted">You have no open demo positions yet.</p>
         ) : (
           <>
           <div className="mt-4 flex flex-col divide-y divide-border border-y border-border sm:hidden">
@@ -59,11 +58,11 @@ export default async function CarteraDemoPage() {
                     </span>
                   </div>
                   <p className={`mt-1 font-data text-lg font-semibold ${up ? "text-data-up" : "text-data-down"}`}>
-                    {up ? "+" : ""}${pnl.toLocaleString("es", { maximumFractionDigits: 0 })}
+                    {up ? "+" : ""}${pnl.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                   </p>
                   <p className="mt-1 text-xs text-text-muted">
-                    Entrada ${p.entry_price.toLocaleString("es", { maximumFractionDigits: 2 })} → actual $
-                    {currentPrice.toLocaleString("es", { maximumFractionDigits: 2 })} · {p.shares.toLocaleString("es", { maximumFractionDigits: 4 })} acciones
+                    Entry ${p.entry_price.toLocaleString("en-US", { maximumFractionDigits: 2 })} → now $
+                    {currentPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })} · {p.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })} shares
                   </p>
                   <div className="mt-3 flex items-center justify-between">
                     <CloseDemoPositionButton id={p.id} />
@@ -76,11 +75,11 @@ export default async function CarteraDemoPage() {
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-text-muted">
-                  <th className="px-5 py-3 font-medium">Activo</th>
-                  <th className="px-5 py-3 font-medium text-right">Entrada</th>
+                  <th className="px-5 py-3 font-medium">Asset</th>
+                  <th className="px-5 py-3 font-medium text-right">Entry</th>
                   <th className="px-5 py-3 font-medium text-right">Actual</th>
                   <th className="px-5 py-3 font-medium text-right">Acciones</th>
-                  <th className="px-5 py-3 font-medium text-right">Monto demo</th>
+                  <th className="px-5 py-3 font-medium text-right">Demo amount</th>
                   <th className="px-5 py-3 font-medium text-right">P&amp;L</th>
                   <th className="px-5 py-3 font-medium text-right">Stop / Take</th>
                   <th className="px-5 py-3 font-medium text-right"></th>
@@ -97,29 +96,29 @@ export default async function CarteraDemoPage() {
                     <tr key={p.id} className="hover:bg-surface-2">
                       <td className="px-5 py-3 font-data font-medium text-text">{p.symbol}</td>
                       <td className="px-5 py-3 text-right font-data text-text-muted">
-                        ${p.entry_price.toLocaleString("es", { maximumFractionDigits: 2 })}
+                        ${p.entry_price.toLocaleString("en-US", { maximumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right font-data text-text">
-                        ${currentPrice.toLocaleString("es", { maximumFractionDigits: 2 })}
+                        ${currentPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3 text-right font-data text-text-muted">
-                        {p.shares.toLocaleString("es", { maximumFractionDigits: 4 })}
+                        {p.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })}
                       </td>
                       <td className="px-5 py-3 text-right font-data text-text-muted">
-                        ${p.demo_amount_usd.toLocaleString("es", { maximumFractionDigits: 0 })}
+                        ${p.demo_amount_usd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                       </td>
                       <td className={`px-5 py-3 text-right font-data ${pnl >= 0 ? "text-data-up" : "text-data-down"}`}>
-                        {pnl >= 0 ? "+" : ""}${pnl.toLocaleString("es", { maximumFractionDigits: 0 })} ({pnlPct >= 0 ? "+" : ""}{pnlPct.toFixed(1)}%)
+                        {pnl >= 0 ? "+" : ""}${pnl.toLocaleString("en-US", { maximumFractionDigits: 0 })} ({pnlPct >= 0 ? "+" : ""}{pnlPct.toFixed(1)}%)
                       </td>
                       <td className="px-5 py-3 text-right text-xs">
                         {p.stop_loss_price && (
                           <p className={hitStop ? "font-medium text-data-down" : "text-text-muted"}>
-                            SL ${p.stop_loss_price.toLocaleString("es", { maximumFractionDigits: 2 })}{hitStop ? " · alcanzado" : ""}
+                            SL ${p.stop_loss_price.toLocaleString("en-US", { maximumFractionDigits: 2 })}{hitStop ? " · hit" : ""}
                           </p>
                         )}
                         {p.take_profit_price && (
                           <p className={hitTake ? "font-medium text-data-up" : "text-text-muted"}>
-                            TP ${p.take_profit_price.toLocaleString("es", { maximumFractionDigits: 2 })}{hitTake ? " · alcanzado" : ""}
+                            TP ${p.take_profit_price.toLocaleString("en-US", { maximumFractionDigits: 2 })}{hitTake ? " · hit" : ""}
                           </p>
                         )}
                       </td>
@@ -146,10 +145,10 @@ export default async function CarteraDemoPage() {
               return (
                 <div key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm">
                   <span className="font-data text-text">
-                    {p.symbol} · ${p.entry_price.toLocaleString("es")} → ${closePrice.toLocaleString("es")}
+                    {p.symbol} · ${p.entry_price.toLocaleString("en-US")} → ${closePrice.toLocaleString("en-US")}
                   </span>
                   <span className={`font-data ${pnl >= 0 ? "text-data-up" : "text-data-down"}`}>
-                    {pnl >= 0 ? "+" : ""}${pnl.toLocaleString("es", { maximumFractionDigits: 0 })}
+                    {pnl >= 0 ? "+" : ""}${pnl.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                   </span>
                 </div>
               );

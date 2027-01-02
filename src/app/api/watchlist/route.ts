@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const asset = symbol ? findAsset(symbol) : undefined;
 
   if (!asset) {
-    return NextResponse.json({ error: "Activo no encontrado." }, { status: 404 });
+    return NextResponse.json({ error: "Asset not found." }, { status: 404 });
   }
 
   const { error } = await supabase
@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
@@ -51,7 +51,7 @@ export async function PATCH(request: NextRequest) {
   const asset = symbol ? findAsset(symbol) : undefined;
 
   if (!asset) {
-    return NextResponse.json({ error: "Activo no encontrado." }, { status: 404 });
+    return NextResponse.json({ error: "Asset not found." }, { status: 404 });
   }
   if (
     investedUsd !== undefined &&
@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest) {
     (typeof investedUsd !== "number" || investedUsd < 0)
   ) {
     return NextResponse.json(
-      { error: "El monto invertido debe ser un número positivo." },
+      { error: "The invested amount must be a positive number." },
       { status: 400 },
     );
   }
@@ -69,7 +69,7 @@ export async function PATCH(request: NextRequest) {
     (typeof alertThresholdPct !== "number" || alertThresholdPct <= 0)
   ) {
     return NextResponse.json(
-      { error: "El umbral de alerta debe ser un número positivo." },
+      { error: "The alert threshold must be a positive number." },
       { status: 400 },
     );
   }
@@ -83,7 +83,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!canOpenPositions(profile?.plan ?? "free")) {
       return NextResponse.json(
-        { error: "Abrir posiciones es una función de los planes Básico y Pro." },
+        { error: "Opening positions is a Basic and Pro plan feature." },
         { status: 403 },
       );
     }
@@ -123,13 +123,13 @@ export async function DELETE(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
   const symbol = searchParams.get("symbol");
   if (!symbol) {
-    return NextResponse.json({ error: "Falta el símbolo." }, { status: 400 });
+    return NextResponse.json({ error: "The symbol is missing." }, { status: 400 });
   }
 
   const { error } = await supabase

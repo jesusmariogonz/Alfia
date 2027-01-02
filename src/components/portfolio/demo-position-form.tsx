@@ -44,7 +44,7 @@ export function DemoPositionForm({
     setError(null);
     setSuccess(false);
     if (!price || computedShares <= 0 || computedAmount <= 0) {
-      setError("Revisa el activo y el monto/cantidad ingresados.");
+      setError("Check the asset and the amount or quantity you entered.");
       return;
     }
     setLoading(true);
@@ -62,7 +62,7 @@ export function DemoPositionForm({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "No se pudo abrir la posición demo.");
+        setError(data.error ?? "Could not open the demo position.");
         return;
       }
       setSuccess(true);
@@ -74,16 +74,14 @@ export function DemoPositionForm({
 
   return (
     <div className="p-5">
-      <p className="text-sm font-medium text-text">Abrir posición demo</p>
+      <p className="text-sm font-medium text-text">Open demo position</p>
       <p className="mt-1 text-xs text-text-muted">
-        Practica sin dinero real: elige un activo, cuánto &ldquo;invertirías&rdquo;
-        y a partir de qué caída o subida quieres avisarte (como un stop-loss
-        y take-profit). El seguimiento es con precios reales.
+        Practice without real money: pick an asset, how much you would &ldquo;invest&rdquo; and the drop or rise you want to be warned at (like a stop-loss and take-profit). Tracking uses real prices.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Activo</span>
+          <span className="text-xs text-text-muted">Asset</span>
           <select
             value={symbol}
             onChange={(e) => setSymbol(e.target.value)}
@@ -98,9 +96,9 @@ export function DemoPositionForm({
         </label>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Precio actual</span>
+          <span className="text-xs text-text-muted">Current price</span>
           <p className="rounded-lg border border-border bg-surface px-3 py-2 font-data text-sm text-text">
-            ${price.toLocaleString("es", { maximumFractionDigits: 2 })}
+            ${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}
           </p>
         </div>
       </div>
@@ -115,7 +113,7 @@ export function DemoPositionForm({
               mode === m ? "bg-surface-2 text-text" : "text-text-muted"
             }`}
           >
-            {m === "monto" ? "Por monto ($)" : "Por # de acciones"}
+            {m === "monto" ? "By amount ($)" : "By # of shares"}
           </button>
         ))}
       </div>
@@ -123,7 +121,7 @@ export function DemoPositionForm({
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {mode === "monto" ? (
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-text-muted">Monto demo ($)</span>
+            <span className="text-xs text-text-muted">Demo amount ($)</span>
             <input
               type="number"
               min={1}
@@ -134,7 +132,7 @@ export function DemoPositionForm({
           </label>
         ) : (
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-text-muted"># de acciones</span>
+            <span className="text-xs text-text-muted"># of shares</span>
             <input
               type="number"
               min={0}
@@ -147,19 +145,19 @@ export function DemoPositionForm({
         )}
         <div className="flex flex-col gap-1">
           <span className="text-xs text-text-muted">
-            {mode === "monto" ? "= # de acciones" : "= monto equivalente"}
+            {mode === "monto" ? "= # of shares" : "= equivalent amount"}
           </span>
           <p className="rounded-lg border border-border bg-surface px-3 py-2 font-data text-sm text-text">
             {mode === "monto"
-              ? computedShares.toLocaleString("es", { maximumFractionDigits: 4 })
-              : `$${computedAmount.toLocaleString("es", { maximumFractionDigits: 2 })}`}
+              ? computedShares.toLocaleString("en-US", { maximumFractionDigits: 4 })
+              : `$${computedAmount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
           </p>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Stop-loss (% debajo de entrada)</span>
+          <span className="text-xs text-text-muted">Stop-loss (% below entry)</span>
           <input
             type="number"
             min={0}
@@ -169,11 +167,11 @@ export function DemoPositionForm({
             className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-text focus:border-green-bright focus:outline-none"
           />
           {stopLossPrice !== null && (
-            <span className="text-xs text-text-muted">≈ ${stopLossPrice.toLocaleString("es", { maximumFractionDigits: 2 })}</span>
+            <span className="text-xs text-text-muted">≈ ${stopLossPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>
           )}
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-text-muted">Take-profit (% arriba de entrada)</span>
+          <span className="text-xs text-text-muted">Take-profit (% above entry)</span>
           <input
             type="number"
             min={0}
@@ -183,16 +181,16 @@ export function DemoPositionForm({
             className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-text focus:border-green-bright focus:outline-none"
           />
           {takeProfitPrice !== null && (
-            <span className="text-xs text-text-muted">≈ ${takeProfitPrice.toLocaleString("es", { maximumFractionDigits: 2 })}</span>
+            <span className="text-xs text-text-muted">≈ ${takeProfitPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>
           )}
         </label>
       </div>
 
       {error && <p className="mt-3 text-xs text-data-down">{error}</p>}
-      {success && <p className="mt-3 text-xs text-data-up">Posición demo abierta.</p>}
+      {success && <p className="mt-3 text-xs text-data-up">Demo position opened.</p>}
 
       <Button onClick={submit} disabled={loading} className="mt-4">
-        {loading ? "Abriendo…" : "Abrir posición demo"}
+        {loading ? "Opening…" : "Open demo position"}
       </Button>
     </div>
   );

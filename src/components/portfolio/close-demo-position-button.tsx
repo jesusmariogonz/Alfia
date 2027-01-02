@@ -28,7 +28,7 @@ export function CloseDemoPositionButton({ id }: { id: string }) {
       disabled={loading}
       className="text-xs font-medium text-text-muted hover:text-data-down"
     >
-      {loading ? "Cerrando…" : "Cerrar posición"}
+      {loading ? "Closing…" : "Close position"}
     </button>
   );
 }

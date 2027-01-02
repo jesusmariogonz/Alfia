@@ -20,7 +20,7 @@ export function AqrControlButtons({ pausado }: { pausado: boolean }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "No se pudo completar la acción.");
+        setError(data.error ?? "Could not complete the action.");
         return;
       }
       router.refresh();

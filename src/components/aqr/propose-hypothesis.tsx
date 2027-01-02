@@ -10,10 +10,10 @@ type Resultado = {
 };
 
 const FALTANTE_LABEL: Record<string, string> = {
-  universo: "qué activos",
-  horizonte: "en qué plazo",
-  metrica_exito: "cómo medir si funcionó",
-  fundamento: "por qué existiría ese efecto",
+  universo: "which assets",
+  horizonte: "over what horizon",
+  metrica_exito: "how to measure whether it worked",
+  fundamento: "why that effect would exist",
 };
 
 export function ProposeHypothesis() {
@@ -35,12 +35,12 @@ export function ProposeHypothesis() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Algo salió mal.");
+        setError(data.error || "Something went wrong.");
         return;
       }
       setResultado(data);
     } catch {
-      setError("No se pudo conectar con el servidor.");
+      setError("Could not reach the server.");
     } finally {
       setLoading(false);
     }
@@ -48,11 +48,11 @@ export function ProposeHypothesis() {
 
   return (
     <div className="mt-4 border-t border-border pt-4">
-      <p className="text-xs text-text-muted">¿Tienes tu propia idea? Escríbela en lenguaje libre -- el laboratorio revisa si algo parecido ya se probó.</p>
+      <p className="text-xs text-text-muted">Have an idea of your own? Write it in plain language and the lab checks whether something similar was already tested.</p>
       <textarea
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
-        placeholder='Ej. "Creo que las acciones que más suben un viernes bajan el lunes siguiente"'
+        placeholder='e.g. "I think the stocks that rise most on a Friday fall the following Monday"'
         rows={3}
         maxLength={1500}
         className="mt-2 w-full resize-none rounded-lg border border-border bg-surface p-3 text-sm text-text placeholder:text-text-muted/60 focus:border-primary focus:outline-none"
@@ -63,7 +63,7 @@ export function ProposeHypothesis() {
         disabled={loading || !texto.trim()}
         className="mt-2 min-h-9 rounded-full border border-primary bg-primary/20 px-4 text-xs font-semibold text-text disabled:opacity-40"
       >
-        {loading ? "Revisando..." : "Revisar mi hipótesis"}
+        {loading ? "Checking..." : "Check my hypothesis"}
       </button>
 
       {error && <p className="mt-3 text-xs text-data-down">{error}</p>}
@@ -83,7 +83,7 @@ export function ProposeHypothesis() {
             <div className="mt-3 flex flex-wrap gap-1.5">
               {resultado.elementosFaltantes.map((f) => (
                 <span key={f} className="rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 text-[11px] text-gold">
-                  Falta: {FALTANTE_LABEL[f] || f}
+                  Missing: {FALTANTE_LABEL[f] || f}
                 </span>
               ))}
             </div>

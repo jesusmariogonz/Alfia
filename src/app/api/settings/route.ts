@@ -8,14 +8,14 @@ export async function PATCH(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
   const currencyPref: string | undefined = body?.currencyPref;
 
   if (currencyPref !== "usd" && currencyPref !== "mxn") {
-    return NextResponse.json({ error: "Moneda inválida." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid currency." }, { status: 400 });
   }
 
   const { error } = await supabase

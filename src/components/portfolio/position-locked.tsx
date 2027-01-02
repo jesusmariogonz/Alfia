@@ -6,15 +6,14 @@ export function PositionLocked() {
   return (
     <div className="py-5 md:pr-6">
       <div className="flex items-center gap-2">
-        <p className="text-sm font-medium text-text">Abrir posición</p>
-        <Badge tone="gold">Básico o Pro</Badge>
+        <p className="text-sm font-medium text-text">Open position</p>
+        <Badge tone="gold">Basic or Pro</Badge>
       </div>
       <p className="mt-1 text-xs text-text-muted">
-        Registrar cuánto tienes invertido y reunirlo en Mi Portafolio es una
-        función de los planes pagados.
+        Recording what you have invested and tracking it in My Portfolio is a paid plan feature.
       </p>
       <Link href="/creditos" className="mt-3 inline-block">
-        <Button variant="secondary">Ver planes</Button>
+        <Button variant="secondary">See plans</Button>
       </Link>
     </div>
   );

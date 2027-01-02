@@ -20,7 +20,7 @@ async function requireOwner(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!(await requireOwner(request))) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 403 });
+    return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       const result = await correrCiclo({ disparadoPor: "manual" });
       return NextResponse.json({ ok: true, result });
     }
-    return NextResponse.json({ error: "Acción inválida." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid action." }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : String(err) },

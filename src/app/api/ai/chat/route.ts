@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+    return NextResponse.json({ error: "You are not signed in." }, { status: 401 });
   }
 
   const { data: profile } = await supabase
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
   if (!canUseChat(profile?.plan ?? "free")) {
     return NextResponse.json(
-      { error: "El chat de inversión es una función del plan Pro." },
+      { error: "The investing chat is a Pro plan feature." },
       { status: 403 },
     );
   }
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
 
   if (!history || !lastMessage || lastMessage.role !== "user" || !lastMessage.content?.trim()) {
     return NextResponse.json(
-      { error: "Escribe una pregunta antes de enviarla." },
+      { error: "Type a question before sending it." },
       { status: 400 },
     );
   }

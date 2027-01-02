@@ -42,7 +42,7 @@ Responde SOLO con un objeto JSON, sin texto antes ni después, con esta forma:
   "ya_probada": { "codigo": "AQR-XXX", "nombre": "...", "veredicto": "VALIDATED|REJECTED|MIXED", "explicacion": "..." } | null,
   "es_hipotesis_utilizable": boolean,
   "elementos_faltantes": ["universo", "horizonte", "metrica_exito", "fundamento"],
-  "respuesta_para_el_usuario": "2-4 frases en español, directas y claras, dirigidas al usuario: qué encontraste (o que no hay nada parecido), y si falta algo, qué le preguntarías para completarla. No uses jerga interna (DISCOVER, DESIGN, etc.)."
+  "respuesta_para_el_usuario": "2-4 frases en inglés, directas y claras, dirigidas al usuario: qué encontraste (o que no hay nada parecido), y si falta algo, qué le preguntarías para completarla. No uses jerga interna (DISCOVER, DESIGN, etc.)."
 }`;
 
 function historialTexto(historial) {
@@ -58,16 +58,16 @@ export async function POST(request) {
   } = await supabase.auth.getUser();
 
   if (!isOwner(user?.email)) {
-    return NextResponse.json({ error: "Esta función todavía no está abierta al público -- en pruebas." }, { status: 403 });
+    return NextResponse.json({ error: "This feature is not open to the public yet." }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);
   const texto = typeof body?.texto === "string" ? body.texto.trim() : "";
   if (!texto) {
-    return NextResponse.json({ error: "Falta el texto de la hipótesis." }, { status: 400 });
+    return NextResponse.json({ error: "The hypothesis text is missing." }, { status: 400 });
   }
   if (texto.length > 1500) {
-    return NextResponse.json({ error: "Muy largo -- resúmelo en menos de 1500 caracteres." }, { status: 400 });
+    return NextResponse.json({ error: "Too long: keep it under 1500 characters." }, { status: 400 });
   }
 
   const historial = await obtenerResumenHipotesisPasadas(400);
@@ -90,20 +90,20 @@ export async function POST(request) {
   });
 
   if (!r.ok) {
-    return NextResponse.json({ error: r.error || "El modelo no respondió." }, { status: 502 });
+    return NextResponse.json({ error: r.error || "The model did not answer." }, { status: 502 });
   }
 
   const inicio = r.text.indexOf("{");
   const fin = r.text.lastIndexOf("}");
   if (inicio === -1 || fin === -1) {
-    return NextResponse.json({ error: "Respuesta del modelo no se pudo interpretar." }, { status: 502 });
+    return NextResponse.json({ error: "Could not read the model's answer." }, { status: 502 });
   }
 
   let parsed;
   try {
     parsed = JSON.parse(r.text.slice(inicio, fin + 1));
   } catch {
-    return NextResponse.json({ error: "JSON inválido en la respuesta del modelo." }, { status: 502 });
+    return NextResponse.json({ error: "Invalid JSON in the model's answer." }, { status: 502 });
   }
 
   return NextResponse.json({

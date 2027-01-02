@@ -14,7 +14,7 @@ export function ErrorBanner({
       {showCreditsCta && (
         <Link href="/creditos" className="mt-2 inline-block">
           <Button variant="secondary" className="!border-data-down/40">
-            Ir a Créditos
+            Go to Credits
           </Button>
         </Link>
       )}

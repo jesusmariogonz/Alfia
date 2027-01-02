@@ -3,9 +3,8 @@ export type Signal = "Comprar más" | "Mantener" | "Vigilar" | "Vender";
 /**
  * Señal orientativa, no una recomendación de inversión: combina el Alfia
  * Score (riesgo + desempeño histórico) con el retorno anualizado y el
- * momentum reciente (cambio del día). Misma lógica usada en el screener y
- * en Mi Portafolio para que la señal de un activo sea consistente en toda
- * la app.
+ * momentum reciente (cambio del día). Usada en Mi Portafolio; las claves se
+ * traducen al mostrarse con SIGNAL_EN.
  */
 export function computeSignal({
   alfiaScore,
@@ -41,12 +40,12 @@ export function signalTone(signal: Signal): string {
 export function signalRationale(signal: Signal, symbol: string): string {
   switch (signal) {
     case "Comprar más":
-      return `${symbol} tiene score y retorno sólidos con momentum reciente a favor — entre las señales más fuertes de la lista.`;
+      return `${symbol} has a solid score and return with recent momentum on its side: one of the strongest signals in the list.`;
     case "Mantener":
-      return `${symbol} tiene score y retorno positivos en los últimos 2 años — no hay señal para salir de la posición.`;
+      return `${symbol} has a positive score and return over the last 2 years: no signal to exit the position.`;
     case "Vender":
-      return `${symbol} combina score bajo con retorno negativo — la peor combinación de riesgo y desempeño en el universo cubierto.`;
+      return `${symbol} combines a low score with a negative return: the worst mix of risk and performance in the covered universe.`;
     default:
-      return `${symbol} no muestra una señal clara en ningún sentido — vale la pena seguirlo de cerca antes de decidir.`;
+      return `${symbol} shows no clear signal either way: worth watching closely before deciding.`;
   }
 }
