@@ -16,6 +16,9 @@ export async function Navbar() {
           <Link href="/screener" className="text-sm text-text-muted hover:text-text">
             {t("nav.screener")}
           </Link>
+          <Link href="/chart-scan" className="text-sm text-text-muted hover:text-text">
+            {t("nav.chartScan")}
+          </Link>
           <Link href="/creditos" className="text-sm text-text-muted hover:text-text">
             {t("nav.precios")}
           </Link>
