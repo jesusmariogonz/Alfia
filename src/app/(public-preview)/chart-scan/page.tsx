@@ -12,7 +12,7 @@ export default function ChartScanPage() {
     <div>
       <h1 className="font-display text-2xl font-semibold text-text">Chart Scan</h1>
       <p className="mt-1 max-w-2xl text-sm text-text-muted">
-        Technical patterns found in intraday candles, each explained and compared with what entering at random would have done. Uses no credits.
+        Technical patterns found in intraday candles, each explained and compared with what entering at random would have done. These are fixed rules: they have not been validated as research hypotheses. Uses no credits.
       </p>
       <div className="mt-6">
         <ChartScan symbols={UNIVERSE.map(({ symbol, name }) => ({ symbol, name }))} />
