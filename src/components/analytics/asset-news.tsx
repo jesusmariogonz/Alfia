@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { NewsItem } from "@/types/database";
+import { findAsset, mentionsAsset, newsPattern } from "@/lib/market-data/universe";
 
 function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -11,17 +12,19 @@ function relativeTime(iso: string): string {
 }
 
 export async function AssetNews({ symbol, name }: { symbol: string; name: string }) {
+  const asset = findAsset(symbol);
+  if (!asset) return null;
   const admin = createAdminClient();
-  const firstWord = name.split(" ")[0];
-  const { data } = await admin
+  const { data: rows } = await admin
     .from("news_items")
     .select("*")
-    .or(`title.ilike.%${symbol}%,title.ilike.%${firstWord}%,summary.ilike.%${symbol}%`)
+    .or(`title.ilike.${newsPattern(asset)}${symbol.length >= 3 ? `,title.ilike.%${symbol}%,summary.ilike.%${symbol}%` : ""}`)
     .order("published_at", { ascending: false })
-    .limit(5)
+    .limit(50)
     .returns<NewsItem[]>();
 
-  if (!data || data.length === 0) return null;
+  const data = (rows ?? []).filter((n) => mentionsAsset(`${n.title} ${n.summary ?? ""}`, asset)).slice(0, 5);
+  if (data.length === 0) return null;
 
   return (
     <div>

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { UNIVERSE, getQuote } from "@/lib/market-data";
+import { UNIVERSE, getCloses, getQuote } from "@/lib/market-data";
 import { DemoPositionForm } from "@/components/portfolio/demo-position-form";
 import { CloseDemoPositionButton } from "@/components/portfolio/close-demo-position-button";
 import { Disclaimer } from "@/components/ui/disclaimer";
@@ -21,7 +21,15 @@ export default async function CarteraDemoPage() {
   const open = (positions ?? []).filter((p) => p.status === "abierta");
   const closed = (positions ?? []).filter((p) => p.status === "cerrada");
 
-  const quotesEntries = await Promise.all(UNIVERSE.map(async (a) => [a.symbol, (await getQuote(a.symbol))?.price ?? 0] as const));
+  // Live quotes only for what is held: one per listed asset would pass the quote
+  // provider's per-minute limit. The form previews the rest with the last close.
+  const held = new Set(open.map((p) => p.symbol));
+  const quotesEntries = await Promise.all(
+    UNIVERSE.map(async (a) => {
+      const price = held.has(a.symbol) ? (await getQuote(a.symbol))?.price : (await getCloses(a.symbol))?.at(-1)?.close;
+      return [a.symbol, price ?? 0] as const;
+    }),
+  );
   const quotes = Object.fromEntries(quotesEntries);
 
   return (

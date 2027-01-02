@@ -43,7 +43,8 @@ export type BoardData = {
   story: { summary: string; changed: string; next: string; start: string; end: string } | null;
 };
 
-const HISTORY = 400;
+/** One year of charts plus the 90 days the time slider can go back. */
+const HISTORY = 345;
 
 const INDICES: [string, string][] = [
   ["S&P 500", "^GSPC"],
@@ -84,7 +85,7 @@ const CARDS: { tipo: PulsoTipoSchedule; kind: string; when: string; href: string
   { tipo: "lo_que_se_espera", kind: "What to Expect", when: "Sundays · 18:00", href: "/lo-que-se-espera" },
 ];
 
-const round = (x: number) => Math.round(x * 10000) / 10000;
+const round = (x: number) => Number(x.toPrecision(6));
 const paragraphs = (text: string | undefined) => (text ?? "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
 const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 

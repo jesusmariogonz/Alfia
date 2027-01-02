@@ -1,3 +1,4 @@
+import { mentionsAsset, newsPattern } from "@/lib/market-data/universe";
 import { getCloses, UNIVERSE, type Candle } from "@/lib/market-data";
 import { computeMarketSentiment, type MarketSentiment } from "./sentiment";
 import { computeRiskMetrics } from "./metrics";
@@ -72,12 +73,12 @@ async function findRelatedNews(
     .from("news_items")
     .select("*")
     .gte("published_at", since)
-    .or(`title.ilike.%${asset.symbol}%,title.ilike.%${asset.name.split(" ")[0]}%`)
+    .or(`title.ilike.${newsPattern(asset)}${asset.symbol.length >= 3 ? `,title.ilike.%${asset.symbol}%` : ""}`)
     .order("published_at", { ascending: false })
-    .limit(1)
+    .limit(50)
     .returns<NewsItem[]>();
 
-  const match = data?.[0];
+  const match = data?.find((n) => mentionsAsset(n.title, asset));
   return match ? { title: match.title, url: match.url, source: match.source } : null;
 }
 

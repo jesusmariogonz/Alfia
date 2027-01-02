@@ -165,6 +165,11 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "sector.Refugio (oro)": "Safe haven (gold)",
     "sector.Energía (petróleo)": "Energy (oil)",
     "sector.Refugio (bonos)": "Safe haven (bonds)",
+    "sector.Industrial": "Industrials",
+    "sector.Internacional": "International",
+    "sector.Crédito": "Credit",
+    "sector.Inmobiliario": "Real estate",
+    "sector.Metales": "Metals",
 
     "breadcrumb.notas": "Notes",
     "horizonte.ultima": "Latest:",
@@ -395,6 +400,11 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "sector.Refugio (oro)": "Refugio (oro)",
     "sector.Energía (petróleo)": "Energía (petróleo)",
     "sector.Refugio (bonos)": "Refugio (bonos)",
+    "sector.Industrial": "Industrial",
+    "sector.Internacional": "Internacional",
+    "sector.Crédito": "Crédito",
+    "sector.Inmobiliario": "Inmobiliario",
+    "sector.Metales": "Metales",
 
     "breadcrumb.notas": "Notas",
     "horizonte.ultima": "Última:",
