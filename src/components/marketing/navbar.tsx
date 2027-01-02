@@ -3,6 +3,8 @@ import { LogoLockup } from "@/components/brand/logo-lockup";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { getServerT } from "@/i18n/server";
+import { MAIN_LINKS } from "@/components/dashboard/nav-links";
+import { PublicMenu } from "@/components/marketing/public-menu";
 
 export async function Navbar() {
   const t = await getServerT();
@@ -12,28 +14,24 @@ export async function Navbar() {
         <Link href="/">
           <LogoLockup />
         </Link>
-        <nav className="hidden items-center gap-8 md:flex">
-          <Link href="/screener" className="text-sm text-text-muted hover:text-text">
-            {t("nav.screener")}
-          </Link>
-          <Link href="/chart-scan" className="text-sm text-text-muted hover:text-text">
-            {t("nav.chartScan")}
-          </Link>
-          <Link href="/creditos" className="text-sm text-text-muted hover:text-text">
-            {t("nav.precios")}
-          </Link>
-          <Link href="/aprende" className="text-sm text-text-muted hover:text-text">
-            {t("nav.aprende")}
-          </Link>
+        <nav className="hidden items-center gap-7 lg:flex">
+          {MAIN_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="whitespace-nowrap text-sm text-text-muted hover:text-text">
+              {t(link.key)}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher />
-          <Link href="/login" className="whitespace-nowrap text-sm text-text-muted hover:text-text">
-            {t("nav.iniciarSesion")}
-          </Link>
+          <div className="hidden items-center gap-3 lg:flex">
+            <LanguageSwitcher />
+            <Link href="/login" className="whitespace-nowrap text-sm text-text-muted hover:text-text">
+              {t("nav.iniciarSesion")}
+            </Link>
+          </div>
           <Link href="/registro">
             <Button className="whitespace-nowrap max-sm:px-3 max-sm:py-2 max-sm:text-xs">{t("nav.crearCuentaGratis")}</Button>
           </Link>
+          <PublicMenu />
         </div>
       </div>
     </header>

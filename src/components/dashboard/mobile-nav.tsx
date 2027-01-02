@@ -3,20 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LogoLockup } from "@/components/brand/logo-lockup";
-import { NAV_SECTIONS } from "@/components/dashboard/nav-links";
+import { MAIN_LINKS, MORE_LINKS } from "@/components/dashboard/nav-links";
 import { useT } from "@/i18n/provider";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 
 export function MobileNav() {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    [NAV_SECTIONS[0].key]: true,
-  });
+  const [more, setMore] = useState(false);
 
-  function toggleSection(key: string) {
-    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  }
+  const item = (link: { href: string; key: string }, className: string) => (
+    <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={`rounded-lg px-3 transition-colors hover:bg-surface-2 hover:text-text ${className}`}>
+      {t(link.key)}
+    </Link>
+  );
 
   return (
     <div className="border-b border-border bg-surface md:hidden">
@@ -50,36 +50,21 @@ export function MobileNav() {
 
       {open && (
         <nav className="border-t border-border px-4 py-2">
-          {NAV_SECTIONS.map((section) => {
-            const isOpen = Boolean(openSections[section.key]);
-            return (
-              <div key={section.key} className="border-b border-border py-1 last:border-none">
-                <button
-                  type="button"
-                  onClick={() => toggleSection(section.key)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between py-2.5 text-left text-base font-medium text-text"
-                >
-                  {t(section.key)}
-                  <span aria-hidden className="text-sm text-text-muted">{isOpen ? "−" : "+"}</span>
-                </button>
-                {isOpen && (
-                  <div className="flex flex-col gap-1 pb-2 pl-3">
-                    {section.links.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setOpen(false)}
-                        className="rounded-lg px-3 py-2 text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-text"
-                      >
-                        {t(link.key)}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <div className="flex flex-col border-b border-border pb-2">
+            {MAIN_LINKS.map((link) => item(link, "py-3 text-base font-medium text-text"))}
+          </div>
+          <div className="border-b border-border py-1">
+            <button
+              type="button"
+              onClick={() => setMore((v) => !v)}
+              aria-expanded={more}
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm text-text-muted"
+            >
+              {t("nav.more")}
+              <span aria-hidden>{more ? "−" : "+"}</span>
+            </button>
+            {more && <div className="flex flex-col pb-2 pl-3">{MORE_LINKS.map((link) => item(link, "py-2 text-sm text-text-muted"))}</div>}
+          </div>
           <form action="/api/auth/signout" method="post" className="py-2">
             <button
               type="submit"

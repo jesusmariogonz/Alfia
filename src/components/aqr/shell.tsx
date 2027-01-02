@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PublicMenu } from "@/components/marketing/public-menu";
 import { Icon, type IconName } from "./icons";
 import { GlobalSearch, type SearchItem } from "./search";
 
@@ -93,7 +94,7 @@ export function AqrShell({
           </Link>
           <GlobalSearch items={search} />
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Link href={signedIn ? "/" : "/login"} className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-text hover:border-primary">
+            <Link href={signedIn ? "/" : "/login"} className="hidden rounded-lg border border-border px-3 py-2 text-xs font-medium text-text hover:border-primary md:block">
               {signedIn ? "Back to Alfia" : "Sign in"}
             </Link>
             {!signedIn && (
@@ -101,6 +102,9 @@ export function AqrShell({
                 Create free account
               </Link>
             )}
+            <div className="md:hidden">
+              <PublicMenu signedIn={signedIn} />
+            </div>
           </div>
         </header>
         <main id="aqr-main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 md:px-8 md:py-8">

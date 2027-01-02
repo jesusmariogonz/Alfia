@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogoLockup } from "@/components/brand/logo-lockup";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { getServerT } from "@/i18n/server";
@@ -19,7 +20,14 @@ export async function Footer() {
             <NewsletterForm />
           </div>
         </div>
-        <p className="mt-8 text-xs text-text-muted">
+        <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+          {[["/screener", "nav.screener"], ["/creditos", "nav.precios"], ["/aprende", "nav.aprende"]].map(([href, key]) => (
+            <Link key={href} href={href} className="text-xs text-text-muted hover:text-text">
+              {t(key)}
+            </Link>
+          ))}
+        </nav>
+        <p className="mt-4 text-xs text-text-muted">
           © {new Date().getFullYear()} Alfia. {t("footer.derechos")}
         </p>
       </div>
