@@ -1,4 +1,5 @@
 import "server-only";
+import { en } from "@/lib/i18n/aqr-en";
 import { UNIVERSE } from "@/lib/market-data/universe";
 import type { Candle } from "@/lib/market-data/types";
 import { fetchDailyCandlesRange } from "@/lib/mercados/finnhub";
@@ -157,7 +158,7 @@ async function regime(): Promise<BoardData["regime"]> {
     mattered: paragraphs(text.que_importo_hoy),
     arrows: ARROWS.flatMap(([key, name]) => {
       const dim = report.scorecard[key as keyof typeof report.scorecard];
-      return dim ? [{ name, symbol: dim.simbolo, note: notes?.[key as keyof typeof notes] ?? dim.nota }] : [];
+      return dim ? [{ name, symbol: dim.simbolo, note: notes?.[key as keyof typeof notes] ?? en(dim.nota) }] : [];
     }),
     horizons: [
       { name: "Swing", span: "Days → weeks", text: text.swing, href: "/swing" },

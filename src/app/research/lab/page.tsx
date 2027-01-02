@@ -3,16 +3,18 @@ import type { ResearchExperiment } from "@/types/database";
 import { getLab } from "@/lib/aqr/ui/data";
 import { slim } from "@/lib/aqr/ui/model";
 import { date } from "@/lib/aqr/ui/format";
+import { enDeep } from "@/lib/i18n/aqr-en";
 import { ErrorState, PageHeader } from "@/components/aqr/ui";
 import { LabExplorer } from "@/components/aqr/lab-explorer";
 
 export default async function LabPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const { status = "all", q = "" } = await searchParams;
   const supabase = await createClient();
-  const [lab, { data: library }] = await Promise.all([
+  const [lab, { data: rows }] = await Promise.all([
     getLab(),
     supabase.from("research_experiments").select("*").order("creado_el", { ascending: false }).returns<ResearchExperiment[]>(),
   ]);
+  const library = enDeep(rows ?? []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,7 +28,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
         <ErrorState />
       )}
 
-      {library && library.length > 0 && (
+      {library.length > 0 && (
         <details className="panel p-4">
           <summary className="cursor-pointer font-display text-sm font-semibold text-text">
             Research library ({library.length})
