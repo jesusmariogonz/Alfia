@@ -36,3 +36,20 @@ Nothing is tuned after seeing results, and all 10 rows are reported.
   baseline shares that bias).
 - Yahoo is an unofficial source, and its hourly crypto volume is patchy.
 - The chart's 60-day figures, which overlap the end of this period, had been seen before.
+
+## Result (run 2027-01-02, after the protocol was committed in c0df423)
+
+**None of the 10 works.** All are "no evidence", and all lose on average after costs. 11,886 trades; halves split on 2025-07-21.
+
+| Pattern | Direction | Trades | Winners | Average | Random | Excess | t | 1st half | 2nd half | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sweep | up | 2308 | 45% | -0.070 | -0.099 | +0.029 | +1.00 | +0.074 | -0.003 | no evidence |
+| sweep | down | 2506 | 41% | -0.108 | -0.086 | -0.023 | -0.97 | -0.020 | -0.025 | no evidence |
+| squeeze | up | 478 | 47% | -0.037 | -0.067 | +0.030 | +0.66 | +0.016 | +0.038 | no evidence |
+| squeeze | down | 430 | 42% | -0.049 | -0.057 | +0.008 | +0.16 | +0.016 | +0.002 | no evidence |
+| volume | up | 1143 | 40% | -0.095 | -0.168 | +0.073 | +1.44 | +0.144 | +0.035 | no evidence |
+| volume | down | 1075 | 40% | -0.090 | -0.121 | +0.032 | +0.79 | -0.059 | +0.076 | no evidence |
+| fib | up | 1093 | 46% | -0.032 | -0.066 | +0.034 | +1.20 | +0.021 | +0.046 | no evidence |
+| fib | down | 978 | 45% | -0.028 | -0.072 | +0.044 | +1.15 | -0.032 | +0.100 | no evidence |
+| level | up | 1002 | 44% | -0.079 | -0.084 | +0.004 | +0.12 | -0.003 | +0.010 | no evidence |
+| level | down | 873 | 43% | -0.055 | -0.073 | +0.019 | +0.47 | +0.001 | +0.030 | no evidence |
