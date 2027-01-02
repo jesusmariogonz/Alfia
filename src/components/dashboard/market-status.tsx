@@ -131,7 +131,7 @@ function computeStatus(now: Date, locale: Locale) {
 
   const isOpen = isWeekday && minutesNow >= openMinutes && minutesNow < closeMinutes;
 
-  const localFmt = new Intl.DateTimeFormat(undefined, {
+  const localFmt = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",

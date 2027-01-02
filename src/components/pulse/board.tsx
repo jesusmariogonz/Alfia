@@ -75,23 +75,9 @@ export function PulseBoard({ data, symbols, publicShell }: { data: BoardData; sy
         <h1>What happened. What changed. <em>What matters.</em></h1>
         <p className="sub">Alfia&apos;s market intelligence system. No predictions or buy/sell recommendations, just what you need to build your own judgment across three horizons.</p>
         {data.story && (
-          <button type="button" className="playbtn" onClick={() => setStory(true)}>▶ Story</button>
+          <button type="button" className="playbtn" onClick={() => setStory(true)}>Story</button>
         )}
       </div>
-
-      {data.story && (
-        <button type="button" className="cover" onClick={() => setStory(true)} aria-label="Play this week's story">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/covers/story.jpg" alt="" />
-          <span className="txt">
-            <span className="dot">▶</span>
-            <span>
-              <b>The week in one story</b>
-              <span>Weekly Review · week of {fmtDate(data.story.start, false)} · under a minute</span>
-            </span>
-          </span>
-        </button>
-      )}
 
       {history.length > 1 && date && (
         <div className="time">

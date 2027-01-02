@@ -30,7 +30,10 @@ export function AppShell({
           <div className="flex items-center gap-4">
             <LocalClock />
             <MarketStatus />
-            <LanguageSwitcher />
+            {/* Mobile already has the switcher in MobileNav. */}
+            <div className="hidden md:block">
+              <LanguageSwitcher />
+            </div>
           </div>
         </header>
         <IndicesStrip />
