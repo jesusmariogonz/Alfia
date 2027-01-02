@@ -21,7 +21,7 @@ export async function Footer() {
           </div>
         </div>
         <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
-          {[["/chart-smart", "nav.chartSmart"], ["/creditos", "nav.precios"]].map(([href, key]) => (
+          {[["/smart-chart", "nav.smartChart"], ["/creditos", "nav.precios"]].map(([href, key]) => (
             <Link key={href} href={href} className="text-xs text-text-muted hover:text-text">
               {t(key)}
             </Link>

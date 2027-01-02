@@ -11,7 +11,7 @@ import { LazySmart } from "./lazy-smart";
 import "./pulse.css";
 
 const PERIODS: [string, number, number][] = [["1D", 1, 3], ["1W", 5, 6], ["1M", 21, 12], ["1Y", 252, 45]];
-const SECTIONS: [string, string][] = [["overview", "Overview"], ["indices", "Indices"], ["what-mattered", "What mattered"], ["heatmap", "Heatmap"], ["chart-smart", "Chart Smart"], ["pulse", "Notes"], ["calendar", "Calendar"], ["news", "News"], ["vote", "Vote"]];
+const SECTIONS: [string, string][] = [["overview", "Overview"], ["indices", "Indices"], ["what-mattered", "What mattered"], ["heatmap", "Heatmap"], ["smart-chart", "Smart Chart"], ["pulse", "Notes"], ["calendar", "Calendar"], ["news", "News"], ["vote", "Vote"]];
 const ICONS = [
   <path key="a" d="M4 30l8-14 8 12 8-16 12 18" stroke="var(--green)" />,
   <path key="b" d="M4 34c8-2 10-18 18-18s8 8 18-8" stroke="var(--spy)" />,
@@ -257,8 +257,8 @@ export function PulseBoard({ data, symbols, publicShell }: { data: BoardData; sy
         </section>
       )}
 
-      <section id="chart-smart" className="anchor">
-        <h2>Chart Smart</h2>
+      <section id="smart-chart" className="anchor">
+        <h2>Smart Chart</h2>
         <div className="panel">
           <p className="sub intro">Patterns found in intraday candles, each explained and compared with entering at random.</p>
           <LazySmart symbols={symbols} />

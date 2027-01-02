@@ -5,7 +5,7 @@ export const NAV_LINKS = [
   { href: "/portafolio", key: "nav.portafolio" },
   { href: "/cartera-demo", key: "nav.carteraDemo" },
   { href: "/chat", key: "nav.chat" },
-  { href: "/chart-smart", key: "nav.chartSmart" },
+  { href: "/smart-chart", key: "nav.smartChart" },
   { href: "/watchlist", key: "nav.watchlist" },
   { href: "/aprende", key: "nav.aprende" },
   { href: "/creditos", key: "nav.creditos" },
@@ -16,7 +16,7 @@ export const NAV_LINKS = [
 export const MAIN_LINKS = [
   { href: "/", key: "nav.marketPulse" },
   { href: "/research", key: "nav.quantumResearch" },
-  { href: "/chart-smart", key: "nav.chartSmart" },
+  { href: "/smart-chart", key: "nav.smartChart" },
   { href: "/notas", key: "nav.notas" },
   { href: "/aprende", key: "nav.aprende" },
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChartSmart } from "@/components/scan/chart-smart";
+import { SmartChart } from "@/components/scan/smart-chart";
 
 /** Reads the intraday candles only once the section is about to be seen. */
 export function LazySmart({ symbols }: { symbols: { symbol: string; name: string }[] }) {
@@ -18,5 +18,5 @@ export function LazySmart({ symbols }: { symbols: { symbol: string; name: string
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={box} className="smart">{seen ? <ChartSmart symbols={symbols} /> : <p className="sub">Reading the candles…</p>}</div>;
+  return <div ref={box} className="smart">{seen ? <SmartChart symbols={symbols} /> : <p className="sub">Reading the candles…</p>}</div>;
 }

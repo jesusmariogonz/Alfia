@@ -9,7 +9,7 @@ const TONE = { up: "text-data-up", down: "text-data-down", muted: "text-text-mut
 /** Only the most recent patterns get a number and a card; more would bury the chart. */
 const SHOWN = 12;
 
-export function ChartSmart({ symbols }: { symbols: { symbol: string; name: string }[] }) {
+export function SmartChart({ symbols }: { symbols: { symbol: string; name: string }[] }) {
   const [symbol, setSymbol] = useState("SPY");
   const [timeframe, setTimeframe] = useState<Timeframe>("5m");
   const [result, setResult] = useState<{ key: string; scan?: Scan; error?: string } | null>(null);
