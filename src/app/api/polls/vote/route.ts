@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Daily bullish/bearish poll, open to visitors without an account. Each vote is
- * an empty file in a private Storage bucket, `<day>/<choice>/<voter>`, so no
+ * an empty file in a private Storage bucket, `v2/<day>/<choice>/<voter>`, so no
  * table or migration is needed. The voter is the account, or a random cookie.
  */
 const BUCKET = "polls";
@@ -22,7 +22,7 @@ async function voterOf(request: NextRequest) {
   return { id: createHash("sha256").update(raw).digest("hex").slice(0, 32), cookie: fresh ? raw : null };
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => `v2/${new Date().toISOString().slice(0, 10)}`;
 
 async function tally(id: string) {
   const storage = createAdminClient().storage.from(BUCKET);
