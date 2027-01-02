@@ -19,6 +19,7 @@ export const MAIN_LINKS = [
   { href: "/research", key: "nav.quantumResearch" },
   { href: "/chart-scan", key: "nav.chartScan" },
   { href: "/notas", key: "nav.notas" },
+  { href: "/aprende", key: "nav.aprende" },
 ];
 
 /** El resto, plegado bajo "More" en la hamburguesa de quien inició sesión. */

@@ -5,7 +5,7 @@ import { getAnthropicClient } from "@/lib/ai/client";
 import { resolveModel } from "@/lib/ai/router";
 import { TUTORIAL_TOPICS } from "@/lib/content/tutorial-topics";
 
-const MIN_HOURS_BETWEEN_POSTS = 44; // un poco menos de 2 días, tolera jitter del cron
+const MIN_HOURS_BETWEEN_POSTS = 20; // una al día, tolera jitter del cron
 
 const authorized = (request: NextRequest) =>
   Boolean(process.env.CRON_SECRET) && request.headers.get("authorization") === `Bearer ${process.env.CRON_SECRET}`;
@@ -114,18 +114,45 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ published: true, slug: nextTopic.slug, title: parsed.title });
 }
 
-/** Publishes a tutorial written elsewhere: { slug, title, summary, minutes, content: string[] }. */
+type Written = { slug: string; title: string; summary: string; minutes: number; content: string[] };
+
+const LABELS = ["Example: ", "Watch out: ", "Question: ", "Answer: "];
+
+/** The lesson card in the request body, or null if any part of it is missing. */
+async function lessonFrom(request: NextRequest): Promise<Written | null> {
+  const body = await request.json().catch(() => null);
+  const ok =
+    typeof body?.slug === "string" && typeof body.title === "string" && typeof body.summary === "string" &&
+    Number.isInteger(body.minutes) && texts(body.content) && LABELS.every((l) => body.content.some((p: string) => p.startsWith(l)));
+  if (!ok) return null;
+  const { slug, title, summary, minutes, content } = body as Written;
+  return { slug, title, summary, minutes, content };
+}
+
+const INCOMPLETE = `Faltan slug, title, summary, minutes o content (con ${LABELS.join(", ")}).`;
+
+/** Rewrites a lesson already published, keeping its date. */
+export async function PUT(request: NextRequest) {
+  if (!authorized(request)) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  const lesson = await lessonFrom(request);
+  if (!lesson) return NextResponse.json({ error: INCOMPLETE }, { status: 400 });
+  const { slug, ...fields } = lesson;
+  const { data, error } = await createAdminClient().from("tutorials").update(fields).eq("slug", slug).select("slug");
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data.length) return NextResponse.json({ error: "No existe ese tutorial." }, { status: 404 });
+  return NextResponse.json({ updated: true, slug });
+}
+
+/** Publishes a lesson written elsewhere: { slug, title, summary, minutes, content: string[] }. */
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  const body = await request.json().catch(() => null);
-  if (typeof body?.title !== "string" || typeof body.summary !== "string" || !Number.isInteger(body.minutes) || !texts(body.content)) {
-    return NextResponse.json({ error: "Faltan title, summary, minutes o content." }, { status: 400 });
-  }
+  const lesson = await lessonFrom(request);
+  if (!lesson) return NextResponse.json({ error: INCOMPLETE }, { status: 400 });
   const next = await nextTutorial();
   if (!next.due) return NextResponse.json({ published: false, reason: next.reason });
-  if (body.slug !== next.slug) return NextResponse.json({ error: `El tema pendiente es ${next.slug}.` }, { status: 409 });
-  const { slug, title, summary, minutes, content } = body;
-  const { error } = await createAdminClient().from("tutorials").insert({ slug, title, summary, minutes, content });
+  if (lesson.slug !== next.slug) return NextResponse.json({ error: `El tema pendiente es ${next.slug}.` }, { status: 409 });
+  const { slug, title } = lesson;
+  const { error } = await createAdminClient().from("tutorials").insert(lesson);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ published: true, slug, title });
 }

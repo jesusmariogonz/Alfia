@@ -1,16 +1,16 @@
 import { GLOSSARY } from "@/lib/content/glosario";
 
 export const metadata = {
-  title: "Glosario — Alfia",
-  description: "Términos de inversión y trading explicados en lenguaje simple.",
+  title: "Glossary — Alfia",
+  description: "Investing and trading terms in plain language.",
 };
 
 export default function GlosarioPage() {
   return (
     <div>
-      <h1 className="font-display text-2xl font-semibold text-text">Glosario</h1>
+      <h1 className="font-display text-2xl font-semibold text-text">Glossary</h1>
       <p className="mt-2 text-sm text-text-muted">
-        Términos que verás dentro de Alfia, explicados sin jerga innecesaria.
+        Terms you will see across Alfia, explained without unnecessary jargon.
       </p>
       <dl className="mt-8 divide-y divide-border">
         {GLOSSARY.map((item) => (

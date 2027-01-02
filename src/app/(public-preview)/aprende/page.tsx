@@ -1,61 +1,52 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import type { Tutorial } from "@/types/database";
+import { LessonCard } from "@/components/learn/lesson-card";
+import { getLessons } from "@/lib/content/lessons";
+import { TRACKS, TUTORIAL_TOPICS } from "@/lib/content/tutorial-topics";
 
 export const metadata = {
-  title: "Aprende — Alfia",
-  description: "Glosario y tutoriales cortos para entender inversión, trading y análisis de mercado.",
+  title: "Learn — Alfia",
+  description: "One short lesson every weekday on investing, risk and testing ideas, plus a glossary.",
 };
 
-export default async function AprendePage() {
-  const supabase = await createClient();
-  const { data: tutorials } = await supabase
-    .from("tutorials")
-    .select("*")
-    .order("published_at", { ascending: false })
-    .returns<Tutorial[]>();
+export default async function LearnPage() {
+  const lessons = await getLessons();
+  const latest = lessons.at(-1);
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-text">
-        Aprende
-      </h1>
-      <p className="mt-3 text-text-muted">
-        Contenido educativo corto para entender los conceptos detrás de las
-        herramientas de Alfia. Información educativa, no asesoría financiera
-        regulada.
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-text">Learn</h1>
+      <p className="mt-3 max-w-2xl text-text-muted">
+        One short lesson every weekday: an idea, an example, a common mistake and a question to check yourself. {lessons.length} so far. Educational content, not financial advice.
+      </p>
+      <p className="mt-2 text-sm">
+        <Link href="/aprende/glosario" className="text-green-bright hover:underline">Glossary: the terms used across Alfia →</Link>
       </p>
 
-      <div className="mt-10 flex flex-col gap-6">
-        <Link
-          href="/aprende/glosario"
-          className="p-6 transition-colors hover:border-green-bright/40"
-        >
-          <h2 className="font-display text-lg font-medium text-text">Glosario</h2>
-          <p className="mt-1.5 text-sm text-text-muted">
-            Términos de inversión explicados en lenguaje simple.
-          </p>
-        </Link>
-
-        <div>
-          <h2 className="font-display text-lg font-medium text-text">Tutoriales</h2>
-          <div className="mt-4 flex flex-col gap-4">
-            {(tutorials ?? []).map((tutorial) => (
-              <Link
-                key={tutorial.slug}
-                href={`/aprende/tutoriales/${tutorial.slug}`}
-                className="p-6 transition-colors hover:border-green-bright/40"
-              >
-                <p className="font-display font-medium text-text">{tutorial.title}</p>
-                <p className="mt-1.5 text-sm text-text-muted">{tutorial.summary}</p>
-                <p className="mt-2 font-data text-xs text-text-muted">
-                  {tutorial.minutes} min de lectura
-                </p>
-              </Link>
-            ))}
-          </div>
+      {latest && (
+        <div className="mt-8">
+          <LessonCard lesson={latest} featured />
         </div>
-      </div>
+      )}
+
+      {TRACKS.map((track) => {
+        const done = lessons.filter((l) => l.track === track);
+        if (done.length === 0) return null;
+        const total = TUTORIAL_TOPICS.filter((t) => t.track === track).length;
+        return (
+          <section key={track} className="mt-10">
+            <h2 className="font-display text-lg font-medium text-text">
+              {track} <span className="font-data text-xs text-text-muted">{done.length} of {total}</span>
+            </h2>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {done.map((lesson) => (
+                <li key={lesson.slug}>
+                  <LessonCard lesson={lesson} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

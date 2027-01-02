@@ -1,0 +1,158 @@
+{
+"bonos-basico": {
+"title": "Cómo funcionan los bonos y su relación inversa con las tasas de interés",
+"content": [
+"Un bono es un instrumento de deuda: cuando lo compras, le prestas dinero al emisor (un gobierno o empresa) a cambio de pagos periódicos de intereses y la devolución del capital al vencimiento. El emisor se compromete a pagarte una tasa de interés fija, llamada cupón, durante toda la vida del bono. Por ejemplo, un bono de $1,000 con cupón del 5% anual te pagará $50 cada año hasta su vencimiento.",
+"La relación inversa entre precio del bono y tasas de interés es el concepto clave. Cuando las tasas de interés del mercado bajan, los bonos existentes que ofrecen tasas más altas se vuelven más atractivos y valiosos. Si compraste un bono al 5% y luego las tasas caen al 3%, tu bono sigue pagándote el 5%, lo que lo hace más deseable. Por eso su precio sube: otros inversores estarán dispuestos a pagar más para obtener ese flujo de pagos más generoso.",
+"Lo opuesto ocurre cuando suben las tasas: bonos nuevos ofrecerán tasas más altas, haciendo que los bonos antiguos con tasas bajas sean menos atractivos. Para vender un bono al 2% cuando el mercado ofrece 5%, tendrías que bajar su precio para que el rendimiento sea competitivo. Este efecto es más pronunciado en bonos de largo plazo, porque tienes más años de pagos 'antiguos' comparado con lo que podrías obtener nuevo.",
+"Este mecanismo es crucial para entender cómo los cambios en política monetaria afectan el valor de los bonos en el mercado secundario. No necesitas esperar al vencimiento para vender un bono: puedes hacerlo en cualquier momento a su precio de mercado actual, que fluctúa según el contexto de tasas de interés. Por eso los bonos no son solo un producto de rentabilidad fija, sino también un activo que puede experimentar cambios de valor según el entorno económico."
+]
+},
+"que-es-la-inflacion-y-tus-inversiones": {
+"title": "Cómo la inflación afecta el retorno real de tus inversiones",
+"content": [
+"Cuando inviertes, es fácil celebrar un retorno del 8% anual. Pero si la inflación ese año fue del 5%, tu retorno real fue solo del 3%. Esta diferencia entre lo que ganaste nominalmente y lo que realmente ganaste en poder adquisitivo es crucial para entender si tu dinero está creciendo o simplemente manteniéndose en el mismo lugar.",
+"El retorno real se calcula restando la tasa de inflación a tu retorno nominal. Por ejemplo, si tu inversión creció 10% pero la inflación fue 4%, ganaste un retorno real de aproximadamente 6%. Esto significa que con ese dinero puedes comprar un 6% más de cosas que hace un año, no un 10% más. Ignorar la inflación es ignorar la verdadera foto financiera.",
+"La inflación afecta especialmente a inversiones que generan retornos bajos o fijos. Si tienes dinero en una cuenta de ahorro que rinde 2% anual pero la inflación es 5%, estás perdiendo poder adquisitivo cada año. Por eso muchos inversionistas buscan activos que historicamente superan la inflación a largo plazo: acciones, bienes raíces, fondos indexados.",
+"Para proteger tu riqueza, debes apuntar a retornos que superen la inflación esperada. Si esperas una inflación del 3-4% anual, una inversión que rinde exactamente eso solo te mantiene donde estás. El objetivo es que tus ganancias reales sean positivas: que tu poder adquisitivo realmente crezca con el tiempo.",
+"Planificar pensando en retornos reales, no nominales, es lo que distingue a inversores que entienden cómo funciona el dinero. Revisa regularmente tus retornos ajustados por inflación para saber si tu estrategia realmente está generando riqueza o solo aparentándolo."
+]
+},
+"rebalanceo-de-portafolio": {
+"title": "Rebalancear tu portafolio: qué es y cuándo hacerlo",
+"content": [
+"Cuando inviertes en diferentes activos —acciones, bonos, fondos— lo haces en porcentajes específicos. Por ejemplo, 70% acciones y 30% bonos. Con el tiempo, los precios cambian: las acciones pueden crecer más rápido que los bonos, desequilibrando tu cartera. Rebalancear significa vender parte de lo que subió y comprar lo que quedó rezagado, para volver a esos porcentajes originales. Es como ajustar el timón de un barco que se desvió del curso.",
+"¿Por qué importa? Porque sin rebalanceo, tu portafolio puede terminar mucho más riesgoso de lo que planeaste. Si las acciones suben demasiado, tu cartera podría quedar 85% en acciones en lugar de 70%, exponiéndote a caídas mayores. Rebalancear también te obliga a seguir una regla simple: vender cuando algo está caro y comprar cuando está barato. Es una forma de disciplina que muchos inversores pierden por emociones.",
+"¿Cada cuánto hacerlo? No hay un número mágico, pero las opciones más comunes son rebalancear cada 6 o 12 meses. Algunos expertos sugieren hacerlo cuando un activo se desvía más de 5% de su peso objetivo. Lo importante es que sea predecible y evites rebalancear cada mes (genera costos innecesarios) o nunca (pierde el propósito). La mejor frecuencia depende de tu horizonte de inversión: si planeas invertir 20 años, anualmente funciona bien; si es menos tiempo, quizás cada 6 meses.",
+"Ten en cuenta los costos. Cada vez que compras o vendes, hay comisiones e impuestos potenciales. En portafolios pequeños, rebalancear muy frecuentemente puede comerse tus ganancias. Por eso muchas plataformas modernas ofrecen rebalanceo automático o de bajo costo. El punto es mantener tu estrategia original sin que los costos erosionen tus retornos."
+]
+},
+"que-es-un-stop-loss": {
+"title": "Qué es un stop-loss y sus límites reales",
+"content": [
+"Un stop-loss es una instrucción que das a tu broker para vender automáticamente una inversión cuando su precio cae hasta un nivel específico que defines. Por ejemplo, si compras una acción a $100 y estableces un stop-loss en $90, tu posición se venderá automáticamente cuando el precio llegue a ese nivel. El objetivo es proteger tu capital evitando pérdidas mayores sin que tengas que estar monitoreando constantemente el mercado.",
+"Sin embargo, el stop-loss tiene límites importantes que los inversores a menudo ignoran. El principal es que no garantiza el precio de ejecución: en mercados volátiles o durante caídas abruptas, tu orden podría ejecutarse a un precio significativamente peor al especificado. Si el mercado cae muy rápido, tu acción podría venderse a $85 en lugar de $90. Además, los stop-loss no funcionan en mercados cerrados o cuando hay falta de liquidez, dejando tu posición expuesta durante las brechas de precio overnight.",
+"Otro límite crítico es el riesgo de ser atrapado por volatilidad normal. Si estableces un stop-loss muy cercano al precio de compra, es fácil que caídas menores pero temporales lo disparen, vendiéndote justo antes de que la acción se recupere. Esto se conoce como ser 'sacudido' del mercado. También debes considerar que algunos brokers cobran comisiones adicionales por órdenes de stop-loss, o estos pueden no estar disponibles para ciertos activos.",
+"Para usar stop-loss efectivamente, primero define tu tolerancia real de pérdida antes de invertir, no mientras el pánico toma control. Considera usar stop-loss móviles que suban con el precio pero no bajen, protegiéndote contra caídas grandes mientras permites ganancias. Recuerda que un stop-loss es una herramienta de protección, no una estrategia de inversión, y debe combinarse con investigación sólida y una estrategia clara."
+]
+},
+"que-es-la-capitalizacion-de-mercado": {
+"title": "Capitalización de mercado: entender la diferencia entre empresas grandes y pequeñas",
+"content": [
+"La capitalización de mercado es simple: multiplica el precio actual de una acción por la cantidad total de acciones que la empresa tiene en circulación. El resultado es el valor que el mercado le asigna a toda la empresa en este momento. Por ejemplo, si una empresa tiene 1.000 millones de acciones a $50 cada una, su capitalización es de $50.000 millones. Este número no es fijo: cambia todos los días conforme el precio de la acción sube o baja.",
+"Las empresas se clasifican en categorías según su capitalización. Las 'large cap' (grandes empresas) suelen tener capitalizaciones superiores a $10.000 millones. Son compañías consolidadas, conocidas, con historiales largos. Las 'small cap' (empresas pequeñas) tienen capitalizaciones menores a $2.000 millones aproximadamente. Entre ellas están las 'mid cap' (medianas). Esta clasificación no es una ciencia exacta: los números varían según el mercado y la región, pero ayuda a entender el tamaño relativo.",
+"La capitalización de mercado marca diferencias reales en cómo se comportan las empresas. Las 'large cap' suelen ser más estables, tienen más acciones en circulación y mayores volúmenes de compraventa, lo que significa que es más fácil entrar y salir de posiciones sin mover mucho el precio. Las 'small cap', al ser menos líquidas y estar menos seguidas por analistas, pueden experimentar movimientos de precio más bruscos. Esto también afecta el riesgo: las grandes empresas generalmente son menos volátiles, mientras que las pequeñas pueden oscilar mucho más.",
+"Entender esta distinción es útil para evaluar inversiones según tu perfil. Las 'large cap' suelen atraer a inversores conservadores que buscan estabilidad, mientras que las 'small cap' pueden ofrecer mayor potencial de crecimiento pero con más riesgo e incertidumbre. No es que una sea mejor que otra: depende de tus objetivos, plazo de inversión y tolerancia al riesgo. Lo importante es saber que detrás de estas categorías hay diferencias reales en liquidez, volatilidad y comportamiento de mercado."
+]
+},
+"riesgo-sistemico-vs-especifico": {
+"title": "Riesgo sistemático vs riesgo específico de un activo",
+"content": [
+"Cuando inviertes en un activo, te enfrentas a dos tipos de riesgo. El riesgo sistemático es el que afecta a todo el mercado en su conjunto: cambios en las tasas de interés, inflación, crisis económicas o eventos geopolíticos. Este riesgo no depende de la empresa o activo individual, sino del entorno económico general. Por eso se llama también 'riesgo de mercado' y es inevitable, incluso si tu cartera está bien gestionada.",
+"El riesgo específico, en cambio, es único de cada empresa o activo. Incluye problemas de gestión, cambios en la industria, decisiones estratégicas fallidas, competencia inesperada o problemas operativos. Si una aerolínea pierde un contrato importante, eso afecta solo a esa empresa, no al mercado completo. Este riesgo depende de factores controlables hasta cierto punto y es lo que los inversores analizan cuando estudian los fundamentos de una compañía.",
+"La diferencia práctica es fundamental para tu estrategia de inversión. El riesgo sistemático no puedes eliminarlo: aunque tengas acciones, bonos, oro y bienes raíces, durante una caída de mercado todos tienden a sufrir juntos. Sin embargo, el riesgo específico sí se reduce mediante diversificación. Si inviertes en 20 empresas diferentes, aunque una fracase, el impacto en tu cartera es mínimo porque tienes exposición a muchos riesgos específicos no correlacionados.",
+"Por eso los inversores profesionales se enfocan en gestionar el riesgo sistemático a través de la asignación de activos (cuánto en acciones, bonos, efectivo) y buscan eliminar el riesgo específico mediante diversificación. Entender esta distinción te ayuda a no sobre-reaccionar ante noticias de una sola empresa y a reconocer que ciertos riesgos son simplemente parte de invertir en mercados."
+]
+},
+"correlacion-entre-activos": {
+"title": "Correlación entre activos: Por qué importa en tu portafolio",
+"content": [
+"La correlación es una medida estadística que va de -1 a +1 y te dice cómo se comportan dos activos en relación uno con otro. Si tienen correlación positiva alta (cercana a +1), ambos suben y bajan juntos. Si tienen correlación negativa (cercana a -1), se mueven en direcciones opuestas: cuando uno sube, el otro tiende a bajar. Una correlación cercana a 0 significa que sus movimientos son prácticamente independientes.",
+"¿Por qué debería importarte? Porque si construyes un portafolio donde todos tus activos están altamente correlacionados —por ejemplo, solo acciones de empresas del mismo sector— no estás realmente diversificando. Cuando el mercado cae, pierdes dinero en casi todo al mismo tiempo. En cambio, si combinas activos con correlaciones bajas o negativas, logras que las pérdidas de uno se compensen parcialmente con ganancias de otro, reduciendo la volatilidad total del portafolio.",
+"Un ejemplo práctico: las acciones y los bonos del gobierno suelen tener correlación baja o negativa. Durante crisis, los inversores venden acciones y compran bonos seguros, lo que hace que los precios de bonos suban mientras las acciones caen. Esta relación inversa es lo que hace que mezclar ambos en un portafolio te proteja mejor que tener solo acciones.",
+"Al construir tu portafolio, revisa la correlación histórica entre tus activos. No busques necesariamente correlación perfectamente negativa (es raro), sino diversificación inteligente: combina activos de diferentes clases, regiones y sectores para que no se desmoronen todos juntos. Recuerda que la correlación histórica no garantiza el futuro, pero es un indicador valioso de cómo se comportaron juntos en el pasado."
+]
+},
+"dca-costo-promedio": {
+"title": "Costo Promedio en Dólares (DCA): Estrategia para Reducir Riesgo",
+"content": [
+"El Costo Promedio en Dólares (DCA, por sus siglas en inglés) es una metodología simple: en lugar de invertir toda tu cantidad de dinero de una sola vez, la divides en porciones iguales e inviertes en intervalos regulares (semanal, mensual, trimestral). Por ejemplo, si tienes $12,000 para invertir en un fondo, en lugar de invertirlos todos hoy, podrías invertir $1,000 cada mes durante 12 meses. Esta estrategia se aplica especialmente a acciones, fondos indexados y criptomonedas.",
+"El principal beneficio del DCA es psicológico y matemático a la vez. Cuando compras en diferentes momentos, algunos serán en precios altos y otros en precios bajos, lo que automáticamente genera un promedio. Esto reduce el riesgo de invertir todo tu capital justo antes de una caída importante del mercado. Además, el DCA disminuye la ansiedad de intentar 'sincronizar el mercado', algo que incluso expertos financieros rara vez logran. Te permite mantener el enfoque a largo plazo sin obsesionarse con las fluctuaciones diarias.",
+"El DCA funciona mejor en mercados volátiles y cuando tienes dinero disponible regularmente (como ingresos mensuales). Si ya tienes una cantidad grande de efectivo acumulado y el mercado muestra una tendencia clara al alza, invertir todo de inmediato probablemente habría sido mejor en retrospectiva. Sin embargo, el DCA no es perfecto: en un mercado que sube consistentemente, habría sido mejor invertir todo antes. Pero como nadie predice el futuro con certeza, el DCA ofrece un balance entre riesgo y rentabilidad.",
+"La ventaja final del DCA es que elimina la necesidad de tomar una gran decisión emocional. No esperas el 'momento perfecto' ni te arrepientes si el mercado cae después de tu inversión. Es una estrategia de disciplina financiera que se alinea bien con el concepto de 'tiempo en el mercado vence al timing del mercado'. Para inversores principiantes o personas con aversión al riesgo, el DCA es especialmente útil porque transforma la volatilidad de una amenaza en una oportunidad de comprar a diferentes precios."
+]
+},
+"que-es-un-dividendo": {
+"title": "Qué es un dividendo y cómo afecta el precio de una acción",
+"content": [
+"Un dividendo es una porción de las ganancias de una empresa que se distribuye entre sus accionistas. No todas las compañías pagan dividendos: algunas prefieren reinvertir sus ganancias en crecimiento. Las que sí lo hacen suelen ser empresas maduras y rentables que desean recompensar a sus inversores. El dividendo se expresa generalmente como un monto en dinero por acción o como un porcentaje del precio de la acción (rendimiento por dividendo).",
+"El día en que la empresa paga el dividendo, el precio de la acción experimenta un ajuste mecánico a la baja equivalente al monto distribuido. Esto ocurre porque ese dinero sale del patrimonio de la empresa y, por lo tanto, reduce su valor total. Por ejemplo, si una acción cotiza a $100 y la empresa paga un dividendo de $5 por acción, el precio tenderá a bajar a $95 después del pago. Este ajuste refleja que parte del valor que el inversionista poseía ahora está en forma de efectivo en su cuenta.",
+"Es importante diferenciar entre el precio de la acción antes y después del pago de dividendos. Algunos inversores creen que reciben una ganancia gratuita, pero en realidad reciben en efectivo lo que se restó del precio de la acción. Sin embargo, para inversores a largo plazo que reinvierten estos dividendos, pueden beneficiarse del efecto de capitalización: reinvertir el dinero recibido permite comprar más acciones y generar más dividendos futuros.",
+"Los dividendos afectan también la percepción del mercado sobre una empresa. Una compañía que paga dividendos consistentes puede ser vista como estable y confiable, lo que podría atraer cierto tipo de inversores. Por el contrario, algunos inversores buscan empresas con alto potencial de crecimiento que no pagan dividendos, porque reinvierten todas sus ganancias en expansión. El atractivo relativo de los dividendos depende de tu estrategia de inversión y necesidades de ingresos."
+]
+},
+"interes-compuesto": {
+"title": "Cómo funciona el interés compuesto a largo plazo",
+"content": [
+"El interés compuesto es el proceso en el que los rendimientos que generas se reinvierten automáticamente, generando a su vez nuevos rendimientos. A diferencia del interés simple (que solo calcula ganancias sobre el monto original), el compuesto calcula ganancias sobre el capital inicial más todos los intereses acumulados. Esto crea un efecto de bola de nieve: cada año tu dinero crece no solo por la inversión inicial, sino también por todas las ganancias previas.",
+"El tiempo es el factor más poderoso del interés compuesto. Mientras más años mantengas tu dinero invertido, más ciclos de reinversión ocurren, y el crecimiento se acelera exponencialmente. Por ejemplo, invertir 1.000 euros durante 30 años genera un resultado muy diferente que durante 10 años, incluso si la tasa de rendimiento anual es idéntica. Los últimos años de inversión suelen generar más ganancias que todos los años anteriores juntos.",
+"La frecuencia de capitalización también importa. Algunos productos ofrecen interés compuesto diario, mensual, trimestral o anual. Cuanto más frecuentemente se reinviertan los rendimientos, más rápido crece tu dinero. Un 5% anual capitalizado diariamente genera más ganancias que el mismo 5% capitalizado anualmente, aunque la diferencia es más notoria en montos grandes y períodos largos.",
+"Para maximizar el interés compuesto, necesitas dos elementos: comenzar lo antes posible y ser consistente. Empezar 10 años antes que alguien más, aunque inviertas montos menores, puede resultarte en más capital final gracias a esos años adicionales de crecimiento. Del mismo modo, invertir regularmente pequeñas cantidades aprovecha mejor el compuesto que invertir todo de una sola vez.",
+"Recuerda que el interés compuesto funciona en ambas direcciones: amplifica tus ganancias cuando inviertes, pero también amplifica tus pérdidas si endeudamiento (especialmente con deuda de tarjeta de crédito). Entender este concepto es fundamental para tomar decisiones financieras a largo plazo."
+]
+},
+"que-es-el-drawdown": {
+"title": "Drawdown Máximo: La Métrica de Riesgo Más Honesta",
+"content": [
+"El drawdown máximo es la pérdida porcentual más grande que experimentó una inversión desde su punto más alto hasta su punto más bajo en un período determinado. Si una cartera alcanzó $100,000 y luego cayó a $70,000, el drawdown máximo fue del 30%. A diferencia de otras métricas de riesgo, no es un promedio ni una estimación estadística: es lo que realmente sucedió.",
+"¿Por qué es más honesta que otras métricas? La volatilidad (desviación estándar) mide fluctuaciones sin distinguir entre subidas y bajadas, mientras que el drawdown solo cuenta lo que duele: las pérdidas. Un fondo que sube y baja bruscamente tiene alta volatilidad pero puede recuperarse rápido. Un drawdown máximo del 50% significa que en algún momento real, un inversionista vio desaparecer la mitad de su dinero. Esto refleja el verdadero riesgo psicológico y financiero.",
+"El drawdown máximo también revela cuánto tiempo tardó en recuperarse. Una caída del 30% que se recuperó en 3 meses es diferente de una caída del 30% que tardó 2 años. Esta información es crucial para saber si puedes permitirte esperar y mantener tu inversión, o si necesitarías vender en el peor momento por falta de liquidez o paciencia.",
+"Al comparar inversiones, el drawdown máximo te ayuda a elegir estrategias que se alineen con tu tolerancia al riesgo real, no teórico. Si sabes que un fondo cayó 45% en la crisis de 2008 y no puedes dormir pensando en eso, no es la inversión para ti. Es un número que no miente: es el dolor que sufrirían tus ahorros en el peor escenario histórico."
+]
+},
+"acciones-vs-etfs": {
+"title": "Diferencia entre comprar una acción y un ETF",
+"content": [
+"Cuando compras una acción, eres propietario de una pequeña parte de una empresa específica. Tu ganancia o pérdida depende directamente del desempeño de esa compañía: si sus ganancias aumentan y el mercado la valora más, la acción sube; si tiene problemas, puede caer. Es una inversión concentrada en un solo negocio.",
+"Un ETF (Fondo Cotizado en Bolsa) es un instrumento que agrupa acciones, bonos u otros activos en una sola cartera. Por ejemplo, un ETF de tecnología contiene acciones de decenas de empresas del sector. Cuando inviertes en un ETF, automáticamente tu dinero se distribuye entre todos esos activos, reduciendo el riesgo de que una sola compañía te afecte.",
+"La principal diferencia en riesgo es clara: si compras una acción y esa empresa quiebra, puedes perder gran parte de tu inversión. Si inviertes en un ETF con 50 empresas y una quiebra, el impacto es mínimo porque el 2% de tu dinero estaba en esa compañía. Los ETF ofrecen diversificación automática.",
+"En cuanto a costos, comprar acciones individuales puede parecer más barato al inicio, pero requiere investigación constante y decisiones frecuentes. Los ETFs cobran comisiones (llamadas ratios de gastos) que son generalmente bajas, especialmente en fondos indexados. Para inversores que no quieren monitorear constantemente, los ETFs suelen ser más eficientes.",
+"La elección entre uno u otro depende de tu experiencia y tiempo disponible. Los inversores experimentados pueden construir carteras de acciones individuales. Los principiantes o quienes prefieren una estrategia más pasiva suelen beneficiarse más de los ETFs, que ofrecen diversificación con poco esfuerzo."
+]
+},
+"que-es-el-sharpe-ratio": {
+"title": "Qué es el Sharpe Ratio y cómo interpretarlo",
+"content": [
+"El Sharpe Ratio es un indicador que relaciona dos variables fundamentales: el rendimiento de una inversión y su volatilidad (riesgo). Básicamente, divide el exceso de rendimiento que logra un activo o portafolio por encima de la tasa libre de riesgo (como los bonos del gobierno) entre la volatilidad que experimenta. La fórmula es simple: (Rendimiento del activo - Tasa libre de riesgo) / Volatilidad.",
+"Para interpretarlo, recuerda que un Sharpe Ratio más alto es mejor. Un ratio de 1 o superior indica que estás obteniendo un buen rendimiento considerando el riesgo que tomas. Un ratio menor a 0.5 sugiere que el riesgo no está siendo compensado adecuadamente por los retornos. Un ratio negativo significa que la inversión está rindiendo menos que activos seguros como bonos del gobierno, lo cual es una señal de alerta.",
+"Este indicador es especialmente útil para comparar inversiones. Imagina que tienes dos fondos: uno con rendimiento de 8% y volatilidad de 10%, y otro con rendimiento de 10% y volatilidad de 15%. A primera vista, el segundo parece mejor, pero el Sharpe Ratio te revela cuál ofrece mejor relación riesgo-rendimiento. No es lo mismo obtener 2% extra si el riesgo aumenta de 10% a 15%.",
+"Una limitación importante del Sharpe Ratio es que asume que la volatilidad es la mejor medida del riesgo, cuando en realidad algunos riesgos no se capturan en ella. Además, funciona mejor en periodos de mercado normales. En crisis o mercados extremadamente volátiles, sus interpretaciones pueden ser engañosas. Úsalo como una herramienta complementaria, no como el único criterio de decisión."
+]
+},
+"diversificacion-basica": {
+"title": "Diversificación: no pongas todo en un solo activo",
+"content": [
+"Diversificar significa repartir tu dinero entre distintos activos para que el mal desempeño de uno no arrastre todo tu portafolio.",
+"Funciona mejor cuando combinas activos que no se mueven exactamente igual (baja correlación): si uno cae, otro puede mantenerse estable o subir, amortiguando el golpe.",
+"No elimina el riesgo por completo — si todo el mercado cae, la mayoría de los activos caen juntos — pero sí reduce el riesgo específico de que una sola mala decisión defina tu resultado.",
+"El chat de inversión de Alfia (Pro) puede comparar, lado a lado, qué tan distinto se comportan dos inversiones que estás considerando combinar."
+]
+},
+"backtesting-para-principiantes": {
+"title": "Backtesting para principiantes",
+"content": [
+"Backtesting significa aplicar las reglas de una estrategia (por ejemplo, 'comprar cuando el precio cruza arriba de su media móvil de 50 días') sobre datos históricos, para ver qué resultado hubiera dado.",
+"Es útil para descartar rápidamente ideas que claramente no funcionan, y para entender cómo se hubiera comportado una estrategia en distintos periodos de mercado.",
+"Su limitación más importante: el hecho de que algo haya funcionado en el pasado no garantiza que funcione en el futuro. Además, un backtest simple no incluye comisiones, impuestos ni la dificultad real de ejecutar cada operación en el momento exacto.",
+"En Alfia, el número de 'operaciones' que arroja un backtest es una pista clave: entre más operaciones genera una estrategia, más sensible es a esos costos que el backtest no está midiendo."
+]
+},
+"leer-una-simulacion-de-montecarlo": {
+"title": "Cómo leer una simulación de Montecarlo",
+"content": [
+"Una simulación de Montecarlo corre miles de escenarios posibles para tu inversión, cada uno con una combinación distinta (pero plausible) de rendimientos diarios.",
+"El resultado se resume en percentiles: el percentil 50 (mediana) es el escenario 'del medio' — la mitad de las simulaciones terminaron mejor y la mitad peor. El percentil 5 muestra un escenario pesimista, y el 95 uno optimista.",
+"La 'probabilidad de pérdida' te dice en qué porcentaje de los escenarios simulados terminaste con menos dinero del que empezaste. No es una certeza sobre el futuro — es una forma de dimensionar qué tan amplio es el rango de resultados posibles.",
+"Úsalo para calibrar expectativas, no para predecir un número exacto: ninguna simulación sabe qué va a pasar mañana, pero te ayuda a entender el abanico razonable de desenlaces dado el comportamiento histórico del activo."
+]
+},
+"que-es-la-volatilidad": {
+"title": "Qué es la volatilidad y por qué importa",
+"content": [
+"La volatilidad mide qué tanto se mueve el precio de un activo respecto a su promedio. No indica si un activo va a subir o bajar — solo qué tan grandes pueden ser sus movimientos.",
+"Un activo con volatilidad anualizada de 15% se mueve, en un año típico, dentro de un rango relativamente angosto alrededor de su tendencia. Uno con 60% puede tener oscilaciones mucho más bruscas en cualquier dirección.",
+"En Alfia verás la volatilidad anualizada en la ficha de cada activo y en el screener. Es útil para comparar el 'nivel de montaña rusa' de dos inversiones antes de decidir cuánto capital destinarles.",
+"Una volatilidad alta no es necesariamente mala: activos más volátiles suelen (aunque no siempre) ofrecer mayor retorno potencial a cambio de mayor incertidumbre en el camino."
+]
+}
+}

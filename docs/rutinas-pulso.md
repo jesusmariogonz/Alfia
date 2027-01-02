@@ -75,7 +75,7 @@ Write a caption file (English, 1-3 sentence hook, then the note URL, no invented
 ## Report
 Briefly: HTTP status, published or not, cover, social.
 
-## App content (briefings, daily report, tutorials)
+## App content (briefings, daily report)
 These used to call the Anthropic API from GitHub. Now a Claude routine reads the figures, writes the
 text and publishes it. Same common rules and `Authorization: Bearer <cron key>` header; no cover, no
 social, no repo needed.
@@ -88,7 +88,6 @@ social, no repo needed.
 |---|---|---|
 | `briefing` | `?type=apertura\|intradia\|cierre&datos=1` | `{"type","title","content":[...]}` |
 | `deep-report` | `?datos=1` | `{"content":{...}}` |
-| `tutorials` | `?datos=1` | `{"slug","title","summary","minutes","content":[...]}` |
 
 - **briefing**: `content` is one opening line, then 3-4 numbered points ("1. ...") each starting with a
   symbol and exact figure, then one line on what to watch. `intradia`: publish only if `worthReporting`
@@ -97,6 +96,21 @@ social, no repo needed.
   `sectorTake` (string), `lectura[{question,answer}]` (2-3), `swingTake[]`, `longTermTake[]`,
   `calendar[]` (only events named in the headlines or confirmed; `[]` if none), `conclusion` (string,
   says it is educational), `keyIdeas[]`.
-- **tutorials**: stop if `due` is false. Use the `slug` and `topic` returned; 3-5 paragraphs,
-  `summary` one sentence, `minutes` an integer 3-6.
 - Markets closed (weekend or holiday): publish no briefing and no daily report.
+
+## Learn (one lesson card every weekday night)
+Same header. `GET https://www.alfia.app/api/cron/tutorials?datos=1` returns `due`, `slug`, `topic`,
+`track`. Stop if `due` is false. Write the card in English and `POST` it to the same route:
+
+```json
+{"slug": "...", "title": "...", "summary": "the key idea in one sentence", "minutes": 2,
+ "content": ["2-3 short paragraphs", "...", "Example: one worked example with numbers",
+             "Watch out: the common mistake", "Question: checks understanding", "Answer: and why"]}
+```
+
+- 150-250 words in all, plain language, for someone who has never studied the topic.
+- Check the arithmetic in the example and the answer. Invented numbers are fine if the text says
+  it is an example; never present an invented figure about a real company or market as fact.
+- Where it helps, mention where the idea shows up in Alfia (screener, Chart Scan, Quantum Research).
+- `PUT` with the same body rewrites a lesson already published.
+- When the queue in `src/lib/content/tutorial-topics.ts` has fewer than 5 topics left, say so.
