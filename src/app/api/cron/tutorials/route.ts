@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAnthropicClient } from "@/lib/ai/client";
 import { resolveModel } from "@/lib/ai/router";
 import { TUTORIAL_TOPICS } from "@/lib/content/tutorial-topics";
+import { DIAGRAM_CAPTIONS } from "@/lib/content/diagram-captions";
 
 const MIN_HOURS_BETWEEN_POSTS = 20; // una al día, tolera jitter del cron
 
@@ -21,7 +22,7 @@ async function nextTutorial() {
   if (hoursSince < MIN_HOURS_BETWEEN_POSTS) return { due: false as const, reason: "todavía no toca" };
   const done = new Set(data.map((t) => t.slug));
   const topic = TUTORIAL_TOPICS.find((t) => !done.has(t.slug));
-  return topic ? { due: true as const, ...topic } : { due: false as const, reason: "no quedan temas en la cola" };
+  return topic ? { due: true as const, ...topic, diagram: DIAGRAM_CAPTIONS[topic.slug] ?? null } : { due: false as const, reason: "no quedan temas en la cola" };
 }
 
 /**

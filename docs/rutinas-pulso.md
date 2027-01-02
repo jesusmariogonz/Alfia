@@ -109,6 +109,8 @@ Same header. `GET https://www.alfia.app/api/cron/tutorials?datos=1` returns `due
 ```
 
 - 150-250 words in all, plain language, for someone who has never studied the topic.
+- If `diagram` is not null, the page already shows that drawing after your paragraphs: refer to it
+  ("in the drawing below") and do not contradict it. Do not repeat its caption.
 - Check the arithmetic in the example and the answer. Invented numbers are fine if the text says
   it is an example; never present an invented figure about a real company or market as fact.
 - Where it helps, mention where the idea shows up in Alfia (screener, Chart Scan, Quantum Research).

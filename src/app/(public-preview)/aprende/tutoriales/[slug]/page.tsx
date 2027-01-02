@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { LessonDiagram } from "@/components/learn/diagrams";
 import { getLessons } from "@/lib/content/lessons";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -46,6 +47,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           <p key={k} className="text-sm leading-relaxed text-text">{paragraph}</p>
         ))}
       </div>
+
+      <LessonDiagram slug={slug} />
 
       {Example && (
         <div className="mt-6 rounded-xl border border-border bg-surface p-4">
