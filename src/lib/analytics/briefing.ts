@@ -33,7 +33,7 @@ export async function hasSomethingWorthReporting(): Promise<boolean> {
   return (data?.length ?? 0) >= STRONG_SENTIMENT_COUNT_THRESHOLD;
 }
 
-async function todaysApertura(): Promise<MarketBriefing | null> {
+export async function todaysApertura(): Promise<MarketBriefing | null> {
   const admin = createAdminClient();
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);

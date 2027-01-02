@@ -18,7 +18,7 @@ Reglas estrictas:
 Responde ÚNICAMENTE con un objeto JSON válido, sin texto extra, con esta forma exacta:
 {"hook": string, "highlights": string[], "themes": string[], "sectorTake": string, "lectura": [{"question": string, "answer": string}], "swingTake": string[], "longTermTake": string[], "calendar": string[], "conclusion": string, "keyIdeas": string[]}`;
 
-async function recentHeadlines(): Promise<string[]> {
+export async function recentHeadlines(): Promise<string[]> {
   const admin = createAdminClient();
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data } = await admin

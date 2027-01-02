@@ -74,3 +74,29 @@ Write a caption file (English, 1-3 sentence hook, then the note URL, no invented
 
 ## Report
 Briefly: HTTP status, published or not, cover, social.
+
+## App content (briefings, daily report, tutorials)
+These used to call the Anthropic API from GitHub. Now a Claude routine reads the figures, writes the
+text and publishes it. Same common rules and `Authorization: Bearer <cron key>` header; no cover, no
+social, no repo needed.
+
+1. `GET https://www.alfia.app/api/cron/<route>?...&datos=1` returns the figures.
+2. Write in English using only those figures and headlines (verify anything else with a web search).
+3. `POST` the text to the same route without query parameters.
+
+| Route | GET | POST body |
+|---|---|---|
+| `briefing` | `?type=apertura\|intradia\|cierre&datos=1` | `{"type","title","content":[...]}` |
+| `deep-report` | `?datos=1` | `{"content":{...}}` |
+| `tutorials` | `?datos=1` | `{"slug","title","summary","minutes","content":[...]}` |
+
+- **briefing**: `content` is one opening line, then 3-4 numbered points ("1. ...") each starting with a
+  symbol and exact figure, then one line on what to watch. `intradia`: publish only if `worthReporting`
+  is true. `cierre`: compare against `apertura` (what held, what did not).
+- **deep-report** `content`: `hook` (string), `highlights[]`, `themes[]` (3-5 line paragraphs),
+  `sectorTake` (string), `lectura[{question,answer}]` (2-3), `swingTake[]`, `longTermTake[]`,
+  `calendar[]` (only events named in the headlines or confirmed; `[]` if none), `conclusion` (string,
+  says it is educational), `keyIdeas[]`.
+- **tutorials**: stop if `due` is false. Use the `slug` and `topic` returned; 3-5 paragraphs,
+  `summary` one sentence, `minutes` an integer 3-6.
+- Markets closed (weekend or holiday): publish no briefing and no daily report.

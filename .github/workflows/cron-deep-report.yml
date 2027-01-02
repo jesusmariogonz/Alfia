@@ -1,11 +1,8 @@
 name: Cron - reporte diario detallado
 
 on:
-  # Reactivado — 4:15pm ET (EDT, UTC-4) — poco después del cierre, para
-  # tener los datos del día completos. En horario estándar (EST, nov-mar)
-  # esto cae una hora más tarde en hora real de Nueva York.
-  schedule:
-    - cron: "15 20 * * 1-5"
+  # Sin horario: el texto lo escribe una rutina de Claude (docs/rutinas-pulso.md).
+  # Ejecutarlo a mano usa la API de pago de Anthropic.
   workflow_dispatch: {}
 
 jobs:

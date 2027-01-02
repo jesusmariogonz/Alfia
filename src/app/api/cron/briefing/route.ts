@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { generateBriefing, hasSomethingWorthReporting } from "@/lib/analytics/briefing";
+import { generateBriefing, hasSomethingWorthReporting, todaysApertura } from "@/lib/analytics/briefing";
+import { computeDailyReport } from "@/lib/analytics/daily-report";
 import type { BriefingType } from "@/types/database";
 
 const VALID_TYPES: BriefingType[] = ["apertura", "intradia", "cierre"];
+
+const authorized = (request: NextRequest) =>
+  Boolean(process.env.CRON_SECRET) && request.headers.get("authorization") === `Bearer ${process.env.CRON_SECRET}`;
+
+const texts = (x: unknown): x is string[] => Array.isArray(x) && x.length > 0 && x.every((t) => typeof t === "string" && t.trim());
 
 /**
  * Genera un briefing de mercado. El tipo viene por query param
@@ -27,6 +33,12 @@ export async function GET(request: NextRequest) {
       { error: `type inválido, debe ser uno de: ${VALID_TYPES.join(", ")}` },
       { status: 400 },
     );
+  }
+
+  // ?datos=1: the figures only, for a Claude routine to write the text (no API calls).
+  if (request.nextUrl.searchParams.get("datos")) {
+    const [report, apertura, worthReporting] = await Promise.all([computeDailyReport(), todaysApertura(), hasSomethingWorthReporting()]);
+    return NextResponse.json({ type, worthReporting, report, apertura });
   }
 
   if (type === "intradia") {
@@ -56,4 +68,18 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({ published: true, type, title: briefing.title });
+}
+
+/** Publishes a briefing written elsewhere: { type, title, content: string[] }. */
+export async function POST(request: NextRequest) {
+  if (!authorized(request)) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  const body = await request.json().catch(() => null);
+  const type = body?.type as BriefingType;
+  if (!VALID_TYPES.includes(type) || typeof body?.title !== "string" || !body.title.trim() || !texts(body.content)) {
+    return NextResponse.json({ error: "Faltan type, title o content (lista de textos)." }, { status: 400 });
+  }
+  const refersTo = type === "cierre" ? ((await todaysApertura())?.id ?? null) : null;
+  const { error } = await createAdminClient().from("market_briefings").insert({ type, title: body.title, content: body.content, refers_to: refersTo });
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ published: true, type, title: body.title });
 }
