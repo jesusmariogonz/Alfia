@@ -78,7 +78,7 @@ and run, with `ALFIA_CRON_KEY` exported:
 - The answer has `coverUrl` and `socialUrl`. No key is needed for OpenAI (the network proxy adds it);
   if it fails, the script bakes the title on a fallback photo: report it. A failed image does not undo
   the note.
-- Daily regime: `tipo` "daily", `periodoInicio` today, title "Market Regime — <date>" (card only is uploaded).
+- Daily regime: `tipo` "daily", `periodoInicio` today, title "Market Regime — <date>" (cover and card are uploaded; the home page looks the cover up by date).
 
 ## 3. Facebook and LinkedIn
 Export `ALFIA_CRON_KEY=<cron key from the routine>` for the script. It publishes through Alfia, or through

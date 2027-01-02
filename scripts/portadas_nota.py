@@ -47,9 +47,7 @@ def main():
         with open(path, "rb") as f:
             return base64.b64encode(f.read()).decode()
 
-    body = {"tipo": spec["tipo"], "periodoInicio": spec["periodoInicio"], "socialBase64": read(card)}
-    if spec["tipo"] != "daily":
-        body["imagenBase64"] = read(cover)
+    body = {"tipo": spec["tipo"], "periodoInicio": spec["periodoInicio"], "socialBase64": read(card), "imagenBase64": read(cover)}
     request = urllib.request.Request(
         UPLOAD_URL,
         data=json.dumps(body).encode(),

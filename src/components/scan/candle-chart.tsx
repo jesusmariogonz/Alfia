@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Scan } from "@/lib/scan/scan";
 import { clock, price, PATTERNS } from "./notes";
 
-const HEIGHT = 380;
+const HEIGHT = 320;
 const VOLUME = 56;
 const RIGHT = 58;
 const BOTTOM = 20;
 
 /** Candles, volume, VWAP, levels and numbered notes. Selecting a note zooms in
  *  and shows its entry, stop and target. */
-export function CandleChart({ scan, selected, onSelect }: { scan: Scan; selected: number | null; onSelect: (i: number | null) => void }) {
+export function CandleChart({ scan, from = 0, selected, onSelect }: { scan: Scan; from?: number; selected: number | null; onSelect: (i: number | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
@@ -109,7 +109,7 @@ export function CandleChart({ scan, selected, onSelect }: { scan: Scan; selected
           )}
 
           {scan.notes.map((n, k) => {
-            if (!inView(n.i) || (selected !== null && selected !== k)) return null;
+            if (k < from || !inView(n.i) || (selected !== null && selected !== k)) return null;
             const c = scan.candles[n.i];
             const up = n.dir === 1;
             const cy = Math.min(Math.max(up ? y(c.l) + 14 : y(c.h) - 14, 10), priceBottom + 4);
@@ -120,7 +120,7 @@ export function CandleChart({ scan, selected, onSelect }: { scan: Scan; selected
                 <title>{`${PATTERNS[n.pattern]} (${up ? "up" : "down"})`}</title>
                 <circle cx={cx} cy={cy} r={12} fill="transparent" />
                 <circle cx={cx} cy={cy} r={8} fill="var(--bg)" stroke={color} strokeWidth={1.5} />
-                <text x={cx} y={cy + 3.5} textAnchor="middle" fill={color} fontSize={10} fontWeight={700}>{k + 1}</text>
+                <text x={cx} y={cy + 3.5} textAnchor="middle" fill={color} fontSize={10} fontWeight={700}>{k - from + 1}</text>
               </g>
             );
           })}

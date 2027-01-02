@@ -45,11 +45,11 @@ export default async function PortafolioPage() {
             Todavía no tienes posiciones abiertas
           </p>
           <p className="max-w-sm text-sm text-text-muted">
-            Ve a un activo desde el screener y pon cuánto tienes invertido — a partir
-            de ahí, todo su análisis aparece reunido aquí.
+            Open an asset from the heatmap and enter how much you have invested. From
+            then on, its whole analysis is gathered here.
           </p>
-          <Link href="/screener">
-            <Button>Ir al screener</Button>
+          <Link href="/#heatmap">
+            <Button>Open the heatmap</Button>
           </Link>
         </div>
       </div>

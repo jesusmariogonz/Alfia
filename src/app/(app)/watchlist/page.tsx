@@ -79,11 +79,11 @@ export default async function WatchlistPage() {
             Todavía no sigues ningún activo
           </p>
           <p className="max-w-sm text-sm text-text-muted">
-            Explora el screener y agrega los activos que quieras monitorear — verás
-            su precio y tendencia aquí cada vez que entres.
+            Open an asset from the heatmap and add the ones you want to follow. Their
+            price and trend will be here every time you come back.
           </p>
-          <Link href="/screener">
-            <Button>Ir al screener</Button>
+          <Link href="/#heatmap">
+            <Button>Open the heatmap</Button>
           </Link>
         </div>
       ) : (

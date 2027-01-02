@@ -15,8 +15,9 @@ const BUCKET = "portadas";
 /**
  * Sube las imágenes de una nota (hechas con scripts/portadas_nota.py) a
  * Supabase Storage: la portada con el título, que queda asociada al reporte,
- * y la tarjeta social que se publica en redes. "daily" (el régimen diario, que
- * no tiene nota propia) solo lleva tarjeta. Aparte de POST
+ * y la tarjeta social que se publica en redes. La portada de "daily" (el régimen
+ * diario, sin reporte propio) queda en `daily/<fecha>` y la portada principal la
+ * busca ahí por fecha. Aparte de POST
  * /api/cron/pulso-reports para que un fallo aquí no bloquee el contenido.
  */
 export async function POST(request: NextRequest) {
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
   const imagenBase64 = body?.imagenBase64 as string | undefined;
   const socialBase64 = body?.socialBase64 as string | undefined;
   const tipoDb = tipo ? TIPO_DB[tipo] : undefined;
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(periodoInicio ?? "") && (tipoDb || (tipo === "daily" && !imagenBase64));
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(periodoInicio ?? "") && (tipoDb || tipo === "daily");
   if (!valid || (!imagenBase64 && !socialBase64)) {
     return NextResponse.json({ error: "Faltan campos: tipo, periodoInicio, imagenBase64 o socialBase64." }, { status: 400 });
   }
@@ -52,10 +53,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const coverUrl = imagenBase64 ? await upload(`${tipoDb}/${periodoInicio}`, imagenBase64) : null;
+    const coverUrl = imagenBase64 ? await upload(`${tipoDb ?? "daily"}/${periodoInicio}`, imagenBase64) : null;
     const socialUrl = socialBase64 ? await upload(`social/${tipoDb ?? "daily"}/${periodoInicio}`, socialBase64) : null;
-    if (coverUrl) {
-      const { error } = await admin.from("pulso_reports").update({ cover_url: coverUrl }).eq("tipo", tipoDb!).eq("periodo_inicio", periodoInicio!);
+    if (coverUrl && tipoDb) {
+      const { error } = await admin.from("pulso_reports").update({ cover_url: coverUrl }).eq("tipo", tipoDb).eq("periodo_inicio", periodoInicio!);
       if (error) throw new Error(`Error al asociar: ${error.message}`);
     }
     return NextResponse.json({ ok: true, coverUrl, socialUrl });

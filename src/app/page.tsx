@@ -7,7 +7,7 @@ import { DashboardContent } from "@/components/dashboard/dashboard-content";
  * El home de Alfia ES el pulso de mercado -- sin cuenta se ve dentro del
  * shell público (banner de registro en vez de sidebar); con cuenta, el
  * shell normal de la app. Mismo contenido real en ambos casos (ver
- * PublicPreviewLayout para el mismo patrón en screener/activos).
+ * PublicPreviewLayout para el mismo patrón en activos).
  */
 export default async function Home() {
   const supabase = await createClient();
